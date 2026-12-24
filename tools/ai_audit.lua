@@ -400,7 +400,7 @@ local function startBattle(run, foe, trainerId, party)
   return run.eng.Battle.start({ headless = true, autoFight = false, playerParty = party,
     foe = foe, trainerId = trainerId, aiFlags = foe.aiFlags, session = run.session,
     trainerName = foe.trainerName, trainerClass = foe.trainerClass,
-    trainerClassName = foe.trainerClassName, playerGender = 1 })
+    trainerClassName = foe.trainerClassName, playerGender = 1, trainerItems = foe.items })
 end
 
 local function playBattle(run, level, trainerId, info, foe)

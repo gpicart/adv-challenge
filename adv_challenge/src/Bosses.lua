@@ -61,6 +61,14 @@ Bosses.UNTOUCHED = {
   "_PLACEHOLDER$",
 }
 
+-- Bosses whose bag stays the game's (src/BossBag.lua): Wally in Mauville,
+-- with one Ralts.
+Bosses.OWN_BAG = {
+  "^TRAINER_WALLY_MAUVILLE$",
+  -- The same battle in Ruby and Sapphire.
+  "^TRAINER_WALLY_2$",
+}
+
 local function matchesAny(name, patterns)
   if type(name) ~= "string" then return false end
   for _, p in ipairs(patterns) do
@@ -114,6 +122,11 @@ end
 function Resolver:untouched(trainerId)
   if type(trainerId) == "table" then trainerId = trainerId.id or trainerId.trainerId end
   return matchesAny(self:trainerName(trainerId), Bosses.UNTOUCHED)
+end
+
+-- Does this boss keep the game's bag?
+function Resolver:keepsBag(trainerId)
+  return matchesAny(self:trainerName(trainerId), Bosses.OWN_BAG)
 end
 
 return Bosses

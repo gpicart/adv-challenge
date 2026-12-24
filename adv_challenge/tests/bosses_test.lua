@@ -54,6 +54,8 @@ do
     check(not b:isBoss(id(name), rival), "Emerald: " .. name .. " not a boss")
   end
   check(not b:untouched(id("TRAINER_MAY_ROUTE_110_MUDKIP")), "Emerald: the second rival battle is not untouched")
+  check(b:keepsBag(id("TRAINER_WALLY_MAUVILLE")) and not b:keepsBag(id("TRAINER_WALLY_VR_1")),
+    "Emerald: Wally keeps his bag in Mauville only")
 end
 
 -- Ruby/Sapphire: the rival numbered.
@@ -61,6 +63,8 @@ do
   local set = constants("ruby")
   local b, id = Bosses.new(set), ids(set, "ruby")
   check(b:untouched(id("TRAINER_MAY_1")) and b:untouched(id("TRAINER_BRENDAN_7")), "Ruby: Route 103 untouched")
+  check(b:keepsBag(id("TRAINER_WALLY_2")) and not b:keepsBag(id("TRAINER_WALLY_1")),
+    "Ruby: Wally keeps his bag in Mauville only")
   check(b:isBoss(id("TRAINER_MAY_2"), 0) and not b:untouched(id("TRAINER_MAY_2")), "Ruby: May 2 is a boss")
   check(b:isBoss(id("TRAINER_WALLY_1"), 0), "Ruby: Wally")
 end
