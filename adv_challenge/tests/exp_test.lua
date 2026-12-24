@@ -48,5 +48,16 @@ check(ExpShare.firstRest({ award(80), award(0, true) }) == nil, "none of the res
 check(ExpShare.firstRest({ award(80) }) == nil, "GAME: no line")
 check(ExpShare.fraction() == nil, "nobody being paid: no fraction")
 
+-- The held Exp. Share's mask: every other item keeps its effect and its
+-- parameter (a Sitrus Berry's HP), which the battle reads.
+local HELD = { HOLD = { EXP_SHARE = 25 }, effectOf = function(item) return item, 30 end }
+local on = false
+ExpShare.maskHeldShare(HELD, function() return on end)
+local function held(item) return table.concat({ HELD.effectOf(item) }, " ") end
+check(held(1) == "1 30" and held(25) == "25 30", "not masked: as the game")
+on = true
+check(held(1) == "1 30", "masked: other items the same")
+check(held(25) == "0 0", "masked: the Exp. Share does nothing")
+
 print(("%d/%d checks passed"):format(checks - failures, checks))
 os.exit(failures == 0 and 0 or 1)
