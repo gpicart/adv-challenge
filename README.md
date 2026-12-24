@@ -68,7 +68,7 @@ LEVEL CAP stops the party at the level of the next gym leader's ace, read from t
 | 7 | 46 | 43 | 50 |
 | 8 (League) | 58 | 58 | 63 |
 
-Ruby and Sapphire's column comes from the decompilation, not checked against a ROM yet; the game reads its own teams either way.
+The levels are the ones in the ROMs; the game reads its own teams either way.
 
 ## Difficulty
 

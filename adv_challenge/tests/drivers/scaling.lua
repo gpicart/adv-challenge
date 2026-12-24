@@ -1,7 +1,7 @@
 -- Driver: LEVEL SCALING and SCALE FROM on the real game's trainers
 -- (tools/driver.sh):
 --
---   VERSION=emerald|firered|leafgreen tools/driver.sh adv_challenge/tests/drivers/scaling.lua
+--   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_challenge/tests/drivers/scaling.lua
 --
 -- Starts a new game, gives the player three Pokemon at level 40, then
 -- builds ROM trainers' teams the engine's way (Trainers.foeFromId, then the
@@ -34,6 +34,14 @@ local CASES = {
   },
 }
 CASES.leafgreen = CASES.firered
+CASES.ruby = {
+  leaderMoves = "TRAINER_WALLY_1",
+  boss = "TRAINER_ROXANNE",
+  ordinary = "TRAINER_CALVIN_1",
+  firstRival = "TRAINER_MAY_1",
+  pairA = "TRAINER_ROXANNE", pairB = "TRAINER_CALVIN_1",
+}
+CASES.sapphire = CASES.ruby
 
 return function(game)
   local fails, checks = 0, 0

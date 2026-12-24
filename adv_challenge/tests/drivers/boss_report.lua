@@ -1,7 +1,7 @@
 -- Driver: every boss's team as the battle gets it, by difficulty and
 -- badges, on a real boot (tools/driver.sh):
 --
---   VERSION=emerald|firered|leafgreen tools/driver.sh adv_challenge/tests/drivers/boss_report.lua
+--   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_challenge/tests/drivers/boss_report.lua
 --
 -- For each boss of the game (src/Bosses.lua) at NORMAL, and at HARD and
 -- ULTRA with 0, 2 and 8 badges, the team goes through the real `trainer.party`

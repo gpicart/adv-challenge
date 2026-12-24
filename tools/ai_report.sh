@@ -5,7 +5,7 @@
 # TRAINER AI level, then prints tools/ai_report.py's numbers.  About a
 # minute in the cloud per game and seed.
 #
-#   tools/ai_report.sh [--game emerald|firered|leafgreen] [--ai game,improved,sharp]
+#   tools/ai_report.sh [--game emerald|ruby|sapphire|firered|leafgreen] [--ai game,improved,sharp]
 #                      [--seed N] [--only CLASS] [--limit N]
 #                      [--out FILE.tsv] [--base BEFORE.tsv]
 #                      [--report-only FILE.tsv]
@@ -19,7 +19,7 @@
 # --base         a TSV from an earlier run: every number reads before -> after
 # --report-only  skip the run, report FILE.tsv
 #
-# EMERALD_ROM / FIRERED_ROM / LEAFGREEN_ROM as tools/driver.sh reads them
+# EMERALD_ROM, RUBY_ROM and the others as tools/driver.sh reads them
 # (the first run of a game imports it).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"

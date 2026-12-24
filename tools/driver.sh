@@ -9,15 +9,17 @@
 # The mod's folder (every top-level folder holding a manifest.json) is copied
 # into .upstream/mods/ for the run and taken out after it; extra folders
 # (another mod, unpacked from its own Release, never committed here) are
-# installed beside it the same way.  Shared as it is with gpicart/adv-moves.
+# installed beside it the same way.  Shared as it is with gpicart/adv-challenge.
 #
 # Environment:
-#   VERSION          the game to boot: emerald (default), firered or
-#                    leafgreen.  The driver reads it as
+#   VERSION          the game to boot: emerald (default), firered,
+#                    leafgreen, ruby or sapphire.  The driver reads it as
 #                    os.getenv("ADV_DRIVER_VERSION").
 #   EMERALD_ROM      the player's own Emerald ROM,
 #   FIRERED_ROM      FireRed 1.1's,
-#   LEAFGREEN_ROM    LeafGreen 1.1's: the one for VERSION is imported into
+#   LEAFGREEN_ROM    LeafGreen 1.1's,
+#   RUBY_ROM         any English Ruby's,
+#   SAPPHIRE_ROM     any English Sapphire's: the one for VERSION is imported into
 #                    the identity below the first time.  Each game keeps its
 #                    own import, so importing one never touches another's.
 #   DRIVER_IDENTITY  the LOVE identity (save folder) the runs use
@@ -40,7 +42,9 @@ case "$VERSION" in
   emerald)   ROM_VAR=EMERALD_ROM;   GAME="Emerald" ;;
   firered)   ROM_VAR=FIRERED_ROM;   GAME="FireRed" ;;
   leafgreen) ROM_VAR=LEAFGREEN_ROM; GAME="LeafGreen" ;;
-  *) echo "error: VERSION must be emerald, firered or leafgreen (got \"$VERSION\")" >&2; exit 2 ;;
+  ruby)      ROM_VAR=RUBY_ROM;      GAME="Ruby" ;;
+  sapphire)  ROM_VAR=SAPPHIRE_ROM;  GAME="Sapphire" ;;
+  *) echo "error: VERSION must be emerald, firered, leafgreen, ruby or sapphire (got \"$VERSION\")" >&2; exit 2 ;;
 esac
 ROM="${!ROM_VAR:-}"
 
