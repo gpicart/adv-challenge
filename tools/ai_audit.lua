@@ -253,7 +253,8 @@ return function(game)
     local battles, skipped, errors, stalled = 0, { double = 0, empty = 0 }, 0, 0
     for _, level in ipairs(levels) do
       if not setLevel(level) then error("TRAINER AI " .. level .. " can't be set (is adv_challenge installed?)") end
-      if challenge and challenge.resetSwitchStats then challenge.resetSwitchStats() end
+      if challenge and challenge.resetAiStats then challenge.resetAiStats()
+      elseif challenge and challenge.resetSwitchStats then challenge.resetSwitchStats() end
       local done = 0
       for trainerId = 1, count - 1 do
         local info = Trainers.info(trainerId)
@@ -372,6 +373,12 @@ return function(game)
         say("stats switches %s: threat %d, no touch %d, replacements %d (%d other than the game's)", level,
           sw.threat or 0, sw.notouch or 0, sw.replaced or 0, sw.changed or 0)
       end
+      local hs = challenge and challenge.healStats and challenge.healStats()
+      if hs then
+        say("stats heals %s: kept to finish %d, kept as wasted %d", level, hs.finish or 0, hs.wasted or 0)
+      end
+      local sc = challenge and challenge.screenStats and challenge.screenStats()
+      if sc then say("stats screens %s: moves set to 0 %d", level, sc.zeroed or 0) end
     end
     out:close()
     say("stats battles %d, stalled %d, errors %d, skipped doubles %d, no team %d", battles, stalled, errors,

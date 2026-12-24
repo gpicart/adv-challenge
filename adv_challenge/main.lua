@@ -14,10 +14,12 @@
 --   * WILD SCALING raises wild Pokemon where the engine starts the battle
 --     (src/WildLevels.lua);
 --   * TRAINER AI: the game's own AI scripts raised per trainer
---     (src/AiFlags.lua), and the port's first-turn count fixed so the
---     scripts' first-turn rules fire (src/TurnCount.lua); on SHARP,
+--     (src/AiFlags.lua), and the port's script commands that read the
+--     battle wrong fixed so the scripts' own rules fire (src/TurnCount.lua,
+--     src/ScriptFixes.lua); on SHARP,
 --     switches under threat and a better pick after a knock-out
---     (src/Switches.lua);
+--     (src/Switches.lua), no wasted heal (src/Heals.lua), and screens and
+--     stat drops judged by the moves (src/Screens.lua);
 --   * LEVEL CAP stops battle EXP and Rare Candies at the next leader's
 --     ace (src/LevelCap.lua).
 -- Who is a boss: src/Bosses.lua.
@@ -40,7 +42,11 @@ return function(mod)
   local WildLevels = require(src .. "WildLevels")
   local AiFlags = require(src .. "AiFlags")
   local TurnCount = require(src .. "TurnCount")
+  local ScriptFixes = require(src .. "ScriptFixes")
   local Switches = require(src .. "Switches")
+  local Heals = require(src .. "Heals")
+  local Screens = require(src .. "Screens")
+  Switches.Heals = Heals
   local function option(key) return Settings.get(mod.save, key) end
   local LevelCap = require(src .. "LevelCap")
 
@@ -53,12 +59,42 @@ return function(mod)
   local okProfile, BattleProfile = pcall(require, "src.core.game3.battle.profile")
   if okAi and okProfile then AiFlags.install(Ai, BattleProfile, option) end
   local okCmds, AiCmds = pcall(require, "src.core.game3.battle.ai_cmds")
-  if okCmds then TurnCount.install(AiCmds) end
+  if okCmds then
+    TurnCount.install(AiCmds)
+    ScriptFixes.install(AiCmds)
+  end
   local okEngine, Engine = pcall(require, "src.core.game3.battle.engine")
-  if okEngine and okAi then
-    Switches.install(mod.hooks, Engine, function(st)
-      return AiFlags.level(option) == "sharp" and AiFlags.eligible(st)
-    end)
+  local function sharpFor(st)
+    return AiFlags.level(option) == "sharp" and AiFlags.eligible(st)
+  end
+  if okEngine and okAi then Switches.install(mod.hooks, Engine, sharpFor) end
+
+  -- Move categories at battle time: Advance Moves' (its split, its new
+  -- moves and types) when it is there, else the type's.
+  local function advMoves()
+    local found = type(mod.find) == "function" and mod.find("adv_moves")
+    return type(found) == "table" and found.exports or nil
+  end
+  local function splitOn()
+    local ex = advMoves()
+    return ex ~= nil and type(ex.enabled) == "function" and ex.enabled() == true
+  end
+  local function category(moveNum)
+    local ex = advMoves()
+    if ex and type(ex.category) == "function" then
+      local okCat, cat = pcall(ex.category, moveNum)
+      if okCat and cat then return cat end
+    end
+    local okMoves, Moves = pcall(require, "src.core.game3.battle.moves")
+    if not okMoves then return nil end
+    local okRow, m = pcall(Moves.get, moveNum)
+    if not okRow or not m or (tonumber(m.power) or 0) == 0 then return "status" end
+    local Types = require("src.core.game3.battle.types")
+    return Types.isPhysical(m.type) and "physical" or "special"
+  end
+  local okReg, ModBattle = pcall(require, "src.core.game3.battle.mod_registries")
+  if okReg then
+    Screens.install(ModBattle, sharpFor, Screens.env(category, splitOn, Switches.threatMoves))
   end
 
   mod.hooks:wrap("ui.options.rows", function(next, game, rows)
@@ -158,6 +194,13 @@ return function(mod)
   -- SHARP's switch counters ({ threat, notouch, replaced, changed }).
   exports.switchStats = function() return Switches.stats end
   exports.resetSwitchStats = Switches.resetStats
+  exports.healStats = function() return Heals.stats end
+  exports.screenStats = function() return Screens.stats end
+  exports.resetAiStats = function()
+    Switches.resetStats()
+    Heals.resetStats()
+    Screens.resetStats()
+  end
   exports.LevelCap = LevelCap
   exports.levelCap = function() return LevelCap.current(Settings.get(mod.save, "levelCap") == "on") end
 end
