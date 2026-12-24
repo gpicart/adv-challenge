@@ -33,8 +33,8 @@ team("JUAN", "POLITOED VAPOREON LANTURN STARMIE QUAGSIRE", "KINGDRA")
 team("WALLACE_GYM", "POLITOED VAPOREON LANTURN STARMIE QUAGSIRE", "MILOTIC")
 -- the champion: Water with an answer to its weaknesses.
 team("WALLACE", "STARMIE LANTURN LUDICOLO GYARADOS TENTACRUEL", "MILOTIC")
--- steel and rock that hold, and Choice Bands.
-team("STEVEN", "SKARMORY CLAYDOL AGGRON TYRANITAR SCIZOR", "METAGROSS")
+-- Tyranitar's sandstorm hurts none of them; Spikes, Toxic, and Choice Bands.
+team("STEVEN", "TYRANITAR SKARMORY FORRETRESS CLAYDOL AGGRON", "METAGROSS")
 -- Umbreon's Toxic, then Absol's Swords Dance.
 team("SIDNEY", "HOUNDOOM SHIFTRY UMBREON CRAWDAUNT SNEASEL", "ABSOL")
 -- sleep, burn and confusion; Misdreavus keeps the player in.

@@ -1,0 +1,143 @@
+-- SHARP's weather (docs/dev/challenge-plan.md, "AI").
+--
+-- The game's scripts judge Sunny Day, Rain Dance, Sandstorm and Hail by the
+-- user alone (its HP, the weather there is, Swift Swim, Chlorophyll), never
+-- by its team, so a sun team hardly ever sets the sun.  On SHARP (and so on
+-- HARD and ULTRA), in single battles, the move goes first when all of this
+-- holds:
+--
+--   * another weather, or none, is on;
+--   * two or more of the enemy's Pokemon still standing gain from it
+--     (Weather.gains);
+--   * the user has half its HP or more;
+--   * it has no sure knock-out to take, and the player's Pokemon, when it is
+--     faster, has none on it.
+--
+-- What the AI knows of the player is what the switches read
+-- (src/Switches.lua).
+local Weather = {}
+
+-- The weather each move effect brings, as Rules.weather.kind names it.
+Weather.OF_EFFECT = { [115] = "SAND", [136] = "RAIN", [137] = "SUN", [164] = "HAIL" }
+Weather.TEAM = 2
+
+-- Type numbers (src/core/game3/battle/types.lua).
+local GROUND, ROCK, STEEL, FIRE, WATER, ICE = 4, 5, 8, 10, 11, 15
+local GAINS = {
+  SUN = { attack = FIRE, moves = { SOLARBEAM = true }, ability = "CHLOROPHYLL" },
+  RAIN = { attack = WATER, moves = { THUNDER = true }, ability = "SWIFT_SWIM" },
+  SAND = { types = { [GROUND] = true, [ROCK] = true, [STEEL] = true } },
+  HAIL = { types = { [ICE] = true } },
+}
+
+Weather.stats = { first = 0 }
+
+function Weather.resetStats() Weather.stats = { first = 0 } end
+
+local function hp(b) return tonumber(b and b.mon and b.mon.hp) or 0 end
+local function maxHp(b) return tonumber(b and b.mon and b.mon.maxHp) or 0 end
+
+-- Does this battler gain from the weather?  Sun and rain: an attack they
+-- raise or make better, or the ability that doubles its Speed; sandstorm
+-- and hail: a type they do not hurt.
+function Weather.gains(env, kind, b)
+  local gain = GAINS[kind]
+  if gain.types then return gain.types[b.type1] or gain.types[b.type2] or false end
+  if env.ability(b) == gain.ability then return true end
+  for _, num in ipairs(env.ownAttacks(b)) do
+    local name, kindOf = env.move(num)
+    if kindOf == gain.attack or gain.moves[name] then return true end
+  end
+  return false
+end
+
+local function teamGains(env, st, kind)
+  local count = 0
+  for _, b in ipairs(env.team(st)) do
+    if hp(b) > 0 and Weather.gains(env, kind, b) then count = count + 1 end
+  end
+  return count >= Weather.TEAM
+end
+
+local function knocksOut(env, st, attacker, defender, moves)
+  for _, move in ipairs(moves) do
+    if env.damage(st, attacker, defender, move) >= hp(defender) then return true end
+  end
+  return false
+end
+
+-- Has the user a turn to spend?
+local function hasTime(env, st, b, p)
+  if hp(b) * 2 < maxHp(b) or knocksOut(env, st, b, p, env.ownAttacks(b)) then return false end
+  return env.speed(st, b) >= env.speed(st, p) or not knocksOut(env, st, p, b, env.threatMoves(st, p))
+end
+
+-- Is the move worth the turn now?
+function Weather.worth(env, st, b, kind)
+  local p = st.player
+  if st.double or not p or hp(p) <= 0 or hp(b) <= 0 then return false end
+  return env.weather(st) ~= kind and teamGains(env, st, kind) and hasTime(env, st, b, p)
+end
+
+-- Puts the weather move over the others in the engine's `scores`.
+function Weather.apply(env, st, b, scores, bad)
+  for slot = 1, 4 do
+    local num = tonumber(b.mon and b.mon.moves and b.mon.moves[slot]) or 0
+    local kind = num ~= 0 and not (bad and bad[slot]) and Weather.OF_EFFECT[env.effect(num)]
+    if kind and Weather.worth(env, st, b, kind) then
+      local top = 0
+      for other = 1, 4 do top = math.max(top, tonumber(scores[other]) or 0) end
+      scores[slot] = top + 1
+      Weather.stats.first = Weather.stats.first + 1
+      return
+    end
+  end
+end
+
+-- What the rule reads, on the engine: `Switches` is src/Switches.lua.
+function Weather.env(Switches)
+  local eng = Switches.env()
+  local env = Switches.healEnv(eng)
+  local Rules = require("src.core.game3.battle.rules")
+  local G3 = require("src.mods.Gen3Compat")
+  local Pokemon = require("src.core.game3.pokemon")
+  env.threatMoves = Switches.threatMoves
+  function env.weather(st) return Rules.weather.kind(st.weather) end
+  function env.effect(num)
+    local ok, row = pcall(eng.Moves.get, num)
+    return ok and row and tonumber(row.effect) or 0
+  end
+  function env.move(num)
+    local ok, row = pcall(eng.Moves.get, num)
+    return G3.moveName(num), ok and row and row.type
+  end
+  function env.ability(b)
+    local name = tonumber(b.ability) and Pokemon.abilityName(b.ability) or b.ability
+    return (tostring(name or ""):upper():gsub(" ", "_"))
+  end
+  function env.team(st)
+    local out = {}
+    for i, mon in ipairs(st.foeParty or {}) do
+      out[i] = eng.State.makeBattler(mon, "enemy", { id = 1, partyIndex = i, st = st })
+    end
+    return out
+  end
+  return env
+end
+
+-- Wraps the engine's layer step, as src/Screens.lua does.
+function Weather.install(ModBattle, sharpFor, env)
+  if type(ModBattle) ~= "table" or type(ModBattle.applyLayers) ~= "function" then return false end
+  if ModBattle._advChallengeWeather then return true end
+  local original = ModBattle.applyLayers
+  ModBattle._advChallengeWeather = true
+  ModBattle.applyLayers = function(st, b, target, rng, scores, bad)
+    original(st, b, target, rng, scores, bad)
+    if type(st) ~= "table" or type(scores) ~= "table" or not sharpFor(st) then return end
+    local ok, why = pcall(Weather.apply, env, st, b, scores, bad)
+    if not ok then Weather.lastError = why end
+  end
+  return true
+end
+
+return Weather
