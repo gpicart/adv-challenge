@@ -216,6 +216,12 @@ a Lucky Egg, a fainted Pokemon, an Egg, and LEVEL CAP on.
   nothing. A sixteenth from weather does not count as something. Simulated
   on SHARP: useless moves 685 to 268 in 2,134 battles; the hail team's wins
   46% to 65%, the stall team's 51% to 60%, the other twelve within 5 points.
+- `src/Finish.lua` (IMPROVED and SHARP, single battles), the last rule to
+  score: a sure knock-out this turn goes first; Focus Punch in the open and
+  attacks that charge in the open lose 10. `src/Field.lua` gives
+  `Switches.damage` the weather, the screens and the abilities that stop an
+  attack. Simulated on SHARP: knock-outs passed up 232 to 21 in 2,134
+  battles; the 14 tactics together win 87% (83% before).
 - NATIONAL's Steven is the sand team, from Tyranitar's Sand Stream.
 
 ## Difficulty

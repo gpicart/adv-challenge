@@ -21,7 +21,8 @@
 --     (src/AiFlags.lua), and the port's script commands that read the
 --     battle wrong fixed so the scripts' own rules fire (src/TurnCount.lua,
 --     src/ScriptFixes.lua); on IMPROVED and SHARP, no move that would do
---     nothing now (src/Spent.lua); on SHARP,
+--     nothing now (src/Spent.lua) and the knock-out first
+--     (src/Finish.lua); on SHARP,
 --     switches under threat and a better pick after a knock-out
 --     (src/Switches.lua), no wasted heal (src/Heals.lua), and screens and
 --     stat drops judged by the moves (src/Screens.lua);
@@ -37,8 +38,8 @@
 local MODULES = {
   "Settings", "OptionsPage", "Bosses", "Scaling", "TrainerLevels", "BossStep", "Difficulty", "BossItems", "BossBag",
   "Teams", "NewMoves", "Known", "Upgrade",
-  "Legal", "GameData", "WildLevels", "AiFlags", "TurnCount", "ScriptFixes", "Switches", "Heals",
-  "Screens", "Weather", "Spent", "Categories", "LevelCap", "ExpShare", "ExpRate",
+  "Legal", "GameData", "WildLevels", "AiFlags", "TurnCount", "ScriptFixes", "Field", "Switches", "Heals",
+  "Screens", "Weather", "Spent", "Finish", "Categories", "LevelCap", "ExpShare", "ExpRate",
   "FoeParty", "Sets", "Extras", "OrdinaryItems", "OrdinaryStep", "Zones", "National", "Foreign",
 }
 -- The bosses' written teams, one table for each (src/teams/).
@@ -49,7 +50,7 @@ local function loadModules(src)
   local m = {}
   for _, name in ipairs(MODULES) do m[name] = require(src .. name) end
   for _, name in ipairs(TEAM_TABLES) do m.Teams.register(name, require(src .. "teams." .. name)) end
-  m.Switches.Heals = m.Heals
+  m.Switches.Heals, m.Switches.Field = m.Heals, m.Field
   return m
 end
 
@@ -88,8 +89,8 @@ local function installOptions(app)
 end
 
 -- TRAINER AI: the scripts' flags and fixes at every level, the moves that
--- would do nothing on IMPROVED and SHARP, then SHARP's switches, heals,
--- screens and weather.
+-- would do nothing and the knock-out on IMPROVED and SHARP, SHARP's switches,
+-- heals, screens and weather.
 local function installAi(app)
   local mod, m = app.mod, app.m
   local Ai, BattleProfile = engine("core.game3.battle.ai"), engine("core.game3.battle.profile")
@@ -113,7 +114,9 @@ local function installAi(app)
     local categories = m.Categories.new(mod.find)
     m.Screens.install(ModBattle, sharpFor,
       m.Screens.env(categories.of, categories.splitOn, m.Switches.threatMoves))
-    m.Weather.install(ModBattle, sharpFor, m.Weather.env(m.Switches))
+    local weatherEnv = m.Weather.env(m.Switches)
+    m.Weather.install(ModBattle, sharpFor, weatherEnv)
+    m.Finish.install(ModBattle, raisedFor, m.Finish.env(weatherEnv)) -- the last word
   end
 end
 
@@ -272,6 +275,7 @@ local function exportAi(exports, app)
   exports.healStats = function() return Heals.stats end
   exports.screenStats = function() return Screens.stats end
   exports.spentStats = function() return app.m.Spent.stats end
+  exports.finishStats = function() return app.m.Finish.stats end
   exports.weatherStats = function() return Weather.stats end
   exports.resetAiStats = function()
     Switches.resetStats()
@@ -279,6 +283,7 @@ local function exportAi(exports, app)
     Screens.resetStats()
     Weather.resetStats()
     app.m.Spent.resetStats()
+    app.m.Finish.resetStats()
   end
 end
 
