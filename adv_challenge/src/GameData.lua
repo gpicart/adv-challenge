@@ -1,0 +1,220 @@
+-- What the difficulty needs to know about the game being played, read from
+-- gen1recomp's Gen 3 modules (permission `engine_internals`).  Only built
+-- on a Gen 3 boot.  Species, moves, items and abilities go by the engine's
+-- names ("SWAMPERT", "SURF", "LEFTOVERS", "TORRENT"), as
+-- Gen3Compat.partyNames gives them.
+local GameData = {}
+
+local function canonical(display)
+  if type(display) ~= "string" then return nil end
+  local s = display:upper()
+  s = s:gsub("[%.']", ""):gsub("[%s%-]+", "_")
+  s = s:gsub("[^%w_]", ""):gsub("_+", "_"):gsub("^_", ""):gsub("_$", "")
+  return s
+end
+
+-- The badge flags, FLAG_BADGE01_GET..FLAG_BADGE08_GET, in every Gen 3 game
+-- (the engine's battle_bridge.lua count_badges).
+GameData.BADGE_FLAGS = { 0x820, 0x821, 0x822, 0x823, 0x824, 0x825, 0x826, 0x827 }
+
+-- `find(id)`: the mod API's mod.find, for adv_moves' categories.
+function GameData.new(find)
+  local G3 = require("src.mods.Gen3Compat")
+  local Pokemon = require("src.core.game3.pokemon")
+  local Types = require("src.core.game3.battle.types")
+  local MoveLearn = require("src.core.game3.move_learn")
+  local Profile = require("src.core.game3.profile")
+  local Rng = require("src.core.game3.rng")
+  local data = {}
+
+  function data.game()
+    local ok, row = pcall(Profile.active)
+    return ok and row and row.id or nil
+  end
+
+  function data.badges()
+    local Space = package.loaded["src.core.game3.scripting.space"]
+    local store = Space and Space.getStore and Space.getStore()
+    local flags = store and store.flags
+    if not flags then
+      local Runtime = package.loaded["src.core.game3.runtime"]
+      local session = Runtime and Runtime.getSession and Runtime.getSession()
+      flags = session and session.flags
+    end
+    if type(flags) ~= "table" then return 0 end
+    local n = 0
+    for _, id in ipairs(GameData.BADGE_FLAGS) do
+      if flags[id] or flags[tostring(id)] then n = n + 1 end
+    end
+    return n
+  end
+
+  local function sid(species) return G3.speciesId(species) end
+
+  function data.exists(species)
+    local id = sid(species)
+    return id ~= nil and id > 0 and Pokemon.stats(id) ~= nil
+  end
+
+  function data.base(species)
+    local id = sid(species)
+    return id and Pokemon.stats(id) or nil
+  end
+
+  function data.moveExists(move) return G3.moveId(move) ~= nil end
+  function data.itemExists(item) return G3.itemId(item) ~= nil end
+
+  -- "physical", "special" or "status": adv_moves' when it is installed
+  -- (its own answer follows its SPLIT option), else by the move's type as
+  -- Gen 3 has it.
+  function data.categoryOf(move)
+    local id = G3.moveId(move)
+    if not id then return nil end
+    local moves = find and find("adv_moves")
+    local ex = moves and moves.exports
+    if ex and ex.category then
+      local cat = ex.category(id)
+      if cat then return cat end
+    end
+    local def = Pokemon.battleMove(id)
+    if not def or (tonumber(def.power) or 0) <= 1 then return "status" end
+    return Types.isPhysical(def.type) and "physical" or "special"
+  end
+
+  -- A party row's moves as the battle will have them: its own, or the
+  -- ROM's level moves at its level.
+  function data.moves(mon)
+    if type(mon.moves) == "table" and #mon.moves > 0 then return mon.moves end
+    local out = {}
+    local id = sid(mon.species)
+    if id then
+      for _, m in ipairs((Pokemon.movesAtLevel(id, mon.level))) do out[#out + 1] = G3.moveName(m) end
+    end
+    return out
+  end
+
+  function data.evolutions(species)
+    local out = {}
+    local id = sid(species)
+    for _, e in ipairs(id and Pokemon.evolutions(id) or {}) do
+      local into = tonumber(e.target)
+      if into and into > 0 then out[#out + 1] = G3.speciesName(into) end
+    end
+    return out
+  end
+
+  local preCache
+  function data.preEvolutions(species)
+    if not preCache then
+      preCache = {}
+      local n = tonumber(Pokemon._manifest and Pokemon._manifest.numSpecies) or 412
+      for from = 1, n do
+        for _, e in ipairs(Pokemon.evolutions(from) or {}) do
+          local into = tonumber(e.target)
+          if into and into > 0 and not preCache[into] then preCache[into] = from end
+        end
+      end
+    end
+    local out, id = {}, sid(species)
+    while id and preCache[id] and #out < 3 do
+      id = preCache[id]
+      out[#out + 1] = G3.speciesName(id)
+    end
+    return out
+  end
+
+  function data.levelMoves(species)
+    local out, id = {}, sid(species)
+    for _, e in ipairs(id and Pokemon.learnset(id) or {}) do
+      local move = tonumber(e[2] or e.move)
+      if move and move > 0 then out[#out + 1] = { tonumber(e[1] or e.level) or 0, G3.moveName(move) } end
+    end
+    return out
+  end
+
+  function data.machineMoves(species)
+    local out, id = {}, sid(species)
+    if not id then return out end
+    for index = 0, 57 do
+      if Pokemon.canLearnTmIndex(id, index) then
+        local move = Pokemon.moveFromTmItem(289 + index)
+        if move then out[G3.moveName(move)] = true end
+      end
+    end
+    return out
+  end
+
+  function data.tutorMoves(species)
+    local out, id = {}, sid(species)
+    if not id then return out end
+    for tutor = 0, MoveLearn.tutorMoveCount() + 3 do
+      if MoveLearn.canLearnTutorMove(id, tutor) then
+        local move = MoveLearn.tutorMove(tutor)
+        if move then out[G3.moveName(move)] = true end
+      end
+    end
+    return out
+  end
+
+  function data.eggMoves(species)
+    local out, id = {}, sid(species)
+    for _, move in ipairs(id and Pokemon.eggMoves(id) or {}) do out[#out + 1] = G3.moveName(move) end
+    return out
+  end
+
+  function data.abilities(species)
+    local out, id = {}, sid(species)
+    for _, a in ipairs(id and Pokemon.abilities(id) or {}) do
+      if tonumber(a) and a > 0 then out[#out + 1] = canonical(Pokemon.abilityName(a)) end
+    end
+    return out
+  end
+
+  -- The slot (0 or 1) of an ability a species has two of, from its name;
+  -- nil when it has one ability only or not that one.
+  function data.abilitySlot(species, name)
+    local id = sid(species)
+    local pair = id and Pokemon.abilities(id) or {}
+    if not (tonumber(pair[2]) and pair[2] > 0) then return nil end
+    for slot = 1, 2 do
+      if canonical(Pokemon.abilityName(pair[slot])) == name then return slot - 1 end
+    end
+    return nil
+  end
+
+  function data.random32() return Rng.Random32() end
+
+  -- Would personality `p` make the row's Pokemon shiny?  Trainers' Pokemon
+  -- have no OT id until the battle gives one (Ruby/Sapphire roll it till it
+  -- is not shiny), so only a row that has one can be.
+  function data.shiny(mon, p)
+    if mon.otId == nil then return false end
+    return Pokemon.isShiny({ personality = p, otId = mon.otId, otSecretId = mon.otSecretId })
+  end
+
+  -- A party row (name-keyed, as Gen3Compat.partyNames gives them) for a
+  -- written team row: the template's IVs and personality, the row's
+  -- species, moves and item, no EVs (the difficulty trains them, and sets
+  -- the written ability's slot in the personality).
+  function data.build(row, species, level, template)
+    if not data.exists(species) then return nil end
+    local mon = {}
+    for k, v in pairs(template or {}) do mon[k] = v end
+    mon.species, mon.speciesId = species, sid(species)
+    mon.level = level
+    mon.moves, mon.moveIds = nil, nil
+    if type(row.moves) == "table" then
+      mon.moves = {}
+      for i, m in ipairs(row.moves) do mon.moves[i] = m end
+    end
+    mon.heldItem, mon.heldItemId = row.item, nil
+    mon.ability, mon.abilityId = nil, nil
+    mon.evs = { hp = 0, atk = 0, def = 0, spe = 0, spa = 0, spd = 0 }
+    mon.nickname = nil
+    return mon
+  end
+
+  return data
+end
+
+return GameData

@@ -8,6 +8,9 @@
 --   * LEVEL SCALING raises a ROM trainer's team where the engine builds it
 --     and evolves it on the way (src/Scaling.lua, src/TrainerLevels.lua),
 --     before the difficulty works on it;
+--   * on HARD and ULTRA a boss's team then takes its written rows and
+--     extras (src/Teams.lua, src/teams/) and is trained (src/Difficulty.lua:
+--     EVs, IVs, natures) by src/BossStep.lua;
 --   * WILD SCALING raises wild Pokemon where the engine starts the battle
 --     (src/WildLevels.lua);
 --   * TRAINER AI: the game's own AI scripts raised per trainer
@@ -28,6 +31,12 @@ return function(mod)
   local Bosses = require(src .. "Bosses")
   local Scaling = require(src .. "Scaling")
   local TrainerLevels = require(src .. "TrainerLevels")
+  local BossStep = require(src .. "BossStep")
+  local Teams = require(src .. "Teams")
+  -- The bosses' written teams, one table for each (src/teams/).
+  for _, name in ipairs({ "emerald", "rs", "frlg" }) do
+    Teams.register(name, require(src .. "teams." .. name))
+  end
   local WildLevels = require(src .. "WildLevels")
   local AiFlags = require(src .. "AiFlags")
   local TurnCount = require(src .. "TurnCount")
@@ -81,6 +90,12 @@ return function(mod)
   --       on the way);
   --   (2) the difficulty replaces or fills a boss's team at those levels
   --       and trains it.
+  local data
+  local function gameData()
+    if not data and ok then data = require(src .. "GameData").new(mod.find) end
+    return data
+  end
+
   local function buildTeam(foe)
     TrainerLevels.apply(foe, {
       mode = Settings.get(mod.save, "levelScaling"),
@@ -88,7 +103,13 @@ return function(mod)
       bosses = bosses(),
       Scaling = Scaling,
     })
-    -- (2) difficulty (PR 7) goes here
+    local b = bosses()
+    BossStep.onFoe(foe, foe.trainerId, {
+      difficulty = Settings.get(mod.save, "difficulty"),
+      isBoss = function(id, classId) return b:isBoss(id, classId) end,
+      untouched = function(id) return b:untouched(id) end,
+      data = gameData(),
+    }, require("src.mods.Gen3Compat"))
   end
   local okT, Trainers = pcall(require, "src.core.game3.scripting.trainers")
   if okT then TrainerLevels.install(Trainers, buildTeam) end
@@ -123,6 +144,11 @@ return function(mod)
   exports.setOption = function(key, value) Settings.set(mod.save, key, value) end
   exports.Scaling = Scaling
   exports.bosses = bosses
+  exports.Difficulty = require(src .. "Difficulty")
+  exports.Teams = Teams
+  exports.Legal = require(src .. "Legal")
+  -- The game's data as the difficulty reads it (nil off a Gen 3 boot).
+  exports.gameData = gameData
   exports.WildLevels = WildLevels
   exports.wildOptions = wildOptions
   -- The TRAINER AI level that plays (HARD and ULTRA play SHARP), and what

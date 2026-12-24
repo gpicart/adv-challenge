@@ -1,0 +1,129 @@
+-- The written boss teams (src/Teams.lua), the legality check (src/Legal.lua)
+-- and the hook's step (src/BossStep.lua): run from the repository's root
+-- with luajit adv_challenge/tests/teams_test.lua.
+package.path = "./?.lua;" .. package.path
+local Teams = require("adv_challenge.src.Teams")
+local Legal = require("adv_challenge.src.Legal")
+local BossStep = require("adv_challenge.src.BossStep")
+
+local failures, checks = 0, 0
+local function check(cond, msg)
+  checks = checks + 1
+  if not cond then failures = failures + 1; print("FAIL " .. msg) end
+end
+
+-- The data files load and have the format.
+for _, name in ipairs({ "emerald", "rs", "frlg" }) do
+  local data = require("adv_challenge.src.teams." .. name)
+  check(type(data.teams) == "table" and type(data.extras) == "table", name .. ".lua has teams and extras")
+end
+check(Teams.tableOf("ruby") == "rs" and Teams.tableOf("leafgreen") == "frlg"
+  and Teams.tableOf("emerald") == "emerald", "games to tables")
+
+-- A made-up table.
+Teams.register("frlg", {
+  teams = { [414] = { { species = "GEODUDE", moves = { "ROCK_THROW" } }, { species = "ONIX", item = "HARD_STONE" },
+    { species = "KABUTO" } } },
+  extras = { [414] = { { species = "OMANYTE", hard = true }, { species = "AERODACTYL" }, { species = "RHYHORN" },
+    { species = "SANDSHREW" }, { species = "DIGLETT" } } },
+})
+local EVOS = { GEODUDE = { "GRAVELER" }, GRAVELER = { "GOLEM" } }
+local env = {
+  game = "firered",
+  evolutions = function(s) return EVOS[s] or {} end,
+  build = function(row, species, level, template)
+    return { species = species, level = level, moves = row.moves, heldItem = row.item,
+      personality = template and template.personality }
+  end,
+}
+local function rom()
+  return { { species = "GEODUDE", level = 12, personality = 1 }, { species = "ONIX", level = 14, personality = 2 } }
+end
+
+local party = rom()
+check(Teams.apply(414, party, env) == 3, "three written rows")
+check(party[1].species == "GEODUDE" and party[1].moves[1] == "ROCK_THROW" and party[1].level == 12, "slot 1")
+check(party[2].heldItem == "HARD_STONE" and party[2].level == 14, "slot 2 keeps its level")
+check(party[3].species == "KABUTO" and party[3].level == 14, "a third row takes the last level")
+check(party[1].adv_row ~= nil, "the row is kept for the training")
+party = rom()
+party[1].species = "GOLEM"
+Teams.apply(414, party, env)
+check(party[1].species == "GOLEM", "an evolved Pokemon keeps its species")
+
+party = rom()
+Teams.apply(414, party, env)
+check(Teams.fill(414, party, env, true) == 1 and #party == 4, "HARD: only the hard extra")
+check(party[3].species == "OMANYTE" and party[4].species == "KABUTO", "extras go before the last")
+check(party[3].level == 12 and party[3].personality == nil, "at the lowest level, a new personality")
+party = rom()
+Teams.apply(414, party, env)
+check(Teams.fill(414, party, env, false) == 3 and #party == 6, "ULTRA: up to six")
+check(party[6].species == "KABUTO", "the last stays last")
+party = rom()
+check(Teams.apply(999, party, env) == 0 and #party == 2, "no table: the ROM's team")
+check(Teams.apply(414, party, { game = "emerald", build = env.build }) == 0, "another game's table is not read")
+
+-- Legality.
+local data = {
+  exists = function(s) return s == "GEODUDE" or s == "GRAVELER" or s == "ONIX" end,
+  levelMoves = function(s)
+    return ({ GEODUDE = { { 1, "TACKLE" }, { 11, "ROCK_THROW" }, { 41, "EXPLOSION" } },
+      GRAVELER = { { 1, "TACKLE" }, { 34, "ROLLOUT" } } })[s] or {}
+  end,
+  preEvolutions = function(s) return s == "GRAVELER" and { "GEODUDE" } or {} end,
+  machineMoves = function(s) return s == "GEODUDE" and { EARTHQUAKE = true } or {} end,
+  tutorMoves = function(s) return s == "GRAVELER" and { SEISMIC_TOSS = true } or {} end,
+  eggMoves = function(s) return s == "GEODUDE" and { "BLOCK" } or {} end,
+  moveExists = function(m) return m ~= "SHADOW_RUSH" end,
+  itemExists = function(i) return i == "LEFTOVERS" end,
+  abilities = function(s) return s == "GRAVELER" and { "ROCK_HEAD", "STURDY" } or {} end,
+}
+check(Legal.how("GRAVELER", 30, "ROCK_THROW", data) == "level", "pre-evolution's level move")
+check(Legal.how("GRAVELER", 30, "EXPLOSION", data) == nil, "not before its level")
+check(Legal.how("GRAVELER", 30, "EARTHQUAKE", data) == "machine", "pre-evolution's TM")
+check(Legal.how("GRAVELER", 30, "SEISMIC_TOSS", data) == "tutor", "tutor")
+check(Legal.how("GRAVELER", 30, "BLOCK", data) == "egg", "the line's egg move")
+check(#Legal.problems({ species = "GRAVELER", moves = { "ROCK_THROW", "BLOCK" }, item = "LEFTOVERS",
+  ability = "STURDY", nature = "ADAMANT", evs = { atk = 252, hp = 252, def = 6 } }, 30, data) == 0, "a legal row")
+local p = Legal.problems({ species = "GRAVELER", moves = { "EXPLOSION", "SHADOW_RUSH", "TACKLE", "TACKLE" },
+  item = "MASTER_BALLZ", ability = "LEVITATE", nature = "SPICY", evs = { hp = 300 } }, 30, data)
+check(#p == 7, "seven problems: " .. table.concat(p, "; "))
+check(#Legal.problems({ species = "MISSINGNO" }, 5, data) == 1, "no such species")
+
+-- The step: only bosses, only Hard and Ultra, never an untouched battle.
+local trained = 0
+local stepData = {
+  game = function() return "firered" end,
+  evolutions = env.evolutions, build = env.build,
+  badges = function() return 8 end,
+  base = function() return { hp = 80, atk = 100, def = 100, spe = 40, spa = 40, spd = 50 } end,
+  moves = function(mon) trained = trained + 1; return mon.moves or {} end,
+  categoryOf = function() return "physical" end,
+  random32 = function() return 0x12345678 end,
+}
+local function ctx(difficulty, boss, untouched)
+  return { difficulty = difficulty, data = stepData,
+    isBoss = function() return boss end, untouched = function() return untouched end }
+end
+party = rom()
+BossStep.apply(414, 84, party, ctx("normal", true, false))
+check(#party == 2 and party[1].evs == nil, "Normal: nothing")
+party = rom()
+BossStep.apply(414, 84, party, ctx("hard", false, false))
+check(#party == 2 and party[1].evs == nil, "not a boss: nothing")
+party = rom()
+BossStep.apply(414, 84, party, ctx("hard", true, true))
+check(#party == 2 and party[1].evs == nil, "untouched: nothing")
+party = rom()
+BossStep.apply(414, 84, party, ctx("hard", true, false))
+check(#party == 4 and party[1].evs and party[1].evs.atk == 252, "Hard boss: written, hard extra, trained")
+party = rom()
+BossStep.apply(414, 84, party, ctx("ultra", true, false))
+check(#party == 6 and party[6].ivs.hp == 31, "Ultra boss: six, IVs 31")
+for _, mon in ipairs(party) do
+  if mon.personality == nil then check(false, "every Pokemon has a personality") end
+end
+
+print(("%d/%d checks passed"):format(checks - failures, checks))
+os.exit(failures == 0 and 0 or 1)
