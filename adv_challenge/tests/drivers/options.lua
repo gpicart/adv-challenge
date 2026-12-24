@@ -5,10 +5,11 @@
 --   ADV_PHASE=2 VERSION=... tools/driver.sh adv_challenge/tests/drivers/options.lua
 --
 -- Phase 1 starts a new game, opens OPTIONS, finds the CHALLENGE row after
--- BATTLE OPTIONS, opens its page, checks the six rows and their defaults,
--- sets DIFFICULTY to HARD, SCALE FROM to PARTY+BOX and LEVEL CAP to ON
--- (shown with its level) with the pad, closes and saves.  Phase 2 continues that save and checks those values came back
--- and the rest kept their defaults.  Screenshots go to SHOT_DIR.  Prints
+-- BATTLE OPTIONS, opens its page, checks the eight rows and their defaults,
+-- sets DIFFICULTY to HARD, SCALE FROM to PARTY+BOX, LEVEL CAP to ON
+-- (shown with its level), EXP SHARE to REDUCED and EXP RATE to 50% with
+-- the pad, closes and saves.  Phase 2 continues that save and checks
+-- those values came back and the rest kept their defaults.  Screenshots go to SHOT_DIR.  Prints
 -- PASS/FAIL lines and quits with the count.
 local PHASE = os.getenv("ADV_PHASE") or "1"
 local VERSION = os.getenv("ADV_DRIVER_VERSION") or "?"
@@ -71,6 +72,8 @@ return function(game)
       check(exports.option("levelScaling") == "off", "LEVEL SCALING kept OFF")
       check(exports.option("wildScaling") == "off", "WILD SCALING kept OFF")
       check(exports.option("levelCap") == "on", "LEVEL CAP came back ON")
+      check(exports.option("expShare") == "reduced", "EXP SHARE came back REDUCED")
+      check(exports.option("expRate") == "50", "EXP RATE came back 50%")
     else
       check(exports.option("difficulty") == "normal", "a new game starts on NORMAL")
     end
@@ -99,7 +102,7 @@ return function(game)
     check(at ~= nil and battleAt ~= nil and at == battleAt + 1, "CHALLENGE row right after BATTLE OPTIONS")
     if not at then return end
     check(top.rows[at].label == "CHALLENGE", "row label CHALLENGE")
-    check(top.rows[at].value and top.rows[at].value({ game = game }) == "6 OPTIONS", "row shows 6 OPTIONS")
+    check(top.rows[at].value and top.rows[at].value({ game = game }) == "8 OPTIONS", "row shows 8 OPTIONS")
     for _ = 1, 40 do
       if top.index == at then break end
       press(top.index < at and "down" or "up")
@@ -109,15 +112,17 @@ return function(game)
     press("a")
     wait(6)
     local p = page()
-    if not check(p ~= top and #p.rows == 6, "A opens a page of six rows") then return end
+    if not check(p ~= top and #p.rows == 8, "A opens a page of eight rows") then return end
     local labels = {}
     for _, row in ipairs(p.rows) do labels[#labels + 1] = row.label end
-    check(table.concat(labels, ",") == "TRAINER AI,DIFFICULTY,LEVEL SCALING,WILD SCALING,SCALE FROM,LEVEL CAP",
+    check(table.concat(labels, ",") ==
+      "TRAINER AI,DIFFICULTY,LEVEL SCALING,WILD SCALING,SCALE FROM,LEVEL CAP,EXP SHARE,EXP RATE",
       "rows: " .. table.concat(labels, ","))
     local values = {}
     for _, row in ipairs(p.rows) do values[#values + 1] = row.value and row.value({ game = game }) or "?" end
-    local want = PHASE == "2" and ("IMPROVED,HARD,OFF,OFF,PARTY+BOX,ON LV " .. tostring(exports.levelCap()))
-      or "IMPROVED,NORMAL,OFF,OFF,PARTY,OFF"
+    local capText = "ON LV " .. tostring(exports.levelCap())
+    local want = PHASE == "2" and ("IMPROVED,HARD,OFF,OFF,PARTY+BOX," .. capText .. ",REDUCED,50%")
+      or "IMPROVED,NORMAL,OFF,OFF,PARTY,OFF,GAME,100%"
     check(table.concat(values, ",") == want, "values shown: " .. table.concat(values, ","))
     shot("phase" .. PHASE .. "-2-page")
 
@@ -135,6 +140,14 @@ return function(game)
       local capShown = p.rows[6].value({ game = game })
       check(capShown == "ON LV " .. tostring(exports.levelCap()), "LEVEL CAP shows the cap: " .. tostring(capShown))
       shot("phase1-3-changed")
+      press("down")
+      press("left")
+      check(exports.option("expShare") == "reduced", "LEFT on EXP SHARE sets REDUCED")
+      press("down")
+      press("right")
+      press("right")
+      check(exports.option("expRate") == "50", "RIGHT twice on EXP RATE sets 50%")
+      shot("phase1-4-exp")
       press("b")
       press("b")
       untilTrue(function() return not Option.isOpen() end, 120)
