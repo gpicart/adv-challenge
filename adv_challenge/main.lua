@@ -22,7 +22,8 @@
 --     battle wrong fixed so the scripts' own rules fire (src/TurnCount.lua,
 --     src/ScriptFixes.lua); on IMPROVED and SHARP, no move that would do
 --     nothing now (src/Spent.lua) and the knock-out first
---     (src/Finish.lua); on SHARP,
+--     (src/Finish.lua), and adv_moves' new moves judged
+--     (src/NewMovesAi.lua); on SHARP,
 --     switches under threat and a better pick after a knock-out
 --     (src/Switches.lua), no wasted heal (src/Heals.lua), and screens and
 --     stat drops judged by the moves (src/Screens.lua);
@@ -39,7 +40,8 @@ local MODULES = {
   "Settings", "OptionsPage", "Bosses", "Scaling", "TrainerLevels", "BossStep", "Difficulty", "BossItems", "BossBag",
   "Teams", "NewMoves", "Known", "Upgrade",
   "Legal", "GameData", "WildLevels", "AiFlags", "TurnCount", "ScriptFixes", "Field", "Switches", "Heals",
-  "Screens", "Weather", "Spent", "Finish", "Categories", "LevelCap", "ExpShare", "ExpRate",
+  "Screens", "Weather", "Spent", "NewMovesAi", "Finish", "Categories", "LevelCap", "ExpShare",
+  "ExpRate",
   "FoeParty", "Sets", "Extras", "OrdinaryItems", "OrdinaryStep", "Zones", "National", "Foreign",
 }
 -- The bosses' written teams, one table for each (src/teams/).
@@ -116,7 +118,9 @@ local function installAi(app)
       m.Screens.env(categories.of, categories.splitOn, m.Switches.threatMoves))
     local weatherEnv = m.Weather.env(m.Switches)
     m.Weather.install(ModBattle, sharpFor, weatherEnv)
-    m.Finish.install(ModBattle, raisedFor, m.Finish.env(weatherEnv)) -- the last word
+    local newMovesEnv = m.NewMovesAi.env(weatherEnv)
+    m.NewMovesAi.install(ModBattle, raisedFor, newMovesEnv)
+    m.Finish.install(ModBattle, raisedFor, m.Finish.env(newMovesEnv, m.NewMovesAi)) -- the last word
   end
 end
 
@@ -276,6 +280,7 @@ local function exportAi(exports, app)
   exports.healStats = function() return Heals.stats end
   exports.screenStats = function() return Screens.stats end
   exports.spentStats = function() return app.m.Spent.stats end
+  exports.newMovesStats = function() return app.m.NewMovesAi.stats end
   exports.finishStats = function() return app.m.Finish.stats end
   exports.weatherStats = function() return Weather.stats end
   exports.resetAiStats = function()
@@ -285,6 +290,7 @@ local function exportAi(exports, app)
     Weather.resetStats()
     app.m.Spent.resetStats()
     app.m.Finish.resetStats()
+    app.m.NewMovesAi.resetStats()
   end
 end
 

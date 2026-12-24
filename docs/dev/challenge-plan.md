@@ -228,6 +228,13 @@ a Lucky Egg, a fainted Pokemon, an Egg, and LEVEL CAP on.
   lives through the hit comes in. Simulated: turns stuck that way 254 to 160
   in 3,254 battles (70 of the 160 are one Pokemon held by Ingrain), and 43
   to 12 in 255 boss battles on ULTRA. Wins stay level.
+- `src/NewMovesAi.lua` (IMPROVED and SHARP, single battles): adv_moves' moves
+  all have battle effect 0, so the scripts can't judge them; Shell Smash,
+  Hone Claws, Roost and Sucker Punch get a rule. `Switches.speed` and
+  `if_would_go_first` turn around under Trick Room (`st.advTrickRoom`).
+  Simulated on SHARP, the same 400 battles a team: the Trick Room team wins
+  76% to 82%, the set-up team stays at 95%. Holding Close Combat and Draco Meteor back for a weaker attack
+  was tried and won no more, so it stayed out.
 - NATIONAL's Steven is the sand team, from Tyranitar's Sand Stream.
 
 ## Difficulty

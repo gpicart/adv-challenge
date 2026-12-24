@@ -24,11 +24,15 @@ local MOVES = {
   { damage = 20, effect = 0, accuracy = 100, priority = 0 }, -- 11 a weak one
   { damage = 120, effect = 7, accuracy = 100, priority = 0 }, -- 12 Explosion
   { damage = 70, effect = 158, accuracy = 100, priority = 1 }, -- 13 Fake Out
+  { damage = 120, effect = 0, accuracy = 100, priority = 0, later = true }, -- 14 Phantom Force
+  { damage = 120, effect = 0, accuracy = 100, priority = 0, cost = 2 }, -- 15 Close Combat
+  { damage = 120, effect = 0, accuracy = 100, priority = 0 }, -- 16 the same, no cost
 }
 local env = {
   damage = function(_, _, _, num) return MOVES[num].damage end,
   moveRow = function(num) return MOVES[num] end,
   speed = function(_, b) return b.speed or 10 end,
+  notNow = function(move) return move.later or false end,
   firstTurn = function(b) return b.first end,
   status = function(b) return b.status end,
   weather = function(st) return st.weather end,
@@ -55,6 +59,8 @@ check(first({ 3, 1 }, 60, { scores = { 104, 100, 0, 0 } }) == 1, "and Future Sig
 check(first({ 12, 1 }, 60, { scores = { 104, 100, 0, 0 } }) == 1, "and Explosion")
 check(first({ 2, 10 }, 110) == 10, "the surest of two")
 check(first({ 8, 10 }, 110) == 10, "the one with no cost")
+check(first({ 14, 1 }, 60) == 1, "not a new move that lands later")
+check(first({ 15, 16 }, 110) == 16, "a new move's cost counts")
 check(first({ 1, 7 }, 50, { user = { speed = 5 } }) == 7, "the one that strikes first when slower")
 check(first({ 9, 11 }, 110, { scores = { 100, 102, 0, 0 } }) == 11, "one that misses half is not sure")
 check(first({ 11, 1 }, 60, { scores = { 100, 88, 0, 0 } }) == 11, "one the scripts call useless")

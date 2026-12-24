@@ -182,11 +182,15 @@ local function usableAttacks(env, b)
   return out
 end
 
+-- Who strikes first: the higher number.  Under adv_moves' Trick Room (the
+-- battle's advTrickRoom) the slower one does, so the number turns negative.
 function Switches.speed(env, st, b)
   local ok, s = pcall(env.Engine.speedOf, b, st, env.adapter and env.adapter())
-  if ok and tonumber(s) then return tonumber(s) end
-  return tonumber(b.mon and (b.mon.speed or b.mon.spe)) or 0
+  s = ok and tonumber(s) or tonumber(b.mon and (b.mon.speed or b.mon.spe)) or 0
+  return Switches.twisted(st) and -s or s
 end
+
+function Switches.twisted(st) return (tonumber(st and st.advTrickRoom) or 0) > 0 end
 
 local function ability(b)
   local a = b and b.ability

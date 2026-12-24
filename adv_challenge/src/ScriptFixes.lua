@@ -202,6 +202,7 @@ local function strikesFirst(vm)
   local Battle = package.loaded["src.core.game3.battle.init"]
   local adapter = Battle and Battle._adapter
   local user, target = Engine.speedOf(vm.user, vm.st, adapter), Engine.speedOf(vm.target, vm.st, adapter)
+  if (tonumber(vm.st and vm.st.advTrickRoom) or 0) > 0 then user, target = target, user end -- adv_moves
   return user >= target and 0 or 1
 end
 
