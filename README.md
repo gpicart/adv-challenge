@@ -88,6 +88,14 @@ On HARD and ULTRA the bosses also have teams of their own, written for each game
 - Held items: on HARD a third of the team holds one with no badge or one, two thirds with two, everyone from three on; on ULTRA everyone from the first boss. Before the third badge they are berries and the items that raise a type; from it on Leftovers, Choice Band, Scope Lens and the like too. An item that suits two of the team goes to both. No items of luck (Quick Claw, King's Rock, BrightPowder, Focus Band), but for Shedinja's BrightPowder.
 - They work the same with [adv_moves](https://github.com/gpicart/adv-moves) installed and without it.
 
+The other trainers change too, from your first badge on:
+
+- A Pokemon that is past the level it evolves at evolves.
+- Where a map's trainers have very few Pokemon, some of them bring one more, a species of the place: enough for an average of one and a half each on HARD and two on ULTRA. Maps that already have that stay as they are, and so do rematches.
+- Better moves: level-up moves, and from the second badge one TM or HM attack at most, with the same power limit as the bosses. A Pokemon the game gives its own moves keeps them.
+- An item each: the one that raises its best attack's type, or a berry; from the fourth badge Leftovers for one that takes hits well. No items of luck.
+- EVs: on HARD a third of a full spread up to three badges, two thirds with four or five, all of it from six; on ULTRA all of it. Their IVs and natures stay the game's.
+
 The rival's first battle is never changed. Wally in Mauville keeps his one Pokemon, and Maxie and Tabitha in Emerald's Mossdeep double battle their three each.
 
 ## What the license does not cover

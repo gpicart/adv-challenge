@@ -142,8 +142,25 @@ Same rules as Crystal's `gleaming_difficulty`, with Gen 3's data:
 
 - HARD: bosses get their table team (bigger as badges grow, up to six),
   natures, abilities from the species' two slots, held items, and EVs by
-  badge share (0-1 badges 1/3, 2 badges 2/3, 3 on full). Ordinary trainers
-  from one badge: short teams +1, levelled sets, one TM attack at most.
+  badge share (0-1 badges 1/3, 2 badges 2/3, 3 on full).
+- Ordinary trainers on HARD and ULTRA, from the first badge (gpicart's
+  pick; `src/OrdinaryStep.lua`):
+  - One more Pokemon by map, not for everyone, so that the routes do not
+    get long: a map's trainers must average 1.5 Pokemon on HARD and 2 on
+    ULTRA; where they already do nothing is added, else some get one more,
+    the ones with a single Pokemon first. Rematches get none. Emerald's 830
+    Pokemon on maps get 42 and 156 more, Ruby's 688 get 12 and 49,
+    FireRed's 1023 get 5 and 17. The new one is wild there (of the
+    trainer's type first), a grunt's is one its team uses, and in a gym it
+    is one of the gym's type.
+  - A Pokemon past its evolution level evolves (LEVEL SCALING's rules).
+  - Moves: the best by level, and from the second badge one TM or HM attack
+    at most, under the bosses' power cap (60, 80 from five badges, any from
+    eight). Rows with the ROM's own moves keep them.
+  - Items: its best type's or a berry; Leftovers for a bulky one, once a
+    team, from the fourth badge. None of luck.
+  - EVs: HARD a third up to three badges, two thirds with four or five, all
+    from six; ULTRA all. IVs and natures stay the ROM's.
 - ULTRA: six Pokemon for every boss, full EVs, IVs 31.
 - EVs always legal: 510 total, 252 per stat, never 252 in all six.
   Attack side by the move categories (the split's when it is on).
@@ -205,14 +222,15 @@ same rules on HARD and ULTRA.
 | 9 | Difficulty | Ruby/Sapphire boss table |
 | 10 | Difficulty | FireRed/LeafGreen boss table |
 | 10b | Difficulty | Held items for the bosses by rule (`src/BossItems.lua`); table to gpicart |
-| 11 | all | Ordinary trainers, bags, README, release, closing |
+| 11 | Difficulty | Ordinary trainers (`src/OrdinaryStep.lua`), `ordinary_report` |
+| 11b | all | The bosses' bags, release, closing |
 | 12 | Level cap | LEVEL CAP row, ace tables for the three games, EXP and Rare Candy; the champion's ace for the whole League (the owner's pick); where: wraps of `Experience.apply` (only inside `Experience.awardFoe`) and `ItemUse.useRareCandy` |
 
 ## Order
 
 PR 1 first (after adv-moves's PR 1 has the harness). Then 2, 5 and 7 in
 parallel; 3 and 4 after 2; 6 after 5; 8, 9 and 10 in parallel after 7;
-12 after 5; 11 last.
+12 after 5; 11 and 11b last.
 
 ## Tests
 

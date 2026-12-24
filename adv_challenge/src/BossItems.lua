@@ -85,7 +85,7 @@ local function bandUser(mon, moves, env)
 end
 
 -- Slow, and takes hits well.
-local function bulky(mon, env)
+function BossItems.bulky(mon, env)
   local base = env.base(mon.species) or {}
   return (base.spe or 0) < BossItems.SLOW
     and (base.hp or 0) + (base.def or 0) + (base.spd or 0) >= BossItems.BULK
@@ -127,7 +127,7 @@ function BossItems.special(mon, env)
   addIf(anyOf(moves, DROPS_OWN_STATS), "WHITE_HERB")
   if strong then
     addIf(bandUser(mon, moves, env), "CHOICE_BAND")
-    addIf(bulky(mon, env), "LEFTOVERS")
+    addIf(BossItems.bulky(mon, env), "LEFTOVERS")
     addIf(anyOf(moves, SETS_UP), "LUM_BERRY")
     addIf(anyOf(moves, CRITICAL), "SCOPE_LENS")
   end

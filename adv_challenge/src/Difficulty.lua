@@ -63,6 +63,15 @@ function Difficulty.share(difficulty, badges)
   return 0
 end
 
+-- An ordinary trainer's share, from the first badge: on Hard a third up to
+-- three badges, two thirds with four or five, all of it from six on.
+Difficulty.ORDINARY_HARD_SHARES = { [0] = 1, [1] = 1, [2] = 1, [3] = 1, [4] = 2, [5] = 2 }
+
+function Difficulty.ordinaryShare(difficulty, badges)
+  if Difficulty.normalize(difficulty) ~= Difficulty.HARD then return Difficulty.share(difficulty, badges) end
+  return Difficulty.ORDINARY_HARD_SHARES[math.max(0, math.floor(tonumber(badges) or 0))] or 3
+end
+
 -- ------------------------------------------------------------ the spread
 
 Difficulty.MAX_EV, Difficulty.TOTAL_EV = 252, 510
