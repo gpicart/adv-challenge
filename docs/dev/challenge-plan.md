@@ -199,6 +199,12 @@ a Lucky Egg, a fainted Pokemon, an Egg, and LEVEL CAP on.
 
 - `ScriptFixes`: `get_weather` answered 0 with no weather, the sun's own
   number, so Sunny Day always scored as already on. Every TRAINER AI level.
+- `ScriptFixes`, second round (AI audit, 2026-12-24): `get_gender` answered
+  male for all; infatuation, Nightmare, Imprison and Spikes were never seen by
+  the status and side commands; the user's own item and the used-up one read as
+  none; `if_would_go_first` compared bare Speeds instead of `Engine.speedOf`.
+  Every TRAINER AI level. The foe's item stays unknown: the port keeps no item
+  history. The ROM's rule for Spikes is one layer.
 - `src/Weather.lua` (SHARP, single battles): a weather move goes first when
   two or more of the enemy's standing Pokemon gain from it, another weather
   or none is on, the user has half its HP, and no knock-out is on offer to it
