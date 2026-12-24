@@ -238,7 +238,13 @@ Same rules as Crystal's `gleaming_difficulty`, with Gen 3's data:
   Trainer Hill and Trainer Tower (they have their own rules).
 - Teams use only moves the species can learn in that game (level, TM, HM,
   tutor, egg), checked by a test like Gen 2's `src/Legal.lua`.
-- Bosses use their bag on Hard and Ultra (the native item code).
+- Bosses use their bag on HARD and ULTRA (the native item code), filled by
+  Crystal's rule (gpicart's pick; `src/BossBag.lua`, after the team's step,
+  on `foe.items`): HARD one heal and two from five badges, ULTRA one more;
+  Super Potion up to level 19 by the team's top, Hyper to 39, Max to 54,
+  Full Restore from 55. The ROM's heals are lifted to that and never taken;
+  its Full Heals stay; no X items; four at most, the engine's limit. The
+  untouched battles and Wally in Mauville keep the ROM's.
 - IVs on HARD go up towards 31 by the same badge share (Crystal raised
   the DVs the same way); the nature is the one that fits the spread, as
   on Crystal, from the first boss.
@@ -312,7 +318,8 @@ same rules on HARD and ULTRA.
 | 11 | Difficulty | Ordinary trainers (`src/OrdinaryStep.lua`), `ordinary_report` |
 | 11a | Difficulty | TRAINER DEX: the NATIONAL teams and lists |
 | 11c | AI, Difficulty | Weather: Sunny Day fixed, SHARP's rule, Steven's sand team |
-| 11b | all | The bosses' bags, release, closing |
+| 11b | Difficulty | The bosses' bags (`src/BossBag.lua`) |
+| 14 | all | Release, closing |
 | 12 | Level cap | LEVEL CAP row, ace tables for the three games, EXP and Rare Candy; the champion's ace for the whole League (the owner's pick); where: wraps of `Experience.apply` (only inside `Experience.awardFoe`) and `ItemUse.useRareCandy` |
 | 13 | Experience | EXP SHARE and EXP RATE rows, the award, the rest's line, driver, README |
 

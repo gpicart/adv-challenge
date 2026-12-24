@@ -105,6 +105,29 @@ return function(game)
     end
     check(#bosses > 0, #bosses .. " bosses, " .. #untouched .. " untouched")
 
+    -- What is wrong with a boss's bag (src/BossBag.lua), or nil.  The
+    -- record's own list is the ROM's, whatever was built before.
+    local romBags = {}
+    for _, id in ipairs(ids) do romBags[id] = table.concat(Trainers.get(id).items or {}, " ") end
+    local function bagProblem(id, foe, difficulty, badges)
+      local Bag, items = ex.BossBag, foe.items or {}
+      if table.concat(Trainers.get(id).items or {}, " ") ~= romBags[id] then return "the ROM's bag changed" end
+      if difficulty == "normal" or Bosses:untouched(id) or Bosses:keepsBag(id) then
+        return table.concat(items, " ") ~= romBags[id] and "not the ROM's bag" or nil
+      end
+      local top, heals, taken = 0, 0, 0
+      for _, mon in ipairs(foe.party) do top = math.max(top, mon.level) end
+      for _, item in ipairs(items) do
+        if item ~= 0 then taken = taken + 1 end
+        if Bag.RANK[item] then
+          heals = heals + 1
+          if Bag.RANK[item] < Bag.RANK[Bag.potionFor(top)] then return "a weak potion, " .. item end
+        end
+      end
+      if #items ~= Bag.SLOTS then return #items .. " slots" end
+      if heals < Bag.count(difficulty, badges) and taken < Bag.SLOTS then return heals .. " heals" end
+    end
+
     -- The ROM's Pokemon behind a team's slot, nil for an extra: the last one
     -- stays last (src/Teams.lua).
     local function romSlot(rom, size, slot)
@@ -171,7 +194,9 @@ return function(game)
         local bad = {}
         for _, id in ipairs(bosses) do
           local t = Trainers.get(id)
-          local out, rom = built(id)
+          local out, rom, foe = built(id)
+          local bag = bagProblem(id, foe, difficulty, badges)
+          if bag then bad[#bad + 1] = ("%s %d badges %d: bag: %s"):format(difficulty, badges, id, bag) end
           if difficulty == "normal" and not sameAsRom(out, rom) then bad[#bad + 1] = "normal " .. id end
           local size = expectedSize(id, rom, difficulty)
           if #out ~= size then bad[#bad + 1] = ("%s %d has %d of %d"):format(difficulty, id, #out, size) end
@@ -249,10 +274,10 @@ return function(game)
       -- Untouched battles stay the ROM's at every difficulty.
       local bad = 0
       for _, id in ipairs(untouched) do
-        local out, rom = built(id)
-        if not (rom and sameAsRom(out, rom)) then bad = bad + 1 end
+        local out, rom, foe = built(id)
+        if not (rom and sameAsRom(out, rom)) or bagProblem(id, foe, difficulty, 8) then bad = bad + 1 end
       end
-      check(bad == 0, difficulty .. ": untouched battles keep the ROM's team")
+      check(bad == 0, difficulty .. ": untouched battles keep the ROM's team and bag")
     end
     f:close()
     print(("[info] %d ROM boss Pokemon with a move Legal.lua does not find"):format(romIllegal))
@@ -314,7 +339,11 @@ return function(game)
     session.party = {}
     require("src.core.game3.party").giveMon(session, G3.speciesId(VERSION == "emerald" and "SWAMPERT" or "VENUSAUR"),
       60, "PLAYER")
+    -- A boss whose bag is not the ROM's, so that the battle's shows whose.
     local id = bosses[#bosses]
+    for _, boss in ipairs(bosses) do
+      if table.concat(Trainers.foeFromId(boss).items, " ") ~= romBags[boss] then id = boss end
+    end
     -- With LEVEL SCALING on BOSSES too: raised first, then trained.
     ex.setOption("levelScaling", "bosses")
     local romLevel = romTeams[id] and romTeams[id][1] and romTeams[id][1].level or 0
@@ -331,6 +360,9 @@ return function(game)
       check(mon and mon.nature == mon.personality % 25, "its nature follows its personality")
       check(mon and mon.level >= romLevel,
         ("scaled first: level %s (ROM %s)"):format(tostring(mon and mon.level), romLevel))
+      local bag = table.concat(st.trainerItems or {}, " ")
+      check(bag == table.concat(foe.items, " ") and bag ~= romBags[id],
+        ("the battle has the boss's bag: %s (ROM %s)"):format(bag, romBags[id]))
       U.shot(game, SHOTS .. "/boss_report-" .. VERSION .. SUFFIX .. "-battle.png")
       BattleBridge.finishPending("win")
       U.wait(60)

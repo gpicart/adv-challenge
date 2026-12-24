@@ -10,7 +10,8 @@
 --     before the difficulty works on it;
 --   * on HARD and ULTRA a boss's team then takes its written rows and
 --     extras (src/Teams.lua, src/teams/) and is trained (src/Difficulty.lua:
---     EVs, IVs, natures) by src/BossStep.lua; the other trainers', from the
+--     EVs, IVs, natures) by src/BossStep.lua, and its bag gets healing items
+--     (src/BossBag.lua); the other trainers', from the
 --     first badge, by src/OrdinaryStep.lua (evolutions, one more where a map
 --     has little, moves, items, EVs).  TRAINER DEX on NATIONAL gives both
 --     Pokemon of every region (src/National.lua, src/Foreign.lua);
@@ -33,7 +34,8 @@
 -- `mod.find("adv_challenge").exports.option(key)`.
 
 local MODULES = {
-  "Settings", "OptionsPage", "Bosses", "Scaling", "TrainerLevels", "BossStep", "Difficulty", "BossItems", "Teams",
+  "Settings", "OptionsPage", "Bosses", "Scaling", "TrainerLevels", "BossStep", "Difficulty", "BossItems", "BossBag",
+  "Teams",
   "Legal", "GameData", "WildLevels", "AiFlags", "TurnCount", "ScriptFixes", "Switches", "Heals",
   "Screens", "Weather", "Categories", "LevelCap", "ExpShare", "ExpRate",
   "FoeParty", "Sets", "Extras", "OrdinaryItems", "OrdinaryStep", "Zones", "National", "Foreign",
@@ -152,7 +154,7 @@ end
 --   (1) LEVEL SCALING raises the ROM's team (levels, evolutions, moves
 --       on the way);
 --   (2) the difficulty replaces or fills a boss's team at those levels
---       and trains it;
+--       and trains it, and fills the boss's bag by its top level;
 --   (3) and works on an ordinary trainer's, from the first badge.
 local function buildTeam(app, foe)
   local m, bosses = app.m, app.bosses()
@@ -168,11 +170,13 @@ local function buildTeam(app, foe)
     national = app.option("trainerDex") == "national",
     isBoss = function(id, classId) return bosses:isBoss(id, classId) end,
     untouched = function(id) return bosses:untouched(id) end,
+    keepsBag = function(id) return bosses:keepsBag(id) end,
     data = app.gameData(),
     zones = app.zones(),
     seed = m.Scaling.trainerSeed,
   }
   m.BossStep.onFoe(foe, foe.trainerId, ctx, G3)
+  m.BossBag.onFoe(foe, foe.trainerId, ctx)
   m.OrdinaryStep.onFoe(foe, foe.trainerId, ctx, G3)
 end
 
@@ -181,6 +185,7 @@ local function installTeams(app)
   if Trainers then
     app.m.TrainerLevels.install(Trainers, function(foe) buildTeam(app, foe) end)
   end
+  app.m.BossBag.install(engine("core.game3.battle"))
 end
 
 -- WILD SCALING: every wild battle, where the engine starts it
@@ -233,6 +238,7 @@ local function exportTeams(exports, app)
   exports.Difficulty = m.Difficulty
   exports.Teams = m.Teams
   exports.BossItems = m.BossItems
+  exports.BossBag = m.BossBag
   exports.Legal = m.Legal
   exports.gameData = app.gameData
   exports.zones = app.zones
