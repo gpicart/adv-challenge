@@ -4,7 +4,8 @@
 -- and ULTRA
 --   1. takes its written rows, if its table has them (src/Teams.lua),
 --   2. gets its extras: on ULTRA up to six, on HARD the rows marked `hard`,
---   3. is trained: EVs, IVs and natures (src/Difficulty.lua).
+--   3. gets what it holds (src/BossItems.lua),
+--   4. is trained: EVs, IVs and natures (src/Difficulty.lua).
 -- NORMAL, an ordinary trainer and a battle the difficulty leaves alone
 -- (the rival's first, the Battle Frontier...) keep the team as it came.
 --
@@ -14,6 +15,7 @@
 --   ctx.data                  src/GameData.lua's table (or a test's)
 local Difficulty = require((...):gsub("BossStep$", "Difficulty"))
 local Teams = require((...):gsub("BossStep$", "Teams"))
+local BossItems = require((...):gsub("BossStep$", "BossItems"))
 
 local BossStep = {}
 
@@ -28,6 +30,15 @@ function BossStep.apply(trainerId, classId, party, ctx)
   local env = { game = data.game(), evolutions = data.evolutions, build = data.build }
   Teams.apply(trainerId, party, env)
   Teams.fill(trainerId, party, env, difficulty ~= Difficulty.ULTRA)
+  BossItems.give(party, {
+    share = Difficulty.share(difficulty, data.badges()),
+    badges = data.badges(),
+    base = data.base,
+    moves = data.moves,
+    categoryOf = data.categoryOf,
+    types = data.types,
+    moveType = data.moveType,
+  })
   Difficulty.trainTeam(party, {
     difficulty = difficulty,
     badges = data.badges(),

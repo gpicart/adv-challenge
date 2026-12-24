@@ -1,0 +1,179 @@
+-- What a boss's Pokemon hold on HARD and ULTRA (docs/dev/challenge-plan.md,
+-- "Difficulty"), after src/Teams.lua has written the team:
+--
+--   * how many hold one follows the EVs' share (src/Difficulty.lua): on HARD
+--     a third of the team with no badge or one, two thirds with two, all of
+--     it from three on; on ULTRA all of it from the first boss.  The last
+--     Pokemon goes first, then the others in order;
+--   * before the third badge only berries and the items that raise a type;
+--     from it on the strong ones too (Leftovers, Choice Band...);
+--   * an item once a team;
+--   * a written item, or the ROM's, stays, unless a team mate has it or, from
+--     the third badge on, it is a small berry (Oran, Sitrus, Cheri...).
+--
+-- Two rounds, each Pokemon taking the first item nobody else has: first the
+-- ones its species, a move or the way it fights calls for, so that a bulky
+-- Pokemon gets the Leftovers before a frail one; then, for who has none, the
+-- items of its own types' attacks and what is good on anyone.
+--
+-- Pure Lua: no engine module.  Everything the game knows comes in `env`.
+local BossItems = {}
+
+-- Badges from which the strong items are in.
+BossItems.STRONG_BADGES = 3
+
+BossItems.OF_TYPE = {
+  NORMAL = "SILK_SCARF", FIGHTING = "BLACK_BELT", FLYING = "SHARP_BEAK", POISON = "POISON_BARB",
+  GROUND = "SOFT_SAND", ROCK = "HARD_STONE", BUG = "SILVERPOWDER", GHOST = "SPELL_TAG",
+  STEEL = "METAL_COAT", FIRE = "CHARCOAL", WATER = "MYSTIC_WATER", GRASS = "MIRACLE_SEED",
+  ELECTRIC = "MAGNET", PSYCHIC = "TWISTEDSPOON", ICE = "NEVERMELTICE", DRAGON = "DRAGON_FANG",
+  DARK = "BLACKGLASSES",
+}
+BossItems.OF_SPECIES = { PIKACHU = "LIGHT_BALL", CUBONE = "THICK_CLUB", MAROWAK = "THICK_CLUB" }
+
+-- On anyone, the best first.
+BossItems.EARLY = { "SITRUS_BERRY", "ORAN_BERRY", "LUM_BERRY", "PERSIM_BERRY", "CHESTO_BERRY", "PECHA_BERRY" }
+BossItems.STRONG = { "LUM_BERRY", "SCOPE_LENS", "BRIGHTPOWDER", "LEFTOVERS", "QUICK_CLAW", "SHELL_BELL",
+  "FOCUS_BAND", "SALAC_BERRY", "SITRUS_BERRY" }
+
+local function set(...)
+  local out = {}
+  for _, name in ipairs({ ... }) do out[name] = true end
+  return out
+end
+local SMALL = set("ORAN_BERRY", "SITRUS_BERRY", "CHERI_BERRY", "CHESTO_BERRY", "PECHA_BERRY", "RAWST_BERRY",
+  "ASPEAR_BERRY", "PERSIM_BERRY")
+local SLEEPS = set("REST")
+local DROPS_OWN_STATS = set("OVERHEAT", "SUPERPOWER", "PSYCHO_BOOST")
+local SETS_UP = set("SWORDS_DANCE", "DRAGON_DANCE", "CALM_MIND", "BULK_UP", "CURSE", "TAIL_GLOW", "BELLY_DRUM")
+local CRITICAL = set("SLASH", "KARATE_CHOP", "CROSS_CHOP", "CRABHAMMER", "LEAF_BLADE", "RAZOR_LEAF",
+  "BLAZE_KICK", "POISON_TAIL", "AIR_CUTTER", "AEROBLAST", "SKY_ATTACK")
+-- Moves a Choice Band's lock spoils.
+local NOT_WITH_BAND = set("FAKE_OUT", "SELFDESTRUCT", "EXPLOSION", "COUNTER", "BIDE", "ENDEAVOR")
+
+BossItems.BAND_ATTACK, BossItems.BULK, BossItems.SLOW = 80, 230, 80
+
+local function anyOf(moves, names)
+  for _, move in ipairs(moves) do
+    if names[move] then return true end
+  end
+  return false
+end
+
+-- How many Pokemon of a team of `size` hold an item, at the share (thirds).
+function BossItems.count(size, share)
+  return math.min(size, math.ceil(size * (share or 0) / 3))
+end
+
+-- Four attacks, three of them physical, on a Pokemon with the Attack for it.
+local function bandUser(mon, moves, env)
+  if #moves < 4 or anyOf(moves, NOT_WITH_BAND) then return false end
+  local physical = 0
+  for _, move in ipairs(moves) do
+    local category = env.categoryOf(move)
+    if category == "status" or not category then return false end
+    if category == "physical" then physical = physical + 1 end
+  end
+  return physical >= 3 and ((env.base(mon.species) or {}).atk or 0) >= BossItems.BAND_ATTACK
+end
+
+-- Slow, and takes hits well.
+local function bulky(mon, env)
+  local base = env.base(mon.species) or {}
+  return (base.spe or 0) < BossItems.SLOW
+    and (base.hp or 0) + (base.def or 0) + (base.spd or 0) >= BossItems.BULK
+end
+
+-- The items for its own types' attacks, by power.
+local function typeItems(mon, moves, env)
+  local own, attacks = {}, {}
+  for _, t in ipairs(env.types(mon.species) or {}) do own[t] = BossItems.OF_TYPE[t] end
+  for i, move in ipairs(moves) do
+    local kind, power = env.moveType(move)
+    if own[kind] and (power or 0) > 0 then
+      attacks[#attacks + 1] = { item = own[kind], power = power, at = i }
+    end
+  end
+  table.sort(attacks, function(a, b)
+    if a.power ~= b.power then return a.power > b.power end
+    return a.at < b.at
+  end)
+  local out = {}
+  for _, attack in ipairs(attacks) do out[#out + 1] = attack.item end
+  return out
+end
+
+local function isStrong(env)
+  return (env.badges or 0) >= BossItems.STRONG_BADGES
+end
+
+-- The first round: what its species, its moves and the way it fights call
+-- for, the best first.
+function BossItems.special(mon, env)
+  local out, moves = {}, env.moves(mon) or {}
+  local function addIf(cond, item)
+    if cond and item then out[#out + 1] = item end
+  end
+  local strong = isStrong(env)
+  addIf(strong, BossItems.OF_SPECIES[mon.species])
+  addIf(anyOf(moves, SLEEPS), "CHESTO_BERRY")
+  addIf(anyOf(moves, DROPS_OWN_STATS), "WHITE_HERB")
+  if strong then
+    addIf(bandUser(mon, moves, env), "CHOICE_BAND")
+    addIf(bulky(mon, env), "LEFTOVERS")
+    addIf(anyOf(moves, SETS_UP), "LUM_BERRY")
+    addIf(anyOf(moves, CRITICAL), "SCOPE_LENS")
+  end
+  return out
+end
+
+-- The second round: its attacks' types, then what is good on anyone.
+function BossItems.general(mon, env)
+  local out = typeItems(mon, env.moves(mon) or {}, env)
+  for _, item in ipairs(isStrong(env) and BossItems.STRONG or BossItems.EARLY) do out[#out + 1] = item end
+  return out
+end
+
+-- The team in the order it chooses: the last one, then from the first.
+local function inOrder(party)
+  local out = { party[#party] }
+  for i = 1, #party - 1 do out[i + 1] = party[i] end
+  return out
+end
+
+-- An item of its own that stays: not a team mate's, nor a small berry once
+-- the strong items are in (a REST's Chesto Berry comes back in the first
+-- round).
+local function keepOwn(mon, env, used)
+  local item = mon.heldItem
+  if not item then return end
+  if used[item] or (isStrong(env) and SMALL[item]) then
+    mon.heldItem, mon.heldItemId = nil, nil
+  else
+    used[item] = true
+  end
+end
+
+local function choose(mon, items, used)
+  for _, item in ipairs(items) do
+    if mon.heldItem then return end
+    if not used[item] then
+      mon.heldItem, mon.heldItemId = item, nil
+      used[item] = true
+    end
+  end
+end
+
+-- Gives the team (party rows with names, in place) its items.
+--   env.share, env.badges
+--   env.moves(mon), env.categoryOf(move), env.base(species) as Difficulty's
+--   env.types(species)     its types' names
+--   env.moveType(move)     the move's type and power
+function BossItems.give(party, env)
+  local used, list, most = {}, inOrder(party), BossItems.count(#party, env.share)
+  for _, mon in ipairs(list) do keepOwn(mon, env, used) end
+  for i = 1, most do choose(list[i], BossItems.special(list[i], env), used) end
+  for i = 1, most do choose(list[i], BossItems.general(list[i], env), used) end
+end
+
+return BossItems

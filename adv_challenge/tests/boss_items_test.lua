@@ -1,0 +1,77 @@
+-- What the bosses hold (src/BossItems.lua): run from the repository's root
+-- with luajit adv_challenge/tests/boss_items_test.lua.
+package.path = "./?.lua;" .. package.path
+local BossItems = require("adv_challenge.src.BossItems")
+
+local failures, checks = 0, 0
+local function check(cond, msg)
+  checks = checks + 1
+  if not cond then failures = failures + 1; print("FAIL " .. msg) end
+end
+
+local MOVES = {
+  TACKLE = { "NORMAL", 35, "physical" }, SLASH = { "NORMAL", 70, "physical" },
+  EARTHQUAKE = { "GROUND", 100, "physical" }, ROCK_SLIDE = { "ROCK", 75, "physical" },
+  SURF = { "WATER", 95, "special" }, OVERHEAT = { "FIRE", 140, "special" },
+  REST = { "PSYCHIC", 0, "status" }, SWORDS_DANCE = { "NORMAL", 0, "status" }, GROWL = { "NORMAL", 0, "status" },
+}
+local SPECIES = {
+  RHYDON = { { "GROUND", "ROCK" }, { hp = 105, atk = 130, def = 120, spe = 40, spa = 45, spd = 45 } },
+  RATTATA = { { "NORMAL", "NORMAL" }, { hp = 30, atk = 56, def = 35, spe = 72, spa = 25, spd = 35 } },
+  LAPRAS = { { "WATER", "ICE" }, { hp = 130, atk = 85, def = 80, spe = 60, spa = 85, spd = 95 } },
+  PIKACHU = { { "ELECTRIC", "ELECTRIC" }, { hp = 35, atk = 55, def = 30, spe = 90, spa = 50, spd = 40 } },
+}
+local function env(share, badges)
+  return {
+    share = share, badges = badges,
+    moves = function(mon) return mon.moves end,
+    categoryOf = function(move) return MOVES[move][3] end,
+    base = function(species) return SPECIES[species][2] end,
+    types = function(species) return SPECIES[species][1] end,
+    moveType = function(move) return MOVES[move][1], MOVES[move][2] end,
+  }
+end
+local function mon(species, moves, item) return { species = species, moves = moves, heldItem = item } end
+local function given(party, share, badges)
+  BossItems.give(party, env(share, badges))
+  local out = {}
+  for i, m in ipairs(party) do out[i] = m.heldItem or "-" end
+  return table.concat(out, " ")
+end
+local function rats(n)
+  local out = {}
+  for i = 1, n do out[i] = mon("RATTATA", { "TACKLE", "GROWL" }) end
+  return out
+end
+
+-- How many, and who.
+check(BossItems.count(3, 1) == 1 and BossItems.count(4, 1) == 2 and BossItems.count(6, 3) == 6
+  and BossItems.count(6, 0) == 0, "count")
+check(given(rats(3), 1, 0) == "- - SILK_SCARF", "a third: the last one only")
+check(given(rats(3), 2, 2) == "SITRUS_BERRY - SILK_SCARF", "two thirds: the last, then the first")
+check(given(rats(6), 3, 0) == "SITRUS_BERRY ORAN_BERRY LUM_BERRY PERSIM_BERRY CHESTO_BERRY SILK_SCARF",
+  "before the third badge: berries and type items")
+check(given(rats(6), 3, 3) == "LUM_BERRY SCOPE_LENS BRIGHTPOWDER LEFTOVERS QUICK_CLAW SILK_SCARF",
+  "from the third: the strong ones")
+
+-- What suits each.
+local BAND = { "EARTHQUAKE", "ROCK_SLIDE", "TACKLE", "SURF" }
+check(given({ mon("RHYDON", BAND) }, 3, 3) == "CHOICE_BAND", "four attacks: Choice Band")
+check(given({ mon("RHYDON", BAND) }, 3, 2) == "SOFT_SAND", "not before the third badge")
+check(given({ mon("RATTATA", { "TACKLE", "GROWL" }), mon("LAPRAS", { "SURF", "GROWL" }) }, 3, 8)
+  == "SILK_SCARF LEFTOVERS", "the bulky one takes the Leftovers")
+check(given({ mon("LAPRAS", { "SURF", "REST" }) }, 3, 0) == "CHESTO_BERRY", "Rest: a Chesto Berry")
+check(given({ mon("LAPRAS", { "OVERHEAT", "SURF" }) }, 3, 3) == "WHITE_HERB", "Overheat: a White Herb")
+check(given({ mon("RATTATA", { "SWORDS_DANCE", "SLASH" }) }, 3, 3) == "LUM_BERRY", "sets up: a Lum Berry")
+check(given({ mon("RATTATA", { "SLASH", "GROWL" }) }, 3, 3) == "SCOPE_LENS", "Slash: a Scope Lens")
+check(given({ mon("PIKACHU", { "TACKLE", "GROWL" }) }, 3, 3) == "LIGHT_BALL", "Pikachu: a Light Ball")
+
+-- Items of its own.
+check(given({ mon("RATTATA", { "TACKLE" }, "SITRUS_BERRY") }, 3, 2) == "SITRUS_BERRY", "a small berry stays early")
+check(given({ mon("RATTATA", { "TACKLE" }, "SITRUS_BERRY") }, 3, 3) == "SILK_SCARF", "and gives way later")
+check(given({ mon("RATTATA", { "TACKLE" }, "KINGS_ROCK") }, 3, 8) == "KINGS_ROCK", "a strong one stays")
+check(given({ mon("RATTATA", { "TACKLE" }, "WHITE_HERB"), mon("RATTATA", { "TACKLE" }, "WHITE_HERB") }, 3, 8)
+  == "SILK_SCARF WHITE_HERB", "none twice: the last keeps it")
+
+print(("%d/%d checks passed"):format(checks - failures, checks))
+os.exit(failures == 0 and 0 or 1)
