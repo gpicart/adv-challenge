@@ -60,7 +60,12 @@ local function addLookups(data, eng)
   end
 
   function data.moveExists(move) return G3.moveId(move) ~= nil end
-  function data.itemExists(item) return G3.itemId(item) ~= nil end
+  -- An item's number.  The engine names number 187 KINGS_ROCK but only finds
+  -- it with its apostrophe.
+  function data.itemId(item)
+    return G3.itemId(item) or (item == "KINGS_ROCK" and G3.itemId("KING'S_ROCK")) or nil
+  end
+  function data.itemExists(item) return data.itemId(item) ~= nil end
 end
 
 local function addCategories(data, eng, find)
@@ -81,6 +86,26 @@ local function addCategories(data, eng, find)
     local def = Pokemon.battleMove(id)
     if not def or (tonumber(def.power) or 0) <= 1 then return "status" end
     return Types.isPhysical(def.type) and "physical" or "special"
+  end
+end
+
+local function addTypes(data, eng)
+  local G3, Pokemon, sid = eng.G3, eng.Pokemon, eng.sid
+  local names = {}
+  for name, id in pairs(eng.Types.ID) do names[id] = name end
+
+  -- A species' types ("GROUND", "ROCK"), and a move's type and power.
+  -- A type the games do not have (adv_moves' Fairy) has no name here.
+  function data.types(species)
+    local out, id = {}, sid(species)
+    for _, t in ipairs(id and Pokemon.types(id) or {}) do out[#out + 1] = names[t] end
+    return out
+  end
+
+  function data.moveType(move)
+    local def = Pokemon.battleMove(G3.moveId(move))
+    if not def then return nil, 0 end
+    return names[tonumber(def.type)], tonumber(def.power) or 0
   end
 end
 
@@ -254,6 +279,7 @@ function GameData.new(find)
   addGame(data, eng)
   addLookups(data, eng)
   addCategories(data, eng, find)
+  addTypes(data, eng)
   addLevelMoves(data, eng)
   addEvolutions(data, eng)
   addTaughtMoves(data, eng)

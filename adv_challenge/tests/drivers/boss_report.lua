@@ -14,6 +14,8 @@
 --     the ability the ROM's;
 --   * every row of the game's boss table passes src/Legal.lua (the moves the
 --     ROM gives that same Pokemon are always fine);
+--   * as many hold an item as the share says, none three times in a team
+--     (but for the ROM's own);
 --   * a boss with extras has six Pokemon on ULTRA and its `hard` ones on HARD;
 --   * one real battle on ULTRA starts with the trained team.
 -- Prints PASS/FAIL lines and quits with the count.
@@ -148,6 +150,25 @@ return function(game)
           if difficulty == "normal" and not sameAsRom(out, rom) then bad[#bad + 1] = "normal " .. id end
           local size = expectedSize(id, rom, difficulty)
           if #out ~= size then bad[#bad + 1] = ("%s %d has %d of %d"):format(difficulty, id, #out, size) end
+          if share > 0 then
+            local held, seen = 0, {}
+            for _, mon in ipairs(rom) do
+              if mon.heldItem then seen[mon.heldItem] = -Teams.SIX end
+            end
+            for _, mon in ipairs(out) do
+              local item = mon.heldItem
+              if item then
+                held = held + 1
+                seen[item] = (seen[item] or 0) + 1
+                if seen[item] > ex.BossItems.SUITED or not data.itemExists(item) then
+                  bad[#bad + 1] = ("%s %d badges %d: item %s"):format(difficulty, badges, id, item)
+                end
+              end
+            end
+            if held < ex.BossItems.count(#out, share) then
+              bad[#bad + 1] = ("%s %d badges %d: %d items"):format(difficulty, badges, id, held)
+            end
+          end
           if difficulty == "ultra" and badges == 8 and #out < Teams.SIX then
             print(("[info] %d %s has %d on ULTRA"):format(id, t.name, #out))
           end

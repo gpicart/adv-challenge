@@ -28,7 +28,7 @@
 -- `mod.find("adv_challenge").exports.option(key)`.
 
 local MODULES = {
-  "Settings", "OptionsPage", "Bosses", "Scaling", "TrainerLevels", "BossStep", "Difficulty", "Teams",
+  "Settings", "OptionsPage", "Bosses", "Scaling", "TrainerLevels", "BossStep", "Difficulty", "BossItems", "Teams",
   "Legal", "GameData", "WildLevels", "AiFlags", "TurnCount", "ScriptFixes", "Switches", "Heals",
   "Screens", "Categories", "LevelCap",
 }
@@ -187,6 +187,7 @@ local function exportTeams(exports, app)
   exports.bosses = app.bosses
   exports.Difficulty = m.Difficulty
   exports.Teams = m.Teams
+  exports.BossItems = m.BossItems
   exports.Legal = m.Legal
   exports.gameData = app.gameData
   exports.WildLevels = m.WildLevels

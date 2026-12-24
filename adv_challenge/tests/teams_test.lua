@@ -121,6 +121,8 @@ local stepData = {
   base = function() return { hp = 80, atk = 100, def = 100, spe = 40, spa = 40, spd = 50 } end,
   moves = function(mon) trained = trained + 1; return mon.moves or {} end,
   categoryOf = function() return "physical" end,
+  types = function() return { "ROCK", "GROUND" } end,
+  moveType = function() return "ROCK", 50 end,
   random32 = function() return 0x12345678 end,
 }
 local function ctx(difficulty, boss, untouched)

@@ -180,6 +180,10 @@ How the tables are written (approved by gpicart, 2026-12-24):
   before the eighth, any from there (Crystal's cap; the higher of the ROM's
   and adv_moves' power counts). Level-up moves are free. Exceptions: the
   moves the ROM gives that Pokemon and the leader's own gym TM.
+- Held items follow a rule, not the tables: as many as the EVs' share, the
+  last Pokemon first; berries and type items before the third badge
+  (gpicart's pick), the strong ones from it on; an item that suits two of the
+  team goes to both, never to a third.
 - No extras for Wally in Mauville (his one Ralts) nor for Maxie and Tabitha
   in Mossdeep (a double battle takes three from each).
 
@@ -200,7 +204,7 @@ same rules on HARD and ULTRA.
 | 8 | Difficulty | Emerald boss table (PRs 8, 9 and 10 went in one pull request) |
 | 9 | Difficulty | Ruby/Sapphire boss table |
 | 10 | Difficulty | FireRed/LeafGreen boss table |
-| 10b | Difficulty | Held items for the bosses: more of them, by badges; table to gpicart first |
+| 10b | Difficulty | Held items for the bosses by rule (`src/BossItems.lua`); table to gpicart |
 | 11 | all | Ordinary trainers, bags, README, release, closing |
 | 12 | Level cap | LEVEL CAP row, ace tables for the three games, EXP and Rare Candy; the champion's ace for the whole League (the owner's pick); where: wraps of `Experience.apply` (only inside `Experience.awardFoe`) and `ItemUse.useRareCandy` |
 
