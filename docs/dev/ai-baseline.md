@@ -111,3 +111,53 @@ the damage the player takes goes up about 2% in FireRed (most in the smart
 trainers' longer battles) and stays level in Emerald. The stock player
 only attacks, so a switch here mostly saves a Pokemon for later rather than
 punishing a set-up; the gain is real but small, as expected.
+
+## PR 4: the script commands, screens and drops, heals
+
+Most of the "can't work" moves above were not gaps in pret's scripts but
+port bugs in the commands the scripts call (`ai_cmds.lua`), so the ROM's
+own rules never fired. `src/ScriptFixes.lua` makes each do what pret's
+does, at every level (GAME too, like the turn count):
+
+- `is_first_turn_for` tested `isFirstTurn` for truth (0 is true in Lua),
+  so it always said "first turn" and CHECK_BAD_MOVE never dropped Fake
+  Out. The port also counts `isFirstTurn` down when the turn starts
+  (`Engine.planTurnActions`), after the AI chose, where pret counts it
+  down at the end of the turn: the fix answers one less, the value the move
+  will see.
+- `get_weather` didn't know the battle's `RAINY` / `SUNNY`: rain read as
+  sun, so Rain Dance in rain was never dropped.
+- `if_any_move_disabled_or_encored`, `if_curr_move_disabled_or_encored`
+  and `if_target_taunted` were stubs that always said no.
+
+SHARP adds (`src/Screens.lua`, a wrap of `ModBattle.applyLayers`, the
+engine's step after the scripts): Reflect and Attack drops score 0 when
+the player's Pokemon has nothing physical, Light Screen and Sp. Atk drops
+when it has nothing special (the moves it used, and a move of each type:
+the type's category, or its higher attack stat with Advance Moves' split
+on), Defense / Sp. Def drops when the enemy itself has no physical /
+special attack. Categories come from Advance Moves' `category` when it is
+there. And `src/Heals.lua`: the enemy keeps its healing item when it could
+knock the player out first, or when a move the player used still knocks it
+out healed (the item goes back in the bag).
+
+Before (PR 3) and after, seeds 1 / 2 / 3, every trainer:
+
+| | Emerald before | Emerald after | FireRed before | FireRed after |
+| --- | --- | --- | --- | --- |
+| Fake Out failed, IMPROVED | 148 / 161 / 147 | 0 / 0 / 0 | 9 / 9 / 9 | 0 / 0 / 0 |
+| Did nothing, GAME | 145 / 133 / 131 | 78 / 57 / 60 | 90 / 71 / 75 | 63 / 44 / 54 |
+| Did nothing, SHARP | 253 / 248 / 241 | 101 / 89 / 90 | 109 / 94 / 99 | 64 / 49 / 49 |
+| Player HP lost per battle, IMPROVED | 0.943 / 0.904 / 0.945 | 0.968 / 0.933 / 0.976 | 0.937 / 0.943 / 0.969 | 0.956 / 0.962 / 0.982 |
+| Player HP lost per battle, SHARP | 0.924 / 0.938 / 0.957 | 0.952 / 0.970 / 0.987 | 0.967 / 0.954 / 0.957 | 0.979 / 0.975 / 0.968 |
+| SHARP moves set to 0 (screens, drops) | | 98 per run | | 185 per run |
+| SHARP heals kept (finish / wasted) | | 7-9 / 2-3 | | 4-5 / 0 |
+
+In FireRed, failed Rain Dances (all three levels) go from 70 / 85 / 84 to
+0, failed Disables from 31 / 40 / 31 to 6 / 8 / 16 (the rest: the foe
+has used no move yet). The script fixes carry most of the gain (about 3% more damage
+on the player in Emerald, 2% in FireRed); the screen and heal rules fire
+rarely against the stock team, which shows both categories in most
+matchups. Left: Protect failing its own roll (the scripts already weigh
+the streak), Imprison with no shared move, Future Sight while one is
+pending in FireRed (the port reads that side status in Emerald only).

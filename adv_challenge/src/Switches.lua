@@ -36,6 +36,13 @@
 -- tests can hand stand-ins.
 local Switches = {}
 
+-- src/Heals.lua, beside this file (main.lua sets it too).
+do
+  local name = (...)
+  local ok, Heals = pcall(require, type(name) == "string" and (name:gsub("Switches$", "Heals")) or "")
+  Switches.Heals = ok and Heals or nil
+end
+
 Switches.STAB_POWER = 80
 Switches.MAX_PER_FOE = 2
 
@@ -103,12 +110,18 @@ function Switches.note(st)
   if num and num ~= 0 then row[num] = true end
 end
 
--- What the AI fears from the player's Pokemon: the moves it showed and a
--- power-80 move of each of its types.
-function Switches.threatMoves(st, p)
+-- The moves the player's Pokemon has used this battle, sorted.
+function Switches.shownMoves(st, p)
   local out = {}
   for num in pairs((st._advShown or {})[p.partyIndex or 1] or {}) do out[#out + 1] = num end
   table.sort(out)
+  return out
+end
+
+-- What the AI fears from the player's Pokemon: the moves it showed and a
+-- power-80 move of each of its types.
+function Switches.threatMoves(st, p)
+  local out = Switches.shownMoves(st, p)
   local seen = {}
   for _, t in ipairs({ p.type1, p.type2 }) do
     if t and not seen[t] then
@@ -129,7 +142,7 @@ local function best(env, st, attacker, defender, moves, high)
   return most
 end
 
-local function ownAttacks(b)
+function Switches.ownAttacks(b)
   local out = {}
   for i = 1, 4 do
     local num = b.mon and b.mon.moves and tonumber(b.mon.moves[i])
@@ -138,8 +151,9 @@ local function ownAttacks(b)
   end
   return out
 end
+local ownAttacks = Switches.ownAttacks
 
-local function speed(env, st, b)
+function Switches.speed(env, st, b)
   local ok, s = pcall(env.Engine.speedOf, b, st, env.adapter and env.adapter())
   if ok and tonumber(s) then return tonumber(s) end
   return tonumber(b.mon and (b.mon.speed or b.mon.spe)) or 0
@@ -171,7 +185,7 @@ function Switches.trade(env, st, mon, slot, p)
   local pHp, mHp = math.max(1, hp(p)), math.max(1, hp(b))
   local takes = math.min(1, best(env, st, b, p, ownAttacks(b), false) / pHp)
   local loses = math.min(1, best(env, st, p, b, Switches.threatMoves(st, p), true) / mHp)
-  return takes, loses, speed(env, st, b) > speed(env, st, p)
+  return takes, loses, Switches.speed(env, st, b) > Switches.speed(env, st, p)
 end
 
 local function score(takes, loses, faster)
@@ -214,7 +228,7 @@ function Switches.decide(env, st)
   if (mem.count[foe] or 0) >= Switches.MAX_PER_FOE then return nil end
   if trapped(e, p) then return nil end
 
-  local eFaster = speed(env, st, e) >= speed(env, st, p)
+  local eFaster = Switches.speed(env, st, e) >= Switches.speed(env, st, p)
   local attacks = ownAttacks(e)
   local eBest = best(env, st, e, p, attacks, false)
   if eFaster and eBest >= hp(p) then return nil end -- finish first
@@ -247,16 +261,43 @@ function Switches.replacement(env, st, id)
   return Switches.bestBench(env, st, id)
 end
 
--- Installs both on the engine:
+-- What Heals.why reads, on the engine.
+function Switches.healEnv(env)
+  return {
+    damage = function(st, a, d, mv) return Switches.damage(env, st, a, d, mv, false) end,
+    speed = function(st, b) return Switches.speed(env, st, b) end,
+    ownAttacks = Switches.ownAttacks,
+    shownMoves = Switches.shownMoves,
+    param = function(item)
+      local AiItems = env.AiItems or require("src.core.game3.battle.ai_items")
+      local e = AiItems.effect(item)
+      return e and AiItems.hpParam(e) or 0
+    end,
+  }
+end
+
+-- Installs both on the engine (and SHARP's heal rule, src/Heals.lua):
 --   hooks     mod.hooks (battle.enemy_switch_or_item)
 --   Engine    src/core/game3/battle/engine.lua (mostSuitableMon, by field)
 --   sharpFor  function(st) -> true when this battle plays SHARP
 function Switches.install(hooks, Engine, sharpFor, env)
   env = env or Switches.env()
   hooks:wrap("battle.enemy_switch_or_item", function(nextFn, st, ...)
-    local native = nextFn(st, ...)
-    if native or type(st) ~= "table" or not sharpFor(st) then return native end
+    local sharp = type(st) == "table" and sharpFor(st)
+    if not sharp then return nextFn(st, ...) end
     Switches.note(st)
+    local Heals = Switches.Heals
+    local bag = Heals and Heals.snapshot(st)
+    local native = nextFn(st, ...)
+    if Heals then
+      local okHeal, why = pcall(Heals.why, Switches.healEnv(env), st, native)
+      if okHeal and why then
+        Heals.restore(st, bag)
+        Heals.stats[why] = Heals.stats[why] + 1
+        native = false
+      end
+    end
+    if native then return native end
     local ok, pick = pcall(Switches.decide, env, st)
     if ok and pick then return { kind = "switch", slot = pick.slot } end
     return native
