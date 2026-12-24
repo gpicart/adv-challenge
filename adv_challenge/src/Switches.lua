@@ -64,6 +64,7 @@ function Switches.env()
     Moves = require("src.core.game3.battle.moves"),
     Engine = require("src.core.game3.battle.engine"),
     AiSwitch = require("src.core.game3.battle.ai_switch"),
+    field = Switches.Field and Switches.Field.env(),
     -- The running battle's adapter (weather, abilities), when there is one.
     adapter = function()
       local Battle = package.loaded["src.core.game3.battle.init"]
@@ -79,19 +80,26 @@ local function moveRow(env, num)
   return ok and m or nil
 end
 
--- Damage at the lowest (high = false) or highest roll, no critical hit.
+-- Damage at the lowest (high = false) or highest roll, no critical hit, with
+-- the weather, the screens and the abilities that stop it (src/Field.lua).
 -- `move` is a move id, or { power, type } for an assumed move.
 function Switches.damage(env, st, attacker, defender, move, high)
   local num, opts = move, {
     forceCrit = false, forceRoll = high and 100 or 85, st = st, adapter = env.adapter and env.adapter(),
     rng = function(lo, hi) if high then return hi or lo end return lo end,
   }
+  local row = move
   if type(move) == "table" then
     num = 33 -- TACKLE: power and type come from opts
     opts.power, opts.moveType = move.power, move.type
   else
-    local m = moveRow(env, move)
-    if not m or (tonumber(m.power) or 0) == 0 then return 0 end
+    row = moveRow(env, move)
+    if not row or (tonumber(row.power) or 0) == 0 then return 0 end
+  end
+  if env.field and opts.adapter then
+    local Field, known = Switches.Field, row ~= move and num or nil
+    if Field.stopped(env.field, opts.adapter, defender, known, tonumber(row.type)) then return 0 end
+    Field.fill(env.field, st, opts.adapter, defender, opts)
   end
   local ok, d = pcall(env.Damage.calc, attacker, defender, num, opts)
   return ok and tonumber(d) or 0
