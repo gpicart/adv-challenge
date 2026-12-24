@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 A harder game for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen): a trainer AI that plays better, level scaling, and the Hard and Ultra difficulties.
 
-Work in progress: TRAINER AI, LEVEL SCALING, WILD SCALING and SCALE FROM work; the other options are in, nothing reads them yet. The plan is [docs/dev/challenge-plan.md](docs/dev/challenge-plan.md); how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
+Work in progress: TRAINER AI, LEVEL SCALING, WILD SCALING, SCALE FROM and DIFFICULTY (on the bosses) work; the other options are in, nothing reads them yet. The plan is [docs/dev/challenge-plan.md](docs/dev/challenge-plan.md); how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Options
 
@@ -45,6 +45,18 @@ WILD SCALING raises wild Pokemon when the battle starts, from the same reference
 - A scripted wild battle (a legendary, Snorlax, Sudowoodo, the Electrode in item balls, Kecleon...) goes up to the reference - 10, never evolved. Roamers, the Battle Pyramid, the Battle Pike, the first battle and the catching tutorials are left alone.
 
 Other mods read them with `mod.find("adv_challenge").exports.option(key)` (`trainerAi`, `difficulty`, `levelScaling`, `wildScaling`, `scaleFrom`).
+
+## Difficulty
+
+DIFFICULTY changes the bosses: gym leaders, the Elite Four, the champion, the rival, the evil team's leaders and admins (and Wally and Steven in Hoenn).
+
+- NORMAL: the game's teams.
+- HARD: a boss's Pokemon get EVs that grow with your badges (a third of a full spread with none or one, two thirds with two, all of it from three on), IVs raised towards 31 by the same share, and a nature that fits how they fight.
+- ULTRA: a full spread, IVs 31 and a fitting nature from the first boss.
+
+A full spread is always legal: 510 EVs, at most 252 in a stat. A Pokemon gets 252 in the attack it uses (by its moves), and 252 in Speed when it is fast or in HP when it is not; a slow wall gets HP and its better defence. The nature follows: Jolly or Timid when it is fast, Adamant or Modest when it is not, a defensive one for a wall. Gender and ability stay the game's.
+
+The rival's first battle is never changed. The bosses' own teams for each game (bigger teams, held items, better moves) come in the next versions.
 
 ## What the license does not cover
 
