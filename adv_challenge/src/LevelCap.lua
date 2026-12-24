@@ -132,16 +132,16 @@ function LevelCap.current(on)
   return LevelCap.capFor(badges, cleared, aces)
 end
 
--- Wraps the three engine functions once.  `isOn()` reads LEVEL CAP.
-function LevelCap.install(isOn)
-  local Experience = engine("battle.experience")
-  local ItemUse = engine("item_use")
-  if Experience._advChallengeApply then return false end
-  local apply, awardFoe = Experience.apply, Experience.awardFoe
-  local candy = ItemUse.useRareCandy
-  Experience._advChallengeApply = apply
-  local paying = 0
+-- The cap to apply now, nil for none (or when it can't be read).
+local function capNow(isOn)
+  local ok, cap = pcall(LevelCap.current, isOn())
+  return ok and cap or nil
+end
 
+-- Counts battles being paid: answers a function() -> true inside
+-- Experience.awardFoe.
+local function trackAward(Experience)
+  local awardFoe, paying = Experience.awardFoe, 0
   local function paid(ok, ...)
     paying = paying - 1
     if not ok then error((...), 0) end
@@ -151,27 +151,42 @@ function LevelCap.install(isOn)
     paying = paying + 1
     return paid(pcall(awardFoe, ...))
   end
+  return function() return paying > 0 end
+end
 
+local function capExperience(Experience, isOn)
+  local apply, isPaying = Experience.apply, trackAward(Experience)
+  Experience._advChallengeApply = apply
   Experience.apply = function(mon, amount, ...)
-    if paying > 0 and type(mon) == "table" then
-      local ok, cap = pcall(LevelCap.current, isOn())
-      if ok and cap then
-        Experience.syncExpToLevel(mon)
-        local growth = Experience.growthRate(mon)
-        amount = LevelCap.allowed(amount, mon.level, mon.exp, cap,
-          function(lv) return Experience.expForLevel(growth, lv) end)
-      end
+    local cap = isPaying() and type(mon) == "table" and capNow(isOn)
+    if cap then
+      Experience.syncExpToLevel(mon)
+      local growth = Experience.growthRate(mon)
+      amount = LevelCap.allowed(amount, mon.level, mon.exp, cap,
+        function(lv) return Experience.expForLevel(growth, lv) end)
     end
     return apply(mon, amount, ...)
   end
+end
 
+local function capRareCandy(ItemUse, isOn)
+  local candy = ItemUse.useRareCandy
   ItemUse.useRareCandy = function(session, mon, ...)
-    local ok, cap = pcall(LevelCap.current, isOn())
-    if ok and cap and type(mon) == "table" and (tonumber(mon.level) or 1) >= cap then
+    local cap = capNow(isOn)
+    if cap and type(mon) == "table" and (tonumber(mon.level) or 1) >= cap then
       return false, "no_effect", (engine("rom_text").box("gText_WontHaveEffect"))
     end
     return candy(session, mon, ...)
   end
+end
+
+-- Wraps the three engine functions once.  `isOn()` reads LEVEL CAP.
+function LevelCap.install(isOn)
+  local Experience = engine("battle.experience")
+  local ItemUse = engine("item_use")
+  if Experience._advChallengeApply then return false end
+  capExperience(Experience, isOn)
+  capRareCandy(ItemUse, isOn)
   return true
 end
 

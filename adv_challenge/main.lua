@@ -22,174 +22,184 @@
 --     stat drops judged by the moves (src/Screens.lua);
 --   * LEVEL CAP stops battle EXP and Rare Candies at the next leader's
 --     ace (src/LevelCap.lua).
--- Who is a boss: src/Bosses.lua.
+-- Who is a boss: src/Bosses.lua.  A move's category: src/Categories.lua.
 --
 -- Other mods read the options through
 -- `mod.find("adv_challenge").exports.option(key)`.
-return function(mod)
-  local src = mod.path:gsub("[/\\]", ".") .. ".src."
-  local Settings = require(src .. "Settings")
-  local OptionsPage = require(src .. "OptionsPage")
-  local Bosses = require(src .. "Bosses")
-  local Scaling = require(src .. "Scaling")
-  local TrainerLevels = require(src .. "TrainerLevels")
-  local BossStep = require(src .. "BossStep")
-  local Teams = require(src .. "Teams")
-  -- The bosses' written teams, one table for each (src/teams/).
-  for _, name in ipairs({ "emerald", "rs", "frlg" }) do
-    Teams.register(name, require(src .. "teams." .. name))
-  end
-  local WildLevels = require(src .. "WildLevels")
-  local AiFlags = require(src .. "AiFlags")
-  local TurnCount = require(src .. "TurnCount")
-  local ScriptFixes = require(src .. "ScriptFixes")
-  local Switches = require(src .. "Switches")
-  local Heals = require(src .. "Heals")
-  local Screens = require(src .. "Screens")
-  Switches.Heals = Heals
-  local function option(key) return Settings.get(mod.save, key) end
-  local LevelCap = require(src .. "LevelCap")
 
-  -- The engine's page table: only there on a Gen 3 boot.
-  local ok, Rows = pcall(require, "src.ui.game3.option_rows")
-  if ok then OptionsPage.install(Rows, Settings) end
+local MODULES = {
+  "Settings", "OptionsPage", "Bosses", "Scaling", "TrainerLevels", "BossStep", "Difficulty", "Teams",
+  "Legal", "GameData", "WildLevels", "AiFlags", "TurnCount", "ScriptFixes", "Switches", "Heals",
+  "Screens", "Categories", "LevelCap",
+}
+-- The bosses' written teams, one table for each (src/teams/).
+local TEAM_TABLES = { "emerald", "rs", "frlg" }
 
-  -- The battle AI: only there on a Gen 3 boot.
-  local okAi, Ai = pcall(require, "src.core.game3.battle.ai")
-  local okProfile, BattleProfile = pcall(require, "src.core.game3.battle.profile")
-  if okAi and okProfile then AiFlags.install(Ai, BattleProfile, option) end
-  local okCmds, AiCmds = pcall(require, "src.core.game3.battle.ai_cmds")
-  if okCmds then
-    TurnCount.install(AiCmds)
-    ScriptFixes.install(AiCmds)
-  end
-  local okEngine, Engine = pcall(require, "src.core.game3.battle.engine")
-  local function sharpFor(st)
-    return AiFlags.level(option) == "sharp" and AiFlags.eligible(st)
-  end
-  if okEngine and okAi then Switches.install(mod.hooks, Engine, sharpFor) end
+-- The mod's own modules by name; `src` is the folder as `require` takes it.
+local function loadModules(src)
+  local m = {}
+  for _, name in ipairs(MODULES) do m[name] = require(src .. name) end
+  for _, name in ipairs(TEAM_TABLES) do m.Teams.register(name, require(src .. "teams." .. name)) end
+  m.Switches.Heals = m.Heals
+  return m
+end
 
-  -- Move categories at battle time: Advance Moves' (its split, its new
-  -- moves and types) when it is there, else the type's.
-  local function advMoves()
-    local found = type(mod.find) == "function" and mod.find("adv_moves")
-    return type(found) == "table" and found.exports or nil
-  end
-  local function splitOn()
-    local ex = advMoves()
-    return ex ~= nil and type(ex.enabled) == "function" and ex.enabled() == true
-  end
-  local function category(moveNum)
-    local ex = advMoves()
-    if ex and type(ex.category) == "function" then
-      local okCat, cat = pcall(ex.category, moveNum)
-      if okCat and cat then return cat end
-    end
-    local okMoves, Moves = pcall(require, "src.core.game3.battle.moves")
-    if not okMoves then return nil end
-    local okRow, m = pcall(Moves.get, moveNum)
-    if not okRow or not m or (tonumber(m.power) or 0) == 0 then return "status" end
-    local Types = require("src.core.game3.battle.types")
-    return Types.isPhysical(m.type) and "physical" or "special"
-  end
-  local okReg, ModBattle = pcall(require, "src.core.game3.battle.mod_registries")
-  if okReg then
-    Screens.install(ModBattle, sharpFor, Screens.env(category, splitOn, Switches.threatMoves))
-  end
+-- One of the engine's modules, nil when it is not there (off a Gen 3 boot).
+local function engine(name)
+  local ok, module = pcall(require, "src." .. name)
+  return ok and module or nil
+end
 
+-- What the steps below share: `mod`, the modules `m`, the engine's OPTIONS
+-- page table `optionRows` (only there on a Gen 3 boot), `option(key)` and
+-- `levelCapOn()`.
+local function newApp(mod)
+  local m = loadModules(mod.path:gsub("[/\\]", ".") .. ".src.")
+  local app = { mod = mod, m = m, optionRows = engine("ui.game3.option_rows") }
+  function app.option(key) return m.Settings.get(mod.save, key) end
+  function app.levelCapOn() return app.option("levelCap") == "on" end
+  return app
+end
+
+-- The CHALLENGE page and its rows.
+local function installOptions(app)
+  local mod, m = app.mod, app.m
+  if app.optionRows then m.OptionsPage.install(app.optionRows, m.Settings) end
+  local extra = {
+    levelCap = function()
+      local ok, cap = pcall(m.LevelCap.current, app.levelCapOn())
+      return ok and cap and ("LV " .. cap) or nil
+    end,
+  }
   mod.hooks:wrap("ui.options.rows", function(next, game, rows)
     rows = next(game, rows)
     if type(rows) ~= "table" then return rows end
-    return OptionsPage.append(rows, Settings, mod.save, {
-      levelCap = function()
-        local okC, cap = pcall(LevelCap.current, Settings.get(mod.save, "levelCap") == "on")
-        return okC and cap and ("LV " .. cap) or nil
-      end,
-    })
+    return m.OptionsPage.append(rows, m.Settings, mod.save, extra)
   end)
+end
 
-  -- The game's boss list, built once its constants are known.
-  local bossesOf = {}
-  local function bosses()
+-- TRAINER AI: the scripts' flags and fixes at every level, then SHARP's
+-- switches, heals and screens.
+local function installAi(app)
+  local mod, m = app.mod, app.m
+  local Ai, BattleProfile = engine("core.game3.battle.ai"), engine("core.game3.battle.profile")
+  if Ai and BattleProfile then m.AiFlags.install(Ai, BattleProfile, app.option) end
+  local AiCmds = engine("core.game3.battle.ai_cmds")
+  if AiCmds then
+    m.TurnCount.install(AiCmds)
+    m.ScriptFixes.install(AiCmds)
+  end
+  local function sharpFor(st)
+    return m.AiFlags.level(app.option) == "sharp" and m.AiFlags.eligible(st)
+  end
+  local Engine = engine("core.game3.battle.engine")
+  if Engine and Ai then m.Switches.install(mod.hooks, Engine, sharpFor) end
+  local ModBattle = engine("core.game3.battle.mod_registries")
+  if ModBattle then
+    local categories = m.Categories.new(mod.find)
+    m.Screens.install(ModBattle, sharpFor,
+      m.Screens.env(categories.of, categories.splitOn, m.Switches.threatMoves))
+  end
+end
+
+-- app.bosses(): the game's boss list, built once its constants are known.
+-- app.gameData(): the game's data as the difficulty reads it, built once
+-- (nil off a Gen 3 boot).
+local function addGameLookups(app)
+  local m, bossesOf, data = app.m, {}, nil
+  function app.bosses()
     local Constants = require("src.core.game3.constants")
     local session = require("src.core.game3.runtime").getSession()
     local key = Constants.gameKey(Constants.versionOf(session))
-    bossesOf[key] = bossesOf[key] or Bosses.new(Constants.of(key))
+    bossesOf[key] = bossesOf[key] or m.Bosses.new(Constants.of(key))
     return bossesOf[key]
   end
-
-  -- A ROM trainer's team, built where the engine builds it
-  -- (Trainers.foeFromId, wrapped once by src/TrainerLevels.lua): API 3's
-  -- `trainer.party` records take no new move, EV, IV or personality on
-  -- Gen 3, the engine's own rows do.  In this order:
-  --   (1) LEVEL SCALING raises the ROM's team (levels, evolutions, moves
-  --       on the way);
-  --   (2) the difficulty replaces or fills a boss's team at those levels
-  --       and trains it.
-  local data
-  local function gameData()
-    if not data and ok then data = require(src .. "GameData").new(mod.find) end
+  function app.gameData()
+    if not data and app.optionRows then data = m.GameData.new(app.mod.find) end
     return data
   end
+end
 
-  local function buildTeam(foe)
-    TrainerLevels.apply(foe, {
-      mode = Settings.get(mod.save, "levelScaling"),
-      scaleFrom = Settings.get(mod.save, "scaleFrom"),
-      bosses = bosses(),
-      Scaling = Scaling,
-    })
-    local b = bosses()
-    BossStep.onFoe(foe, foe.trainerId, {
-      difficulty = Settings.get(mod.save, "difficulty"),
-      isBoss = function(id, classId) return b:isBoss(id, classId) end,
-      untouched = function(id) return b:untouched(id) end,
-      data = gameData(),
-    }, require("src.mods.Gen3Compat"))
+-- A ROM trainer's team, built where the engine builds it
+-- (Trainers.foeFromId, wrapped once by src/TrainerLevels.lua): API 3's
+-- `trainer.party` records take no new move, EV, IV or personality on
+-- Gen 3, the engine's own rows do.  In this order:
+--   (1) LEVEL SCALING raises the ROM's team (levels, evolutions, moves
+--       on the way);
+--   (2) the difficulty replaces or fills a boss's team at those levels
+--       and trains it.
+local function buildTeam(app, foe)
+  local m, bosses = app.m, app.bosses()
+  m.TrainerLevels.apply(foe, {
+    mode = app.option("levelScaling"),
+    scaleFrom = app.option("scaleFrom"),
+    bosses = bosses,
+    Scaling = m.Scaling,
+  })
+  m.BossStep.onFoe(foe, foe.trainerId, {
+    difficulty = app.option("difficulty"),
+    isBoss = function(id, classId) return bosses:isBoss(id, classId) end,
+    untouched = function(id) return bosses:untouched(id) end,
+    data = app.gameData(),
+  }, require("src.mods.Gen3Compat"))
+end
+
+local function installTeams(app)
+  local Trainers = engine("core.game3.scripting.trainers")
+  if Trainers then
+    app.m.TrainerLevels.install(Trainers, function(foe) buildTeam(app, foe) end)
   end
-  local okT, Trainers = pcall(require, "src.core.game3.scripting.trainers")
-  if okT then TrainerLevels.install(Trainers, buildTeam) end
+end
 
-  -- WILD SCALING: every wild battle, where the engine starts it
-  -- (BattleBridge.startWild, wrapped once by src/WildLevels.lua).
-  local wildData
-  local function wildOptions()
-    wildData = wildData or TrainerLevels.speciesData()
+-- WILD SCALING: every wild battle, where the engine starts it
+-- (BattleBridge.startWild, wrapped once by src/WildLevels.lua).
+-- LEVEL CAP: battle EXP and Rare Candies stop at the next leader's ace
+-- (src/LevelCap.lua wraps the engine's EXP and Rare Candy once).
+local function installWildAndCap(app)
+  local m, wildData = app.m, nil
+  function app.wildOptions()
+    wildData = wildData or m.TrainerLevels.speciesData()
     return {
-      on = Settings.get(mod.save, "wildScaling") == "on",
-      scaleFrom = Settings.get(mod.save, "scaleFrom"),
+      on = app.option("wildScaling") == "on",
+      scaleFrom = app.option("scaleFrom"),
       data = wildData,
-      Scaling = Scaling,
-      TrainerLevels = TrainerLevels,
+      Scaling = m.Scaling,
+      TrainerLevels = m.TrainerLevels,
     }
   end
-  local okB, BattleBridge = pcall(require, "src.core.game3.battle_bridge")
-  if okB then WildLevels.install(BattleBridge, wildOptions) end
+  local BattleBridge = engine("core.game3.battle_bridge")
+  if not BattleBridge then return end
+  m.WildLevels.install(BattleBridge, app.wildOptions)
+  m.LevelCap.install(app.levelCapOn)
+end
 
-  -- LEVEL CAP: battle EXP and Rare Candies stop at the next leader's ace
-  -- (src/LevelCap.lua wraps the engine's EXP and Rare Candy once).
-  if okB then
-    LevelCap.install(function() return Settings.get(mod.save, "levelCap") == "on" end)
-  end
-
-  local exports = mod.exports or {}
-  mod.exports = exports
+local function exportOptions(exports, app)
+  local mod, Settings = app.mod, app.m.Settings
   exports.Settings = Settings
-  exports.option = option
+  exports.option = app.option
   exports.options = function() return Settings.all(mod.save) end
   exports.setOption = function(key, value) Settings.set(mod.save, key, value) end
-  exports.Scaling = Scaling
-  exports.bosses = bosses
-  exports.Difficulty = require(src .. "Difficulty")
-  exports.Teams = Teams
-  exports.Legal = require(src .. "Legal")
-  -- The game's data as the difficulty reads it (nil off a Gen 3 boot).
-  exports.gameData = gameData
-  exports.WildLevels = WildLevels
-  exports.wildOptions = wildOptions
+end
+
+local function exportTeams(exports, app)
+  local m = app.m
+  exports.Scaling = m.Scaling
+  exports.bosses = app.bosses
+  exports.Difficulty = m.Difficulty
+  exports.Teams = m.Teams
+  exports.Legal = m.Legal
+  exports.gameData = app.gameData
+  exports.WildLevels = m.WildLevels
+  exports.wildOptions = app.wildOptions
+  exports.LevelCap = m.LevelCap
+  exports.levelCap = function() return m.LevelCap.current(app.levelCapOn()) end
+end
+
+local function exportAi(exports, app)
+  local AiFlags, Switches, Heals, Screens = app.m.AiFlags, app.m.Switches, app.m.Heals, app.m.Screens
   -- The TRAINER AI level that plays (HARD and ULTRA play SHARP), and what
   -- the last trainer battle got: { level, rom, flags, trainerId }.
-  exports.aiLevel = function() return AiFlags.level(option) end
+  exports.aiLevel = function() return AiFlags.level(app.option) end
   exports.lastAiFlags = function() return AiFlags.last end
   -- SHARP's switch counters ({ threat, notouch, replaced, changed }).
   exports.switchStats = function() return Switches.stats end
@@ -201,6 +211,17 @@ return function(mod)
     Heals.resetStats()
     Screens.resetStats()
   end
-  exports.LevelCap = LevelCap
-  exports.levelCap = function() return LevelCap.current(Settings.get(mod.save, "levelCap") == "on") end
+end
+
+return function(mod)
+  local app = newApp(mod)
+  addGameLookups(app)
+  installOptions(app)
+  installAi(app)
+  installTeams(app)
+  installWildAndCap(app)
+  mod.exports = mod.exports or {}
+  exportOptions(mod.exports, app)
+  exportTeams(mod.exports, app)
+  exportAi(mod.exports, app)
 end

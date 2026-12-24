@@ -17,18 +17,12 @@ end
 -- (the engine's battle_bridge.lua count_badges).
 GameData.BADGE_FLAGS = { 0x820, 0x821, 0x822, 0x823, 0x824, 0x825, 0x826, 0x827 }
 
--- `find(id)`: the mod API's mod.find, for adv_moves' categories.
-function GameData.new(find)
-  local G3 = require("src.mods.Gen3Compat")
-  local Pokemon = require("src.core.game3.pokemon")
-  local Types = require("src.core.game3.battle.types")
-  local MoveLearn = require("src.core.game3.move_learn")
-  local Profile = require("src.core.game3.profile")
-  local Rng = require("src.core.game3.rng")
-  local data = {}
+-- Each add* below puts its functions on `data`; `eng` is the engine's
+-- modules (engineModules).
 
+local function addGame(data, eng)
   function data.game()
-    local ok, row = pcall(Profile.active)
+    local ok, row = pcall(eng.Profile.active)
     return ok and row and row.id or nil
   end
 
@@ -49,7 +43,11 @@ function GameData.new(find)
     return n
   end
 
-  local function sid(species) return G3.speciesId(species) end
+  function data.random32() return eng.Rng.Random32() end
+end
+
+local function addLookups(data, eng)
+  local G3, Pokemon, sid = eng.G3, eng.Pokemon, eng.sid
 
   function data.exists(species)
     local id = sid(species)
@@ -63,6 +61,10 @@ function GameData.new(find)
 
   function data.moveExists(move) return G3.moveId(move) ~= nil end
   function data.itemExists(item) return G3.itemId(item) ~= nil end
+end
+
+local function addCategories(data, eng, find)
+  local G3, Pokemon, Types = eng.G3, eng.Pokemon, eng.Types
 
   -- "physical", "special" or "status": adv_moves' when it is installed
   -- (its own answer follows its SPLIT option), else by the move's type as
@@ -80,6 +82,10 @@ function GameData.new(find)
     if not def or (tonumber(def.power) or 0) <= 1 then return "status" end
     return Types.isPhysical(def.type) and "physical" or "special"
   end
+end
+
+local function addLevelMoves(data, eng)
+  local G3, Pokemon, sid = eng.G3, eng.Pokemon, eng.sid
 
   -- A party row's moves as the battle will have them: its own, or the
   -- ROM's level moves at its level.
@@ -92,6 +98,25 @@ function GameData.new(find)
     end
     return out
   end
+
+  function data.levelMoves(species)
+    local out, id = {}, sid(species)
+    for _, e in ipairs(id and Pokemon.learnset(id) or {}) do
+      local move = tonumber(e[2] or e.move)
+      if move and move > 0 then out[#out + 1] = { tonumber(e[1] or e.level) or 0, G3.moveName(move) } end
+    end
+    return out
+  end
+
+  function data.eggMoves(species)
+    local out, id = {}, sid(species)
+    for _, move in ipairs(id and Pokemon.eggMoves(id) or {}) do out[#out + 1] = G3.moveName(move) end
+    return out
+  end
+end
+
+local function addEvolutions(data, eng)
+  local G3, Pokemon, sid = eng.G3, eng.Pokemon, eng.sid
 
   function data.evolutions(species)
     local out = {}
@@ -122,15 +147,10 @@ function GameData.new(find)
     end
     return out
   end
+end
 
-  function data.levelMoves(species)
-    local out, id = {}, sid(species)
-    for _, e in ipairs(id and Pokemon.learnset(id) or {}) do
-      local move = tonumber(e[2] or e.move)
-      if move and move > 0 then out[#out + 1] = { tonumber(e[1] or e.level) or 0, G3.moveName(move) } end
-    end
-    return out
-  end
+local function addTaughtMoves(data, eng)
+  local G3, Pokemon, MoveLearn, sid = eng.G3, eng.Pokemon, eng.MoveLearn, eng.sid
 
   function data.machineMoves(species)
     local out, id = {}, sid(species)
@@ -155,12 +175,10 @@ function GameData.new(find)
     end
     return out
   end
+end
 
-  function data.eggMoves(species)
-    local out, id = {}, sid(species)
-    for _, move in ipairs(id and Pokemon.eggMoves(id) or {}) do out[#out + 1] = G3.moveName(move) end
-    return out
-  end
+local function addAbilities(data, eng)
+  local Pokemon, sid = eng.Pokemon, eng.sid
 
   function data.abilities(species)
     local out, id = {}, sid(species)
@@ -181,8 +199,10 @@ function GameData.new(find)
     end
     return nil
   end
+end
 
-  function data.random32() return Rng.Random32() end
+local function addRows(data, eng)
+  local Pokemon, sid = eng.Pokemon, eng.sid
 
   -- Would personality `p` make the row's Pokemon shiny?  Trainers' Pokemon
   -- have no OT id until the battle gives one (Ruby/Sapphire roll it till it
@@ -213,7 +233,32 @@ function GameData.new(find)
     mon.nickname = nil
     return mon
   end
+end
 
+local function engineModules()
+  local G3 = require("src.mods.Gen3Compat")
+  return {
+    G3 = G3,
+    Pokemon = require("src.core.game3.pokemon"),
+    Types = require("src.core.game3.battle.types"),
+    MoveLearn = require("src.core.game3.move_learn"),
+    Profile = require("src.core.game3.profile"),
+    Rng = require("src.core.game3.rng"),
+    sid = function(species) return G3.speciesId(species) end,
+  }
+end
+
+-- `find(id)`: the mod API's mod.find, for adv_moves' categories.
+function GameData.new(find)
+  local data, eng = {}, engineModules()
+  addGame(data, eng)
+  addLookups(data, eng)
+  addCategories(data, eng, find)
+  addLevelMoves(data, eng)
+  addEvolutions(data, eng)
+  addTaughtMoves(data, eng)
+  addAbilities(data, eng)
+  addRows(data, eng)
   return data
 end
 

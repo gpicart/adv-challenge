@@ -51,341 +51,483 @@ local NOT_A_KO = {
   COUNTER = true, MIRROR_COAT = true, FALSE_SWIPE = true, SPIT_UP = true,
 }
 
-return function(game)
-  local U = require("tests.drivers.util")
-  local function say(fmt, ...) print("[ai_audit] " .. fmt:format(...)) end
-  local function untilTrue(fn, limit)
-    for _ = 1, limit or 3000 do
-      if fn() then return true end
-      U.wait(1)
-    end
-    return false
+local AI_SLOT, PLAYER_SLOT = 1, 0
+
+local function say(fmt, ...) print("[ai_audit] " .. fmt:format(...)) end
+
+-- ------------------------------------------------------------ set-up
+
+local function untilTrue(U, fn, limit)
+  for _ = 1, limit or 3000 do
+    if fn() then return true end
+    U.wait(1)
   end
+  return false
+end
 
-  local ok, err = xpcall(function()
-    local Runtime = require("src.core.game3.runtime")
-    if not untilTrue(function() return game.phase == "boot" and game.boot end) then
-      error("boot not reached")
-    end
-    local loader = game.mods
-    local challenge = loader and loader.exports and loader.exports.adv_challenge
-    game:_handleBootAction({ action = "new_game", name = "MAY", gender = 1 })
-    if not untilTrue(function() return Runtime.getSession() and game.phase == "field" end) then
-      error("field not reached")
-    end
-    local session = Runtime.getSession()
+-- Boots a new game up to the field; answers its session.
+local function startGame(game)
+  local U = require("tests.drivers.util")
+  local Runtime = require("src.core.game3.runtime")
+  if not untilTrue(U, function() return game.phase == "boot" and game.boot end) then
+    error("boot not reached")
+  end
+  game:_handleBootAction({ action = "new_game", name = "MAY", gender = 1 })
+  if not untilTrue(U, function() return Runtime.getSession() and game.phase == "field" end) then
+    error("field not reached")
+  end
+  return Runtime.getSession()
+end
 
-    local installed = {}
-    for id, entry in pairs(loader and loader.mods or {}) do
-      if type(entry) == "table" and entry.state == "loaded" then installed[#installed + 1] = id end
-    end
-    table.sort(installed)
-    say("mods %s: %s", VERSION, #installed > 0 and table.concat(installed, ", ") or "none")
+local function sayMods(loader)
+  local installed = {}
+  for id, entry in pairs(loader and loader.mods or {}) do
+    if type(entry) == "table" and entry.state == "loaded" then installed[#installed + 1] = id end
+  end
+  table.sort(installed)
+  say("mods %s: %s", VERSION, #installed > 0 and table.concat(installed, ", ") or "none")
+end
 
-    local Battle = require("src.core.game3.battle.init")
-    local Commands = require("src.core.game3.battle.commands")
-    local Ui = require("src.core.game3.battle.ui")
-    local State = require("src.core.game3.battle.state")
-    local Damage = require("src.core.game3.battle.damage")
-    local Moves = require("src.core.game3.battle.moves")
-    local Engine = require("src.core.game3.battle.engine")
-    local EngineAi = require("src.core.game3.battle.ai")
-    local Trainers = require("src.core.game3.scripting.trainers")
-    local BattleProfile = require("src.core.game3.battle.profile")
-    local Pokemon = require("src.core.game3.pokemon")
-    local Party = require("src.core.game3.party")
-    local PartyView = require("src.core.game3.battle.party_view")
-    local Rng = require("src.core.game3.rng")
-    local G3 = require("src.mods.Gen3Compat")
-    local ModRuntime = require("src.mods.Runtime")
+-- The engine's modules, there once the game has booted.
+local function engineModules()
+  return {
+    Battle = require("src.core.game3.battle.init"),
+    Commands = require("src.core.game3.battle.commands"),
+    Ui = require("src.core.game3.battle.ui"),
+    State = require("src.core.game3.battle.state"),
+    Damage = require("src.core.game3.battle.damage"),
+    Moves = require("src.core.game3.battle.moves"),
+    Engine = require("src.core.game3.battle.engine"),
+    Ai = require("src.core.game3.battle.ai"),
+    Trainers = require("src.core.game3.scripting.trainers"),
+    BattleProfile = require("src.core.game3.battle.profile"),
+    Pokemon = require("src.core.game3.pokemon"),
+    Party = require("src.core.game3.party"),
+    PartyView = require("src.core.game3.battle.party_view"),
+    Rng = require("src.core.game3.rng"),
+    G3 = require("src.mods.Gen3Compat"),
+    ModRuntime = require("src.mods.Runtime"),
+  }
+end
 
-    local seed = tonumber(os.getenv("DRIVER_SEED") or "") or 1
-    local levels = {}
-    for level in (os.getenv("AUDIT_AI") or "game,improved,sharp"):gmatch("[%w_]+") do
-      levels[#levels + 1] = level
-    end
-    local only = os.getenv("AUDIT_ONLY")
-    if only == "" then only = nil end
-    local limit = tonumber(os.getenv("AUDIT_LIMIT") or "")
+-- What the run was asked for (the header's environment).
+local function readConfig()
+  local levels = {}
+  for level in (os.getenv("AUDIT_AI") or "game,improved,sharp"):gmatch("[%w_]+") do
+    levels[#levels + 1] = level
+  end
+  local only = os.getenv("AUDIT_ONLY")
+  return {
+    seed = tonumber(os.getenv("DRIVER_SEED") or "") or 1,
+    levels = levels,
+    only = only ~= "" and only or nil,
+    limit = tonumber(os.getenv("AUDIT_LIMIT") or ""),
+    out = os.getenv("AUDIT_OUT") or "/tmp/ai_report.tsv",
+  }
+end
 
-    local function setLevel(level)
-      if level == "game" and not challenge then return true end
-      if not challenge then return false end
-      challenge.setOption("difficulty", "normal")
-      challenge.setOption("trainerAi", level)
-      return challenge.aiLevel() == level
-    end
+-- ------------------------------------------------------------ the battle read
 
-    -- The decisions: Ai.chooseAction is what the battle asks for the
-    -- enemy's action (src/core/game3/battle/commands.lua).
-    local last
-    local chooseAction = EngineAi.chooseAction
-    EngineAi.chooseAction = function(st, id, opts)
-      local act = chooseAction(st, id, opts)
-      if (id or 1) == 1 and act then last = act end
-      return act
-    end
+-- The functions that read a battle, over the engine's modules `eng`.
+local function newReader(eng)
+  local R = {}
+  function R.moveName(num) return eng.G3.moveName(num) or tostring(num) end
+  function R.speciesName(sp) return eng.G3.speciesName(sp) or tostring(sp) end
+  function R.moveRow(num)
+    local ok, m = pcall(eng.Moves.get, num)
+    return ok and m or nil
+  end
+  -- The slots a battler may not use now ({ [slot] = true }).
+  function R.badSlots(battler)
+    local ok, limits = pcall(eng.Engine.moveLimitations, battler, eng.Battle._adapter)
+    return ok and type(limits) == "table" and limits or {}
+  end
+  -- `high`: the highest roll, else the lowest.  0 for a move of NOT_A_KO.
+  function R.damage(st, attacker, defender, num, high)
+    local m = R.moveRow(num)
+    if not m or (m.power or 0) == 0 or NOT_A_KO[m.id] then return 0 end
+    local ok, d = pcall(eng.Damage.calc, attacker, defender, num, {
+      forceCrit = false, forceRoll = high and 100 or 85,
+      rng = function(lo, hi) return high and (hi or lo) or lo end,
+      adapter = eng.Battle._adapter, st = st,
+    })
+    return ok and tonumber(d) or 0
+  end
+  return R
+end
 
-    local function moveName(num) return G3.moveName(num) or tostring(num) end
-    local function speciesName(sp) return G3.speciesName(sp) or tostring(sp) end
-    local function moveRow(num)
-      local okM, m = pcall(Moves.get, num)
-      return okM and m or nil
-    end
-    local function rollAt(r) return function(lo, hi) if r == "lo" then return lo end return hi or lo end end
-    local function damage(st, attacker, defender, num, high)
-      local m = moveRow(num)
-      if not m or (m.power or 0) == 0 or NOT_A_KO[m.id] then return 0 end
-      local okD, d = pcall(Damage.calc, attacker, defender, num, {
-        forceCrit = false, forceRoll = high and 100 or 85, rng = rollAt(high and "hi" or "lo"),
-        adapter = Battle._adapter, st = st,
-      })
-      return okD and tonumber(d) or 0
-    end
-    local function hpOf(b) return tonumber(b and b.mon and b.mon.hp) or 0 end
-    local function maxHpOf(b) return math.max(1, tonumber(b and b.mon and b.mon.maxHp) or 1) end
-    local function pct(b) return math.floor(100 * hpOf(b) / maxHpOf(b)) end
-    local function alive(party)
-      local n = 0
-      for _, m in ipairs(party or {}) do
-        if (tonumber(m.hp) or 0) > 0 and not m.isEgg and (tonumber(m.species) or 0) ~= 0 then n = n + 1 end
-      end
-      return n
-    end
+local function hpOf(b) return tonumber(b and b.mon and b.mon.hp) or 0 end
+local function maxHpOf(b) return math.max(1, tonumber(b and b.mon and b.mon.maxHp) or 1) end
+local function pct(b) return math.floor(100 * hpOf(b) / maxHpOf(b)) end
 
-    -- The moves of the enemy that knock the player's Pokemon out at the
-    -- lowest roll, as names.
-    local function koMoves(st, enemy, player)
-      local out = {}
-      local bad = {}
-      local okL, lim = pcall(Engine.moveLimitations, enemy, Battle._adapter)
-      if okL and type(lim) == "table" then bad = lim end
-      for i = 1, 4 do
-        local num = enemy.mon.moves and enemy.mon.moves[i]
-        if num and num ~= 0 and not bad[i] and damage(st, enemy, player, num, false) >= hpOf(player) then
-          out[#out + 1] = moveName(num)
-        end
-      end
-      return out
-    end
+local function alive(party)
+  local n = 0
+  for _, m in ipairs(party or {}) do
+    if (tonumber(m.hp) or 0) > 0 and not m.isEgg and (tonumber(m.species) or 0) ~= 0 then n = n + 1 end
+  end
+  return n
+end
 
-    -- The player's move: the most expected damage.
-    local function playerSlot(st)
-      local p, e = st.player, st.enemy
-      local bestSlot, best = 1, -1
-      local bad = {}
-      local okL, lim = pcall(Engine.moveLimitations, p, Battle._adapter)
-      if okL and type(lim) == "table" then bad = lim end
-      for i = 1, 4 do
-        local num = p.mon.moves and p.mon.moves[i]
-        if num and num ~= 0 and not bad[i] then
-          local m = moveRow(num)
-          local acc = m and (m.accuracy or 0) > 0 and math.min(100, m.accuracy) or 100
-          local d = damage(st, p, e, num, true) * acc / 100
-          if d > best then bestSlot, best = i, d end
-        end
-      end
-      return bestSlot
-    end
+-- The player's HP lost over the battle, in whole Pokemon.
+local function hpLost(party)
+  local lost = 0
+  for _, m in ipairs(party) do
+    local maxHp = math.max(1, tonumber(m.maxHp) or 1)
+    lost = lost + (maxHp - math.max(0, tonumber(m.hp) or 0)) / maxHp
+  end
+  return lost
+end
 
-    local function playerTeam(level)
-      session.party = {}
-      local species
-      for _, tier in ipairs(TIERS) do if level <= tier[1] then species = tier[2] break end end
-      for _, name in ipairs(species) do
-        local sp = Pokemon.speciesFromName(name)
-        assert(sp, "no species " .. name)
-        Party.giveMon(session, sp, level)
-      end
-      return (PartyView.fromSession(session.party, nil))
-    end
+-- The names of a Pokemon's moves.
+local function moveNames(R, mon)
+  local out = {}
+  for i = 1, 4 do
+    local num = mon and mon.moves and mon.moves[i]
+    if num and num ~= 0 then out[#out + 1] = R.moveName(num) end
+  end
+  return out
+end
 
-    -- As src/core/game3/battle_bridge.lua hooked_trainer_party does.
-    local function withHookedParty(foe, trainerId)
-      if not ModRuntime.wantsHook("trainer.party") then return foe end
-      local named = G3.partyNames(foe.party)
-      local out = ModRuntime.call("trainer.party", function(_, _, party) return party end,
-        foe.trainerClass, trainerId, named)
-      if type(out) ~= "table" or #out == 0 then return foe end
-      local copy = {}
-      for k, v in pairs(foe) do copy[k] = v end
-      copy.party = G3.partyNums(out)
-      return copy
+-- The moves of the enemy that knock the player's Pokemon out at the
+-- lowest roll, as names.
+local function koMoves(R, st, enemy, player)
+  if not (enemy and player and enemy.mon and player.mon) then return {} end
+  local out, bad = {}, R.badSlots(enemy)
+  for i = 1, 4 do
+    local num = enemy.mon.moves and enemy.mon.moves[i]
+    if num and num ~= 0 and not bad[i] and R.damage(st, enemy, player, num, false) >= hpOf(player) then
+      out[#out + 1] = R.moveName(num)
     end
+  end
+  return out
+end
 
-    -- What happened to the enemy's moves since log line `from`: a list of
-    -- "hit", "failed", "noeffect", "missed" in the order it used them.
-    local function outcomes(from)
-      local log, out, current = Ui.log() or {}, {}, nil
-      for i = from, #log do
-        local text = log[i]
-        if type(text) == "table" then text = text.text or "" end
-        text = tostring(text or ""):gsub("\n", " ")
-        if text:find(" used ", 1, true) or text:match(" used$") then
-          if current then out[#out + 1] = current end
-          current = text:sub(1, 4) == "Foe " and "hit" or nil
-        elseif current then
-          if text:find("failed", 1, true) then current = "failed"
-          elseif text:find("doesn't affect", 1, true) or text:find("unaffected", 1, true) then current = "noeffect"
-          elseif text:find("missed", 1, true) or text:find("avoided", 1, true) then current = "missed"
-          end
-        end
-      end
-      if current then out[#out + 1] = current end
-      return out
+-- The player's move: the most expected damage.
+local function playerSlot(R, st)
+  local p, e = st.player, st.enemy
+  local bestSlot, best = 1, -1
+  local bad = R.badSlots(p)
+  for i = 1, 4 do
+    local num = p.mon.moves and p.mon.moves[i]
+    if num and num ~= 0 and not bad[i] then
+      local m = R.moveRow(num)
+      local acc = m and (m.accuracy or 0) > 0 and math.min(100, m.accuracy) or 100
+      local d = R.damage(st, p, e, num, true) * acc / 100
+      if d > best then bestSlot, best = i, d end
     end
+  end
+  return bestSlot
+end
 
-    local out = assert(io.open(os.getenv("AUDIT_OUT") or "/tmp/ai_report.tsv", "w"))
-    local COLUMNS = 26
-    local function row(t)
-      for i = 1, COLUMNS do t[i] = tostring(t[i] == nil and "" or t[i]):gsub("[\t\n]", " ") end
-      out:write(table.concat(t, "\t"), "\n")
+-- What a log line says of the move used before it, nil when nothing.
+local function outcomeOf(text)
+  if text:find("failed", 1, true) then return "failed" end
+  if text:find("doesn't affect", 1, true) or text:find("unaffected", 1, true) then return "noeffect" end
+  if text:find("missed", 1, true) or text:find("avoided", 1, true) then return "missed" end
+  return nil
+end
+
+-- What happened to the enemy's first move since log line `from`: "hit",
+-- "failed", "noeffect" or "missed"; "" when it used none.
+local function enemyOutcome(log, from)
+  local current
+  for i = from, #log do
+    local text = log[i]
+    if type(text) == "table" then text = text.text or "" end
+    text = tostring(text or ""):gsub("\n", " ")
+    if text:find(" used ", 1, true) or text:match(" used$") then
+      if current then return current end
+      current = text:sub(1, 4) == "Foe " and "hit" or nil
+    elseif current then
+      current = outcomeOf(text) or current
     end
-    row({ "game", "ai", "trainer", "class", "name", "romFlags", "flags", "turn", "act", "eSpecies", "eLevel",
-      "eHp", "pSpecies", "pHp", "chosen", "power", "moves", "scores", "koMoves", "outcome",
-      "result", "pFainted", "eFainted", "eAlive", "into", "pHpLost" })
+  end
+  return current or ""
+end
 
-    local pack = Trainers.pack()
-    local count = tonumber(pack.trainerCount) or 0
-    local profile = BattleProfile.get(session)
-    say("trainers %d, levels %s, seed %d", count, table.concat(levels, ","), seed)
+-- ------------------------------------------------------------ the teams
 
-    local battles, skipped, errors, stalled = 0, { double = 0, empty = 0 }, 0, 0
-    for _, level in ipairs(levels) do
-      if not setLevel(level) then error("TRAINER AI " .. level .. " can't be set (is adv_challenge installed?)") end
-      if challenge and challenge.resetAiStats then challenge.resetAiStats()
-      elseif challenge and challenge.resetSwitchStats then challenge.resetSwitchStats() end
-      local done = 0
-      for trainerId = 1, count - 1 do
-        local info = Trainers.info(trainerId)
-        local foe = info and Trainers.foeFromId(trainerId)
-        if not foe then
-          if level == levels[1] then skipped.empty = skipped.empty + 1 end
-        elseif foe.doubleBattle then
-          if level == levels[1] then skipped.double = skipped.double + 1 end
-        elseif (not only or tostring(info.className):match(only)) and (not limit or done < limit) then
-          done = done + 1
-          foe = withHookedParty(foe, trainerId)
-          local top = 0
-          for _, m in ipairs(foe.party) do top = math.max(top, tonumber(m.level) or 0) end
-          Rng.SeedRng((seed * 7919 + trainerId * 104729) % 65536)
-          math.randomseed(seed * 100003 + trainerId)
-          local party = playerTeam(math.max(5, math.min(100, top)))
-          Ui.reset({ headless = true })
-          local started, why = Battle.start({ headless = true, autoFight = false, playerParty = party,
-            foe = foe, trainerId = trainerId, aiFlags = foe.aiFlags, session = session,
-            trainerName = foe.trainerName, trainerClass = foe.trainerClass,
-            trainerClassName = foe.trainerClassName, playerGender = 1 })
-          if not started then
-            errors = errors + 1
-            say("ERROR trainer %d did not start: %s", trainerId, tostring(why))
-          else
-            battles = battles + 1
-            local st = Battle.getState()
-            local romFlags, flags = info.aiFlags, st and st.aiFlags
-            local base = { VERSION, level, trainerId, info.className, info.name, romFlags, flags }
-            local turn, logFrom, pending = 0, 1, nil
-            local function flush()
-              if not pending then return end
-              local res = outcomes(logFrom)
-              pending[20] = res[1] or ""
-              row(pending)
-              pending = nil
-            end
-            for _ = 1, 20000 do
-              if not Battle.isActive() then break end
-              Battle.update(0, nil)
-              st = Battle.getState()
-              if Battle._phase == "command" and st and not Ui._pendingCommand and not st.over then
-                flush()
-                if turn >= MAX_TURNS then stalled = stalled + 1; break end
-                turn = turn + 1
-                logFrom = #(Ui.log() or {}) + 1
-                local enemy, player = State.battler(st, 1), State.battler(st, 0)
-                local kos = (enemy and player and enemy.mon and player.mon) and koMoves(st, enemy, player) or {}
-                local snapshot = {
-                  eSpecies = enemy and enemy.mon and speciesName(enemy.mon.species),
-                  eLevel = enemy and enemy.mon and enemy.mon.level, eHp = pct(enemy),
-                  pSpecies = player and player.mon and speciesName(player.mon.species), pHp = pct(player),
-                  moves = {},
-                }
-                for i = 1, 4 do
-                  local num = enemy and enemy.mon and enemy.mon.moves and enemy.mon.moves[i]
-                  if num and num ~= 0 then snapshot.moves[#snapshot.moves + 1] = moveName(num) end
-                end
-                last = nil
-                Ui._pendingCommand = Commands.playerAction(st, 1, playerSlot(st))
-                -- The enemy decides when the turn opens; the row is written
-                -- at the next command, once the turn's log is in.
-                pending = { unpack(base) }
-                pending.snapshot, pending.kos = snapshot, kos
-                local s = snapshot
-                pending[8], pending[10], pending[11], pending[12] = turn, s.eSpecies, s.eLevel, s.eHp
-                pending[13], pending[14], pending[17] = s.pSpecies, s.pHp, table.concat(s.moves, ",")
-                pending[19] = table.concat(kos, ",")
-                pending[21], pending[22], pending[23], pending[24], pending[25] = "", "", "", "", ""
-                local function decide()
-                  local act = last
-                  if not act then pending[9] = "none"; return end
-                  pending[9] = act.kind
-                  if act.kind == "move" then
-                    local m = act.move and moveRow(act.move)
-                    pending[15] = act.move and moveName(m and m.numId or act.move) or ""
-                    pending[16] = m and m.power or 0
-                    pending[18] = act.scores and table.concat(act.scores, ",") or ""
-                  elseif act.kind == "item" then
-                    pending[15] = tostring(act.item)
-                  elseif act.kind == "switch" then
-                    local into = st and st.foeParty and st.foeParty[act.slot]
-                    pending[25] = into and speciesName(into.species) or ""
-                  end
-                end
-                pending.decide = decide
-              elseif pending and pending.decide and last then
-                pending.decide()
-                pending.decide = nil
-              end
-            end
-            if pending and pending.decide then pending.decide() end
-            flush()
-            if Battle.isActive() then Battle.abort() end
-            local result = Battle.getResult()
-            local pParty, eParty = st and st.playerParty or party, st and st.enemyParty or foe.party
-            local pFainted = #pParty - alive(pParty)
-            local eFainted = #(eParty or {}) - alive(eParty)
-            local e = { unpack(base) }
-            e[8], e[9] = turn, "end"
-            for i = 10, 20 do e[i] = "" end
-            -- The player's HP lost over the battle, in whole Pokemon.
-            local lost = 0
-            for _, m in ipairs(pParty) do
-              local maxHp = math.max(1, tonumber(m.maxHp) or 1)
-              lost = lost + (maxHp - math.max(0, tonumber(m.hp) or 0)) / maxHp
-            end
-            e[21], e[22], e[23], e[24], e[25] = tostring(result), pFainted, eFainted, alive(eParty), ""
-            e[26] = ("%.3f"):format(lost)
-            row(e)
-          end
-        end
-      end
-      local sw = challenge and challenge.switchStats and challenge.switchStats()
-      if sw then
-        say("stats switches %s: threat %d, no touch %d, replacements %d (%d other than the game's)", level,
-          sw.threat or 0, sw.notouch or 0, sw.replaced or 0, sw.changed or 0)
-      end
-      local hs = challenge and challenge.healStats and challenge.healStats()
-      if hs then
-        say("stats heals %s: kept to finish %d, kept as wasted %d", level, hs.finish or 0, hs.wasted or 0)
-      end
-      local sc = challenge and challenge.screenStats and challenge.screenStats()
-      if sc then say("stats screens %s: moves set to 0 %d", level, sc.zeroed or 0) end
+local function playerTeam(run, level)
+  local eng, session = run.eng, run.session
+  session.party = {}
+  local species
+  for _, tier in ipairs(TIERS) do if level <= tier[1] then species = tier[2] break end end
+  for _, name in ipairs(species) do
+    local sp = eng.Pokemon.speciesFromName(name)
+    assert(sp, "no species " .. name)
+    eng.Party.giveMon(session, sp, level)
+  end
+  return (eng.PartyView.fromSession(session.party, nil))
+end
+
+-- As src/core/game3/battle_bridge.lua hooked_trainer_party does.
+local function withHookedParty(eng, foe, trainerId)
+  if not eng.ModRuntime.wantsHook("trainer.party") then return foe end
+  local named = eng.G3.partyNames(foe.party)
+  local out = eng.ModRuntime.call("trainer.party", function(_, _, party) return party end,
+    foe.trainerClass, trainerId, named)
+  if type(out) ~= "table" or #out == 0 then return foe end
+  local copy = {}
+  for k, v in pairs(foe) do copy[k] = v end
+  copy.party = eng.G3.partyNums(out)
+  return copy
+end
+
+local function topLevel(party)
+  local top = 0
+  for _, m in ipairs(party) do top = math.max(top, tonumber(m.level) or 0) end
+  return math.max(5, math.min(100, top))
+end
+
+-- ------------------------------------------------------------ the TSV
+
+local COLUMNS = { "game", "ai", "trainer", "class", "name", "romFlags", "flags", "turn", "act",
+  "eSpecies", "eLevel", "eHp", "pSpecies", "pHp", "chosen", "power", "moves", "scores", "koMoves",
+  "outcome", "result", "pFainted", "eFainted", "eAlive", "into", "pHpLost" }
+
+-- Writes one row; `row` goes by column name, a column without a value
+-- stays empty.
+local function writeRow(out, row)
+  local cells = {}
+  for i, name in ipairs(COLUMNS) do
+    cells[i] = tostring(row[name] == nil and "" or row[name]):gsub("[\t\n]", " ")
+  end
+  out:write(table.concat(cells, "\t"), "\n")
+end
+
+local function openTsv(path)
+  local out = assert(io.open(path, "w"))
+  out:write(table.concat(COLUMNS, "\t"), "\n")
+  return out
+end
+
+-- ------------------------------------------------------------ one battle
+
+-- A row with the battle's own columns filled.
+local function newRow(fight)
+  local row = {}
+  for k, v in pairs(fight.base) do row[k] = v end
+  return row
+end
+
+-- The columns of the enemy's decision.
+local function fillDecision(R, st, row, act)
+  if not act then row.act = "none"; return end
+  row.act = act.kind
+  if act.kind == "move" then
+    local m = act.move and R.moveRow(act.move)
+    row.chosen = act.move and R.moveName(m and m.numId or act.move) or ""
+    row.power = m and m.power or 0
+    row.scores = act.scores and table.concat(act.scores, ",") or ""
+  elseif act.kind == "item" then
+    row.chosen = tostring(act.item)
+  elseif act.kind == "switch" then
+    local into = st and st.foeParty and st.foeParty[act.slot]
+    row.into = into and R.speciesName(into.species) or ""
+  end
+end
+
+-- The enemy decides when the turn opens: once it has (or at the battle's
+-- end), its columns go in.
+local function noteDecision(run, fight)
+  if not (fight.pending and fight.undecided) then return end
+  fillDecision(run.R, fight.st, fight.pending, run.last)
+  fight.undecided = false
+end
+
+-- Writes the turn's row, once the turn's log is in.
+local function flushTurn(run, fight)
+  local row = fight.pending
+  if not row then return end
+  row.outcome = enemyOutcome(run.eng.Ui.log() or {}, fight.logFrom)
+  writeRow(run.out, row)
+  fight.pending = nil
+end
+
+-- Opens a turn: its row as the battle stands, and the player's command.
+local function openTurn(run, fight)
+  local eng, R, st = run.eng, run.R, fight.st
+  fight.turn = fight.turn + 1
+  fight.logFrom = #(eng.Ui.log() or {}) + 1
+  local enemy, player = eng.State.battler(st, AI_SLOT), eng.State.battler(st, PLAYER_SLOT)
+  local enemyMon, playerMon = enemy and enemy.mon, player and player.mon
+  local row = newRow(fight)
+  row.turn = fight.turn
+  row.eSpecies, row.eLevel = enemyMon and R.speciesName(enemyMon.species), enemyMon and enemyMon.level
+  row.pSpecies = playerMon and R.speciesName(playerMon.species)
+  row.eHp, row.pHp = pct(enemy), pct(player)
+  row.moves = table.concat(moveNames(R, enemyMon), ",")
+  row.koMoves = table.concat(koMoves(R, st, enemy, player), ",")
+  run.last = nil
+  eng.Ui._pendingCommand = eng.Commands.playerAction(st, 1, playerSlot(R, st))
+  fight.pending, fight.undecided = row, true
+end
+
+-- Runs the battle turn by turn; answers true when it stalled.
+local function playTurns(run, fight)
+  local Battle, Ui = run.eng.Battle, run.eng.Ui
+  for _ = 1, 20000 do
+    if not Battle.isActive() then return false end
+    Battle.update(0, nil)
+    fight.st = Battle.getState()
+    local st = fight.st
+    if Battle._phase == "command" and st and not Ui._pendingCommand and not st.over then
+      flushTurn(run, fight)
+      if fight.turn >= MAX_TURNS then return true end
+      openTurn(run, fight)
+    elseif run.last then
+      noteDecision(run, fight)
     end
-    out:close()
-    say("stats battles %d, stalled %d, errors %d, skipped doubles %d, no team %d", battles, stalled, errors,
-      skipped.double, skipped.empty)
-    say("game %s, profile %s", VERSION, tostring(profile.gameId))
-    if errors > 0 or battles == 0 then say("FAIL") else say("PASS") end
-  end, debug.traceback)
+  end
+  return false
+end
+
+-- The battle's last row: who won and what was left.
+local function writeEnd(run, fight, party, foe)
+  local st = fight.st
+  local mine, theirs = st and st.playerParty or party, st and st.enemyParty or foe.party
+  local row = newRow(fight)
+  row.turn, row.act = fight.turn, "end"
+  row.result = tostring(run.eng.Battle.getResult())
+  row.pFainted = #mine - alive(mine)
+  row.eFainted, row.eAlive = #(theirs or {}) - alive(theirs), alive(theirs)
+  row.pHpLost = ("%.3f"):format(hpLost(mine))
+  writeRow(run.out, row)
+end
+
+local function startBattle(run, foe, trainerId, party)
+  run.eng.Ui.reset({ headless = true })
+  return run.eng.Battle.start({ headless = true, autoFight = false, playerParty = party,
+    foe = foe, trainerId = trainerId, aiFlags = foe.aiFlags, session = run.session,
+    trainerName = foe.trainerName, trainerClass = foe.trainerClass,
+    trainerClassName = foe.trainerClassName, playerGender = 1 })
+end
+
+local function playBattle(run, level, trainerId, info, foe)
+  local eng, counts, seed = run.eng, run.counts, run.config.seed
+  foe = withHookedParty(eng, foe, trainerId)
+  eng.Rng.SeedRng((seed * 7919 + trainerId * 104729) % 65536)
+  math.randomseed(seed * 100003 + trainerId)
+  local party = playerTeam(run, topLevel(foe.party))
+  local started, why = startBattle(run, foe, trainerId, party)
+  if not started then
+    counts.errors = counts.errors + 1
+    say("ERROR trainer %d did not start: %s", trainerId, tostring(why))
+    return
+  end
+  counts.battles = counts.battles + 1
+  local st = eng.Battle.getState()
+  local fight = { st = st, turn = 0, logFrom = 1, base = {
+    game = VERSION, ai = level, trainer = trainerId, class = info.className, name = info.name,
+    romFlags = info.aiFlags, flags = st and st.aiFlags,
+  } }
+  if playTurns(run, fight) then counts.stalled = counts.stalled + 1 end
+  noteDecision(run, fight)
+  flushTurn(run, fight)
+  if eng.Battle.isActive() then eng.Battle.abort() end
+  writeEnd(run, fight, party, foe)
+end
+
+-- ------------------------------------------------------------ the run
+
+local function setLevel(challenge, level)
+  if not challenge then return level == "game" end
+  challenge.setOption("difficulty", "normal")
+  challenge.setOption("trainerAi", level)
+  return challenge.aiLevel() == level
+end
+
+local function resetStats(challenge)
+  local reset = challenge and (challenge.resetAiStats or challenge.resetSwitchStats)
+  if reset then reset() end
+end
+
+-- Every trainer once at `level`.  `first`: the run's first level, the one
+-- that counts the skipped.
+local function playLevel(run, level, first)
+  local Trainers, config, counts = run.eng.Trainers, run.config, run.counts
+  local done = 0
+  for trainerId = 1, run.trainers - 1 do
+    local info = Trainers.info(trainerId)
+    local foe = info and Trainers.foeFromId(trainerId)
+    if not foe then
+      if first then counts.empty = counts.empty + 1 end
+    elseif foe.doubleBattle then
+      if first then counts.double = counts.double + 1 end
+    elseif (not config.only or tostring(info.className):match(config.only))
+      and (not config.limit or done < config.limit) then
+      done = done + 1
+      playBattle(run, level, trainerId, info, foe)
+    end
+  end
+end
+
+-- adv_challenge's own counters for the level, when it is installed.
+local function sayStats(challenge, level)
+  local function stats(name) return challenge and challenge[name] and challenge[name]() end
+  local sw, hs, sc = stats("switchStats"), stats("healStats"), stats("screenStats")
+  if sw then
+    say("stats switches %s: threat %d, no touch %d, replacements %d (%d other than the game's)", level,
+      sw.threat or 0, sw.notouch or 0, sw.replaced or 0, sw.changed or 0)
+  end
+  if hs then
+    say("stats heals %s: kept to finish %d, kept as wasted %d", level, hs.finish or 0, hs.wasted or 0)
+  end
+  if sc then say("stats screens %s: moves set to 0 %d", level, sc.zeroed or 0) end
+end
+
+local function sayTotals(run)
+  local c = run.counts
+  say("stats battles %d, stalled %d, errors %d, skipped doubles %d, no team %d", c.battles, c.stalled,
+    c.errors, c.double, c.empty)
+  say("game %s, profile %s", VERSION, tostring(run.eng.BattleProfile.get(run.session).gameId))
+  say((c.errors > 0 or c.battles == 0) and "FAIL" or "PASS")
+end
+
+-- The decisions: Ai.chooseAction is what the battle asks for the enemy's
+-- action (src/core/game3/battle/commands.lua); run.last is the newest.
+local function watchDecisions(run)
+  local Ai = run.eng.Ai
+  local chooseAction = Ai.chooseAction
+  Ai.chooseAction = function(st, id, opts)
+    local act = chooseAction(st, id, opts)
+    if (id or 1) == AI_SLOT and act then run.last = act end
+    return act
+  end
+end
+
+local function newRun(game)
+  local session = startGame(game)
+  sayMods(game.mods)
+  local eng, config = engineModules(), readConfig()
+  return {
+    eng = eng, R = newReader(eng), config = config, session = session,
+    challenge = game.mods and game.mods.exports and game.mods.exports.adv_challenge,
+    trainers = tonumber(eng.Trainers.pack().trainerCount) or 0,
+    counts = { battles = 0, stalled = 0, errors = 0, double = 0, empty = 0 },
+  }
+end
+
+local function audit(game)
+  local run = newRun(game)
+  local config, challenge = run.config, run.challenge
+  watchDecisions(run)
+  run.out = openTsv(config.out)
+  say("trainers %d, levels %s, seed %d", run.trainers, table.concat(config.levels, ","), config.seed)
+  for i, level in ipairs(config.levels) do
+    if not setLevel(challenge, level) then
+      error("TRAINER AI " .. level .. " can't be set (is adv_challenge installed?)")
+    end
+    resetStats(challenge)
+    playLevel(run, level, i == 1)
+    sayStats(challenge, level)
+  end
+  run.out:close()
+  sayTotals(run)
+end
+
+return function(game)
+  local ok, err = xpcall(function() audit(game) end, debug.traceback)
   if not ok then print("[ai_audit] ERROR " .. tostring(err)) end
   love.event.quit(ok and 0 or 1)
 end
