@@ -61,7 +61,7 @@ local function accuracy(env, st, move)
 end
 
 local function landsNow(env, st, user, target, move)
-  if NOT_NOW[move.effect] or charges(env, st, move) then return false end
+  if NOT_NOW[move.effect] or charges(env, st, move) or env.notNow(move, target) then return false end
   if move.effect == FOCUS_PUNCH then return punchSafe(env, user, target) end
   if move.effect == DREAM_EATER then return env.status(target) == "SLP" end
   if move.effect == FAKE_OUT and not env.firstTurn(user) then return false end
@@ -85,7 +85,8 @@ local function attacks(env, st, user, target, scores, bad)
     if num ~= 0 and not (bad and bad[slot]) then
       local damage = env.damage(st, user, target, num)
       if damage > 0 then
-        out[#out + 1] = { slot = slot, move = env.moveRow(num), damage = damage, score = tonumber(scores[slot]) or 0 }
+        out[#out + 1] = { slot = slot, move = env.moveRow(num), damage = damage,
+          score = tonumber(scores[slot]) or 0 }
       end
     end
   end
@@ -99,7 +100,7 @@ function Finish.pick(env, st, user, target, list)
   local top
   for _, a in ipairs(list) do
     if a.score > Finish.USEFUL and a.damage >= hp(target) and landsNow(env, st, user, target, a.move) then
-      a.sure, a.cost, a.priority = accuracy(env, st, a.move), COSTS[a.move.effect] or 0, a.move.priority
+      a.sure, a.cost, a.priority = accuracy(env, st, a.move), a.move.cost or COSTS[a.move.effect] or 0, a.move.priority
       if better(a, top, slower) then top = a end
     end
   end
@@ -141,16 +142,19 @@ function Finish.apply(env, st, user, scores, bad)
   end
 end
 
--- What the rules read, on the engine: `base` is Weather.env's.
-function Finish.env(base)
+-- What the rules read, on the engine: `base` is NewMovesAi.env's, and
+-- `NewMovesAi` (src/NewMovesAi.lua) knows adv_moves' moves, all of effect 0.
+function Finish.env(base, NewMovesAi)
   local Moves = require("src.core.game3.battle.moves")
   local env = setmetatable({}, { __index = base })
   function env.moveRow(num)
     local ok, row = pcall(Moves.get, num)
     row = ok and row or {}
-    return { effect = tonumber(row.effect) or 0, accuracy = tonumber(row.accuracy) or 0,
-      priority = tonumber(row.priority) or 0 }
+    local name = env.move(num)
+    return { name = name, cost = NewMovesAi.cost(name), effect = tonumber(row.effect) or 0,
+      accuracy = tonumber(row.accuracy) or 0, priority = tonumber(row.priority) or 0 }
   end
+  function env.notNow(move, target) return NewMovesAi.notNow(env, move.name, target) end
   function env.status(b) return b.status or b.mon.status end
   -- The engine counts it down after the AI has chosen (src/ScriptFixes.lua).
   function env.firstTurn(b) return (tonumber(b.isFirstTurn) or 0) > 1 end
