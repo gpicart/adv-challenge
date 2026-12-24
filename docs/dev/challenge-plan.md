@@ -4,7 +4,7 @@ One mod for the Gen 3 games on gen1recomp (Ruby, Sapphire, Emerald,
 FireRed, LeafGreen) with what the Challenge pack does on Crystal: a trainer
 AI that plays better, level scaling, and the Hard and Ultra difficulties.
 It lives in its own repository, `gpicart/adv-challenge`, as
-`adv_challenge/` at its root (same layout as adv-split: the mod folder, `tools/`, `docs/dev/`) (prefix `adv_`, gpicart's pick; no clash in the mod
+`adv_challenge/` at its root (same layout as adv-moves: the mod folder, `tools/`, `docs/dev/`) (prefix `adv_`, gpicart's pick; no clash in the mod
 index). It is new code, not a port: every mod of `gleaming-crystal-mods`
 requires Gen 2 engine modules, so the rules and the data come over and the
 code is written again.
@@ -40,7 +40,7 @@ KO and never weigh what a move does. That is the cheapest and biggest gain.
 ## Decisions taken in the brainstorm
 
 - The Gen 3 Challenge pack goes first. The physical/special split is done
-  in parallel in its own thread (`adv_split`).
+  in parallel in its own thread (`adv_moves`).
 - No run rules (Nuzlocke, challenges, randomizer) for Gen 3.
 - No EV mod: Gen 3 already has modern EVs (510 total, 255 per stat).
 - The AI is cut down: the native AI is pret's and is far better than
@@ -54,14 +54,14 @@ KO and never weigh what a move does. That is the cheapest and biggest gain.
 
 ## Shared with the split mod
 
-Agreed with the `adv_split` thread (repository `gpicart/adv-split`):
+Agreed with the `adv_moves` thread (repository `gpicart/adv-moves`):
 
 - Manifest: `"api": 3`, `"games": ["gen3"]`, permission `engine_internals`.
 - Engine pin v0.4.20 (`ed201a9`) in `.upstream/` with `tools/upstream.sh`,
   and `tools/driver.sh` (`VERSION=emerald|ruby|sapphire|firered|leafgreen`).
-  adv-split writes them in its PR 1; this repository copies them as they
+  adv-moves writes them in its PR 1; this repository copies them as they
   are. Whoever changes one tells the other.
-- adv_split exports `category(moveId)` (`"physical"`, `"special"`,
+- adv_moves (its SPLIT option) exports `category(moveId)` (`"physical"`, `"special"`,
   `"status"`) and `enabled()`. The AI and the EV spreads read the category
   from there when the split is installed and on, else from the move's type.
 
@@ -75,7 +75,7 @@ Agreed with the `adv_split` thread (repository `gpicart/adv-split`):
 | Level cap | LEVEL CAP: OFF / ON | OFF |
 
 Each part works alone; with every row at its first value the game plays as
-the ROM. Optional dependency: `adv_split`.
+the ROM. Optional dependency: `adv_moves`.
 
 The rows go in the game's own OPTIONS screen through `ui.options.rows`
 (two screens: Ruby/Sapphire/Emerald and FireRed/LeafGreen). A picture of
@@ -162,7 +162,7 @@ same rules on HARD and ULTRA.
 
 | # | Part | What |
 | --- | --- | --- |
-| 1 | base | Repository base, harness copied from adv-split, mod skeleton, OPTIONS rows (picture first), mod save |
+| 1 | base | Repository base, harness copied from adv-moves, mod skeleton, OPTIONS rows (picture first), mod save |
 | 2 | AI | IMPROVED and SHARP flags, Gen 3 `ai_report` + baseline |
 | 3 | AI | Switch and replacement layers |
 | 4 | AI | Item rule and screens/drops by moves |
@@ -177,7 +177,7 @@ same rules on HARD and ULTRA.
 
 ## Order
 
-PR 1 first (after adv-split's PR 1 has the harness). Then 2, 5 and 7 in
+PR 1 first (after adv-moves's PR 1 has the harness). Then 2, 5 and 7 in
 parallel; 3 and 4 after 2; 6 after 5; 8, 9 and 10 in parallel after 7;
 12 after 5; 11 last.
 
@@ -191,5 +191,5 @@ parallel; 3 and 4 after 2; 6 after 5; 8, 9 and 10 in parallel after 7;
 
 ## Out of this plan
 
-Run rules, the physical/special split (`adv_split`), new moves and
+Run rules, the physical/special split (`adv_moves`), new moves and
 abilities, UI restyles, and the other packs.
