@@ -21,6 +21,12 @@ GameData.BADGE_FLAGS = { 0x820, 0x821, 0x822, 0x823, 0x824, 0x825, 0x826, 0x827 
 GameData.EVOLUTION_KINDS = { "friendship", "friendship", "friendship", [5] = "trade", [6] = "trade",
   [7] = "stone", [15] = "beauty" }
 
+-- adv_moves' own: its TMs' item numbers (700 + the TM's number, TM51 to
+-- TM99) and its tutors' (from 101).  Without it the engine answers that
+-- nobody learns them.
+GameData.NEW_TMS = { 751, 799 }
+GameData.NEW_TUTORS = { 101, 130 }
+
 -- Each add* below puts its functions on `data`; `eng` is the engine's
 -- modules (engineModules).
 
@@ -205,14 +211,19 @@ end
 local function addTaughtMoves(data, eng)
   local G3, Pokemon, MoveLearn, sid = eng.G3, eng.Pokemon, eng.MoveLearn, eng.sid
 
+  local function add(out, move)
+    local name = move and Pokemon.battleMove(move) and G3.moveName(move)
+    if name then out[name] = true end
+  end
+
   function data.machineMoves(species)
     local out, id = {}, sid(species)
     if not id then return out end
     for index = 0, 57 do
-      if Pokemon.canLearnTmIndex(id, index) then
-        local move = Pokemon.moveFromTmItem(289 + index)
-        if move then out[G3.moveName(move)] = true end
-      end
+      if Pokemon.canLearnTmIndex(id, index) then add(out, Pokemon.moveFromTmItem(289 + index)) end
+    end
+    for item = GameData.NEW_TMS[1], GameData.NEW_TMS[2] do
+      if Pokemon.canLearnTmItem(id, item) then add(out, Pokemon.moveFromTmItem(item)) end
     end
     return out
   end
@@ -221,10 +232,10 @@ local function addTaughtMoves(data, eng)
     local out, id = {}, sid(species)
     if not id then return out end
     for tutor = 0, MoveLearn.tutorMoveCount() + 3 do
-      if MoveLearn.canLearnTutorMove(id, tutor) then
-        local move = MoveLearn.tutorMove(tutor)
-        if move then out[G3.moveName(move)] = true end
-      end
+      if MoveLearn.canLearnTutorMove(id, tutor) then add(out, MoveLearn.tutorMove(tutor)) end
+    end
+    for tutor = GameData.NEW_TUTORS[1], GameData.NEW_TUTORS[2] do
+      if MoveLearn.canLearnTutorMove(id, tutor) then add(out, MoveLearn.tutorMove(tutor)) end
     end
     return out
   end

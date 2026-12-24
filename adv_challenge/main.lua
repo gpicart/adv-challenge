@@ -35,7 +35,7 @@
 
 local MODULES = {
   "Settings", "OptionsPage", "Bosses", "Scaling", "TrainerLevels", "BossStep", "Difficulty", "BossItems", "BossBag",
-  "Teams",
+  "Teams", "NewMoves", "Known", "Upgrade",
   "Legal", "GameData", "WildLevels", "AiFlags", "TurnCount", "ScriptFixes", "Switches", "Heals",
   "Screens", "Weather", "Categories", "LevelCap", "ExpShare", "ExpRate",
   "FoeParty", "Sets", "Extras", "OrdinaryItems", "OrdinaryStep", "Zones", "National", "Foreign",
@@ -244,6 +244,8 @@ local function exportTeams(exports, app)
   exports.zones = app.zones
   exports.Extras = m.Extras
   exports.Sets = m.Sets
+  exports.NewMoves = m.NewMoves
+  exports.Known = m.Known
   exports.National = m.National
   exports.WildLevels = m.WildLevels
   exports.wildOptions = app.wildOptions

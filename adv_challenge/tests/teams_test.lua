@@ -30,6 +30,15 @@ for _, name in ipairs({ "emerald", "rs", "frlg" }) do
   local data = require("adv_challenge.src.teams." .. name)
   check(next(data.teams) and next(data.extras), name .. ".lua has teams and extras")
   for id, rows in pairs(data.teams) do checkRows(name .. " " .. id, rows, 6) end
+  check(next(data.swaps), name .. ".lua has swaps")
+  for id, swaps in pairs(data.swaps) do
+    local rows = {}
+    for i, entry in ipairs(swaps) do
+      rows[i] = entry[2]
+      check(type(entry[1]) == "string" and entry[1] ~= entry[2].species, name .. " " .. id .. ": swaps two species")
+    end
+    checkRows(name .. " " .. id .. " swaps", rows, 6)
+  end
   for id, rows in pairs(data.extras) do
     checkRows(name .. " " .. id .. " extras", rows, 5)
     -- HARD's extras come first, so ULTRA always has them too.
@@ -85,6 +94,25 @@ party = rom()
 check(Teams.apply(999, party, env) == 0 and #party == 2, "no table: the ROM's team")
 check(Teams.apply(414, party, { game = "emerald", build = env.build }) == 0, "another game's table is not read")
 
+-- The swaps: a Pokemon for another, in the whole team.
+Teams.register("frlg", { swaps = { [500] = { { "ONIX", { species = "KABUTO" } }, { "ONIX", { species = "GEODUDE" } },
+  { "ZUBAT", { species = "GOLBAT" } }, { "ABRA", { species = "ONIX" } } } } })
+local AT = { GRAVELER = 25 }
+env.evolvesAt = function(_, into) return AT[into] end
+EVOS.ONIX, EVOS.ZUBAT, EVOS.GOLBAT = { "STEELIX" }, { "GOLBAT" }, { "CROBAT" }
+local function swapped(...)
+  local team, out = {}, {}
+  for i, species in ipairs({ ... }) do team[i] = { species = species, level = 24 + i, personality = i } end
+  local n = Teams.swap(500, team, env)
+  for i, mon in ipairs(team) do out[i] = mon.species .. mon.level end
+  return n .. " " .. table.concat(out, " ")
+end
+check(swapped("ONIX", "MACHAMP") == "1 KABUTO25 MACHAMP26", "in its slot, at its level: " .. swapped("ONIX", "MACHAMP"))
+check(swapped("ONIX", "ONIX") == "2 KABUTO25 GRAVELER26", "one swap each, grown by its level")
+check(swapped("STEELIX", "ONIX") == "2 GRAVELER25 KABUTO26", "the species first, then one evolved from it")
+check(swapped("CROBAT") == "1 CROBAT25", "one already past the new species stays")
+check(swapped("MACHAMP") == "0 MACHAMP25", "nobody to swap")
+
 -- Legality.
 local data = {
   exists = function(s) return s == "GEODUDE" or s == "GRAVELER" or s == "ONIX" end,
@@ -124,6 +152,9 @@ local stepData = {
   types = function() return { "ROCK", "GROUND" } end,
   moveType = function() return "ROCK", 50 end,
   random32 = function() return 0x12345678 end,
+  evolvesAt = env.evolvesAt,
+  preEvolutions = data.preEvolutions, levelMoves = function() return {} end, machineMoves = function() return {} end,
+  tutorMoves = function() return {} end, eggMoves = function() return {} end, move = function() return nil end,
 }
 local function ctx(difficulty, boss, untouched)
   return { difficulty = difficulty, data = stepData,
