@@ -7,7 +7,9 @@
 --     mod's save bucket (src/Settings.lua);
 --   * LEVEL SCALING raises a ROM trainer's team where the engine builds it
 --     and evolves it on the way (src/Scaling.lua, src/TrainerLevels.lua),
---     before the difficulty works on it.
+--     before the difficulty works on it;
+--   * WILD SCALING raises wild Pokemon where the engine starts the battle
+--     (src/WildLevels.lua).
 -- Who is a boss: src/Bosses.lua.
 --
 -- Other mods read the options through
@@ -19,6 +21,7 @@ return function(mod)
   local Bosses = require(src .. "Bosses")
   local Scaling = require(src .. "Scaling")
   local TrainerLevels = require(src .. "TrainerLevels")
+  local WildLevels = require(src .. "WildLevels")
 
   -- The engine's page table: only there on a Gen 3 boot.
   local ok, Rows = pcall(require, "src.ui.game3.option_rows")
@@ -60,6 +63,22 @@ return function(mod)
   local okT, Trainers = pcall(require, "src.core.game3.scripting.trainers")
   if okT then TrainerLevels.install(Trainers, buildTeam) end
 
+  -- WILD SCALING: every wild battle, where the engine starts it
+  -- (BattleBridge.startWild, wrapped once by src/WildLevels.lua).
+  local wildData
+  local function wildOptions()
+    wildData = wildData or TrainerLevels.speciesData()
+    return {
+      on = Settings.get(mod.save, "wildScaling") == "on",
+      scaleFrom = Settings.get(mod.save, "scaleFrom"),
+      data = wildData,
+      Scaling = Scaling,
+      TrainerLevels = TrainerLevels,
+    }
+  end
+  local okB, BattleBridge = pcall(require, "src.core.game3.battle_bridge")
+  if okB then WildLevels.install(BattleBridge, wildOptions) end
+
   local exports = mod.exports or {}
   mod.exports = exports
   exports.Settings = Settings
@@ -68,4 +87,6 @@ return function(mod)
   exports.setOption = function(key, value) Settings.set(mod.save, key, value) end
   exports.Scaling = Scaling
   exports.bosses = bosses
+  exports.WildLevels = WildLevels
+  exports.wildOptions = wildOptions
 end

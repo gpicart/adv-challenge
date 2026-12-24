@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 A harder game for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen): a trainer AI that plays better, level scaling, and the Hard and Ultra difficulties.
 
-Work in progress: LEVEL SCALING and SCALE FROM work; the other options are in, nothing reads them yet. The plan is [docs/dev/challenge-plan.md](docs/dev/challenge-plan.md); how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
+Work in progress: LEVEL SCALING, WILD SCALING and SCALE FROM work; the other options are in, nothing reads them yet. The plan is [docs/dev/challenge-plan.md](docs/dev/challenge-plan.md); how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Options
 
@@ -29,6 +29,12 @@ LEVEL SCALING raises a trainer's team when the battle starts, from the player's 
 - A Pokemon the ROM gives moves keeps them and learns up to two level moves met on the way (a stronger attack replaces the weakest one); any other takes its new species' moves at its new level. An Oran Berry becomes a Sitrus Berry from level 30.
 - Never raised: the first rival battle (Route 103, Oak's lab), the Battle Frontier, the Battle Tents, the Trainer Hill and the Trainer Tower.
 - Nothing is stored: changing the option changes the next battle.
+
+WILD SCALING raises wild Pokemon when the battle starts, from the same reference:
+
+- An area (a map's grass or cave, its water, its Rock Smash rocks, or each rod's part of its fishing) goes up so that its highest level is the reference - 10. Every Pokemon of the area goes up by the same amount, at most to 100; levels never go down.
+- A rare slot evolves as a trainer's Pokemon does; a common one evolves ten levels later, so first stages still turn up in the middle of the game.
+- A scripted wild battle (a legendary, Snorlax, Sudowoodo, the Electrode in item balls, Kecleon...) goes up to the reference - 10, never evolved. Roamers, the Battle Pyramid, the Battle Pike, the first battle and the catching tutorials are left alone.
 
 Other mods read them with `mod.find("adv_challenge").exports.option(key)` (`trainerAi`, `difficulty`, `levelScaling`, `wildScaling`, `scaleFrom`).
 
