@@ -70,8 +70,9 @@ Agreed with the `adv_split` thread (repository `gpicart/adv-split`):
 | Part | Options | Default |
 | --- | --- | --- |
 | AI | TRAINER AI: GAME / IMPROVED / SHARP | IMPROVED |
-| Scaling | LEVEL SCALING: OFF / BOSSES / ALL, WILD SCALING: OFF / ON, SCALE FROM | OFF |
+| Scaling | LEVEL SCALING: OFF / BOSSES / ALL, WILD SCALING: OFF / ON, SCALE FROM: PARTY / PARTY+BOX | OFF |
 | Difficulty | DIFFICULTY: NORMAL / HARD / ULTRA (Hard and Ultra force SHARP) | NORMAL |
+| Level cap | LEVEL CAP: OFF / ON | OFF |
 
 Each part works alone; with every row at its first value the game plays as
 the ROM. Optional dependency: `adv_split`.
@@ -108,10 +109,26 @@ The Gen 2 rules, unchanged:
   reference - 10. Levels only rise, never drop.
 - Evolve on the way (level evolutions; stone, trade and friendship lines at
   Gen 2's fixed levels) and learn up to two level moves met on the way.
-- SCALE FROM: the badge count from which scaling starts.
+- SCALE FROM: PARTY / PARTY+BOX, where the three highest levels come from (the party alone, or the party and the PC boxes), as on Crystal.
 - Nothing is stored; it is computed when the battle starts.
 - Bosses per game come from the difficulty tables, else from a short list of trainer classes (leaders, Elite Four,
   champion, rival, team bosses and admins).
+
+## Level cap
+
+Asked by gpicart (2026-12-24), as Crystal's `gleaming_exp` LEVEL CAP:
+
+- The cap is the level of the next leader's ace (the highest level of the
+  leader's team) as the ROM has it, not the scaled team: a scaled cap would
+  follow the player's own level. After the eighth badge the cap is the
+  Elite Four's ace, then the champion's; after the champion there is none.
+- At the cap a Pokemon gains no EXP (EVs still come), and "<name> is at the
+  level cap!" shows once a battle. A Rare Candy can't be used on it.
+- Three tables of aces (Emerald, Ruby/Sapphire, FireRed/LeafGreen), taken
+  from pret's trainer data and sent to gpicart as a table before they are
+  coded. Badges as the difficulty reads them (flags `0x820`..`0x827`).
+- Seams: `exp.gain` for the EXP; the Rare Candy has no hook in Gen 3, so
+  its use is wrapped in `src/core/game3/item_use.lua` (engine_internals).
 
 ## Difficulty
 
@@ -156,12 +173,13 @@ same rules on HARD and ULTRA.
 | 9 | Difficulty | Ruby/Sapphire boss table |
 | 10 | Difficulty | FireRed/LeafGreen boss table |
 | 11 | all | Ordinary trainers, bags, README, release, closing |
+| 12 | Level cap | LEVEL CAP row, ace tables for the three games, EXP and Rare Candy |
 
 ## Order
 
 PR 1 first (after adv-split's PR 1 has the harness). Then 2, 5 and 7 in
 parallel; 3 and 4 after 2; 6 after 5; 8, 9 and 10 in parallel after 7;
-11 last.
+12 after 5; 11 last.
 
 ## Tests
 

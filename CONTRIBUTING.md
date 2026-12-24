@@ -1,0 +1,38 @@
+# Working on this repository
+
+Advance Challenge is developed here, in the open: every change is a pull request to `main`. These are the rules a pull request follows.
+
+## The rules
+
+- **English.** Code, comments, docs, commit messages and pull requests are in English.
+- **No private name or address.** Commits are made with a GitHub no-reply address (`<id>+<login>@users.noreply.github.com`), as author and as committer.
+- **No ROM and nothing extracted from one**: no ROM, save, state, cache or game data. The player supplies their own ROM. Facts the mod needs about the games are typed by hand.
+- **Never touch the engine.** Public hooks first; patches (permission `engine_internals`) only where no hook exists.
+- **No file over 1 MiB**, and no screenshots or mock-ups in the repository.
+- **One squashed commit per pull request.**
+- **A feature starts with a plan** in `docs/dev/`. Bug fixes and very small changes skip this.
+- **What the player sees is written down.** A change the player can notice adds its line to `CHANGELOG.md` and updates the README in the same pull request.
+
+## Layout
+
+- `adv_challenge/`: the mod (`manifest.json`, `main.lua`, `src/`, `tests/`). Its tests are `adv_challenge/tests/*_test.lua`; they run on LuaJIT from the repository's root, with gen1recomp's modules taken from `.upstream/`.
+- `tools/`: the engine pin (`upstream.sh`), the game driver (`driver.sh`), the public and identity checks. `upstream.sh` and `driver.sh` are shared as they are with gpicart/adv-split: a change to one goes to both.
+- `docs/dev/`: plans.
+
+## Before a pull request
+
+    scripts/preflight.sh --title "<title>" --body-file <body.md>   # before opening it
+    scripts/preflight.sh --pr <number>                             # before asking for the merge
+
+It merges `origin/main` into the branch, then runs `luacheck .`, every suite (`scripts/test.sh`), `tools/public_check.sh` and `tools/identity_check.sh`.
+
+## Drivers
+
+A driver plays the real game headless with the mod installed. It needs the player's own ROMs:
+
+    tools/upstream.sh
+    EMERALD_ROM=<path> tools/driver.sh adv_challenge/tests/drivers/options.lua
+    VERSION=firered FIRERED_ROM=<path> tools/driver.sh adv_challenge/tests/drivers/options.lua
+    VERSION=leafgreen LEAFGREEN_ROM=<path> tools/driver.sh adv_challenge/tests/drivers/options.lua
+
+Each game is imported once into the LOVE identity `adv-mods-drivers` and reused after that. LOVE 11.5 and xvfb are needed (`apt-get install love luajit xvfb`).
