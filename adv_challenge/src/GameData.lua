@@ -60,7 +60,12 @@ local function addLookups(data, eng)
   end
 
   function data.moveExists(move) return G3.moveId(move) ~= nil end
-  function data.itemExists(item) return G3.itemId(item) ~= nil end
+  -- An item's number.  The engine names number 187 KINGS_ROCK but only finds
+  -- it with its apostrophe.
+  function data.itemId(item)
+    return G3.itemId(item) or (item == "KINGS_ROCK" and G3.itemId("KING'S_ROCK")) or nil
+  end
+  function data.itemExists(item) return data.itemId(item) ~= nil end
 end
 
 local function addCategories(data, eng, find)

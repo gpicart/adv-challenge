@@ -36,6 +36,7 @@ function BossStep.apply(trainerId, classId, party, ctx)
     base = data.base,
     moves = data.moves,
     categoryOf = data.categoryOf,
+    side = function(mon) return Difficulty.side(data.moves(mon), data.base(mon.species), data.categoryOf) end,
     types = data.types,
     moveType = data.moveType,
   })
@@ -66,6 +67,10 @@ function BossStep.onFoe(foe, trainerId, ctx, G3)
   local party = G3.partyNames(foe.party)
   BossStep.apply(trainerId, foe.trainerClass, party, ctx)
   foe.party = G3.partyNums(party)
+  -- An item partyNums does not find by name (King's Rock).
+  for i, mon in ipairs(party) do
+    if mon.heldItem and not foe.party[i].heldItem then foe.party[i].heldItem = ctx.data.itemId(mon.heldItem) end
+  end
   local lead = foe.party[1]
   for _, key in ipairs(BossStep.LEAD_FIELDS) do foe[key] = lead[key] end
   return foe

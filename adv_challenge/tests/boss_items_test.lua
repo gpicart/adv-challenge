@@ -27,6 +27,7 @@ local function env(share, badges)
     moves = function(mon) return mon.moves end,
     categoryOf = function(move) return MOVES[move][3] end,
     base = function(species) return SPECIES[species][2] end,
+    side = function() return "atk" end,
     types = function(species) return SPECIES[species][1] end,
     moveType = function(move) return MOVES[move][1], MOVES[move][2] end,
   }
@@ -51,7 +52,7 @@ check(given(rats(3), 1, 0) == "- - SILK_SCARF", "a third: the last one only")
 check(given(rats(3), 2, 2) == "SITRUS_BERRY - SILK_SCARF", "two thirds: the last, then the first")
 check(given(rats(6), 3, 0) == "SITRUS_BERRY ORAN_BERRY LUM_BERRY PERSIM_BERRY CHESTO_BERRY SILK_SCARF",
   "before the third badge: berries and type items")
-check(given(rats(6), 3, 3) == "LUM_BERRY SCOPE_LENS BRIGHTPOWDER LEFTOVERS QUICK_CLAW SILK_SCARF",
+check(given(rats(6), 3, 3) == "LUM_BERRY QUICK_CLAW SALAC_BERRY SCOPE_LENS BRIGHTPOWDER SILK_SCARF",
   "from the third: the strong ones")
 
 -- What suits each.
@@ -65,6 +66,10 @@ check(given({ mon("LAPRAS", { "OVERHEAT", "SURF" }) }, 3, 3) == "WHITE_HERB", "O
 check(given({ mon("RATTATA", { "SWORDS_DANCE", "SLASH" }) }, 3, 3) == "LUM_BERRY", "sets up: a Lum Berry")
 check(given({ mon("RATTATA", { "SLASH", "GROWL" }) }, 3, 3) == "SCOPE_LENS", "Slash: a Scope Lens")
 check(given({ mon("PIKACHU", { "TACKLE", "GROWL" }) }, 3, 3) == "LIGHT_BALL", "Pikachu: a Light Ball")
+
+check(given({ mon("PIKACHU", { "TACKLE" }), mon("PIKACHU", { "TACKLE" }), mon("PIKACHU", { "TACKLE" }),
+  mon("PIKACHU", { "TACKLE" }) }, 3, 3)
+  == "LUM_BERRY LIECHI_BERRY KINGS_ROCK LIGHT_BALL", "fast ones: Liechi, King's Rock")
 
 -- Items of its own.
 check(given({ mon("RATTATA", { "TACKLE" }, "SITRUS_BERRY") }, 3, 2) == "SITRUS_BERRY", "a small berry stays early")

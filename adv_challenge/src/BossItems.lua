@@ -33,8 +33,9 @@ BossItems.OF_SPECIES = { PIKACHU = "LIGHT_BALL", CUBONE = "THICK_CLUB", MAROWAK 
 
 -- On anyone, the best first.
 BossItems.EARLY = { "SITRUS_BERRY", "ORAN_BERRY", "LUM_BERRY", "PERSIM_BERRY", "CHESTO_BERRY", "PECHA_BERRY" }
-BossItems.STRONG = { "LUM_BERRY", "SCOPE_LENS", "BRIGHTPOWDER", "LEFTOVERS", "QUICK_CLAW", "SHELL_BELL",
-  "FOCUS_BAND", "SALAC_BERRY", "SITRUS_BERRY" }
+BossItems.STRONG = { "SCOPE_LENS", "BRIGHTPOWDER", "LEFTOVERS", "SHELL_BELL", "FOCUS_BAND", "SITRUS_BERRY" }
+-- The berry that raises the attack it uses when its HP is low.
+BossItems.PINCH = { atk = "LIECHI_BERRY", spa = "PETAYA_BERRY" }
 
 local function set(...)
   local out = {}
@@ -127,10 +128,25 @@ function BossItems.special(mon, env)
   return out
 end
 
+-- By its Speed: who moves first wants more damage or a flinch, who moves
+-- last to go first.
+local function bySpeed(mon, env)
+  if ((env.base(mon.species) or {}).spe or 0) >= BossItems.SLOW then
+    return BossItems.PINCH[env.side(mon)], "KINGS_ROCK"
+  end
+  return "QUICK_CLAW", "SALAC_BERRY"
+end
+
 -- The second round: its attacks' types, then what is good on anyone.
 function BossItems.general(mon, env)
   local out = typeItems(mon, env.moves(mon) or {}, env)
-  for _, item in ipairs(isStrong(env) and BossItems.STRONG or BossItems.EARLY) do out[#out + 1] = item end
+  local rest = BossItems.EARLY
+  if isStrong(env) then
+    rest = BossItems.STRONG
+    local first, second = bySpeed(mon, env)
+    for _, item in ipairs({ "LUM_BERRY", first, second }) do out[#out + 1] = item end
+  end
+  for _, item in ipairs(rest) do out[#out + 1] = item end
   return out
 end
 
@@ -167,6 +183,7 @@ end
 -- Gives the team (party rows with names, in place) its items.
 --   env.share, env.badges
 --   env.moves(mon), env.categoryOf(move), env.base(species) as Difficulty's
+--   env.side(mon)          the side it attacks with, "atk" or "spa"
 --   env.types(species)     its types' names
 --   env.moveType(move)     the move's type and power
 function BossItems.give(party, env)
