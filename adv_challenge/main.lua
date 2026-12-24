@@ -20,7 +20,8 @@
 --   * TRAINER AI: the game's own AI scripts raised per trainer
 --     (src/AiFlags.lua), and the port's script commands that read the
 --     battle wrong fixed so the scripts' own rules fire (src/TurnCount.lua,
---     src/ScriptFixes.lua); on SHARP,
+--     src/ScriptFixes.lua); on IMPROVED and SHARP, no move that would do
+--     nothing now (src/Spent.lua); on SHARP,
 --     switches under threat and a better pick after a knock-out
 --     (src/Switches.lua), no wasted heal (src/Heals.lua), and screens and
 --     stat drops judged by the moves (src/Screens.lua);
@@ -37,7 +38,7 @@ local MODULES = {
   "Settings", "OptionsPage", "Bosses", "Scaling", "TrainerLevels", "BossStep", "Difficulty", "BossItems", "BossBag",
   "Teams", "NewMoves", "Known", "Upgrade",
   "Legal", "GameData", "WildLevels", "AiFlags", "TurnCount", "ScriptFixes", "Switches", "Heals",
-  "Screens", "Weather", "Categories", "LevelCap", "ExpShare", "ExpRate",
+  "Screens", "Weather", "Spent", "Categories", "LevelCap", "ExpShare", "ExpRate",
   "FoeParty", "Sets", "Extras", "OrdinaryItems", "OrdinaryStep", "Zones", "National", "Foreign",
 }
 -- The bosses' written teams, one table for each (src/teams/).
@@ -86,8 +87,9 @@ local function installOptions(app)
   end)
 end
 
--- TRAINER AI: the scripts' flags and fixes at every level, then SHARP's
--- switches, heals and screens.
+-- TRAINER AI: the scripts' flags and fixes at every level, the moves that
+-- would do nothing on IMPROVED and SHARP, then SHARP's switches, heals,
+-- screens and weather.
 local function installAi(app)
   local mod, m = app.mod, app.m
   local Ai, BattleProfile = engine("core.game3.battle.ai"), engine("core.game3.battle.profile")
@@ -100,10 +102,14 @@ local function installAi(app)
   local function sharpFor(st)
     return m.AiFlags.level(app.option) == "sharp" and m.AiFlags.eligible(st)
   end
+  local function raisedFor(st)
+    return m.AiFlags.level(app.option) ~= "game" and m.AiFlags.eligible(st)
+  end
   local Engine = engine("core.game3.battle.engine")
   if Engine and Ai then m.Switches.install(mod.hooks, Engine, sharpFor) end
   local ModBattle = engine("core.game3.battle.mod_registries")
   if ModBattle then
+    m.Spent.install(ModBattle, raisedFor, m.Spent.env(m.Switches.note, m.Switches.shownMoves))
     local categories = m.Categories.new(mod.find)
     m.Screens.install(ModBattle, sharpFor,
       m.Screens.env(categories.of, categories.splitOn, m.Switches.threatMoves))
@@ -265,12 +271,14 @@ local function exportAi(exports, app)
   exports.resetSwitchStats = Switches.resetStats
   exports.healStats = function() return Heals.stats end
   exports.screenStats = function() return Screens.stats end
+  exports.spentStats = function() return app.m.Spent.stats end
   exports.weatherStats = function() return Weather.stats end
   exports.resetAiStats = function()
     Switches.resetStats()
     Heals.resetStats()
     Screens.resetStats()
     Weather.resetStats()
+    app.m.Spent.resetStats()
   end
 end
 
