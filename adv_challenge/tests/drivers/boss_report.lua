@@ -12,7 +12,9 @@
 --   * on HARD and ULTRA every spread is legal and at its share, the IVs at
 --     theirs, the nature the rule's (or the written one), the gender and
 --     the ability the ROM's;
---   * every row of the game's boss table passes src/Legal.lua;
+--   * every row of the game's boss table passes src/Legal.lua (the moves the
+--     ROM gives that same Pokemon are always fine);
+--   * a boss with extras has six Pokemon on ULTRA and its `hard` ones on HARD;
 --   * one real battle on ULTRA starts with the trained team.
 -- Prints PASS/FAIL lines and quits with the count.
 local VERSION = os.getenv("ADV_DRIVER_VERSION") or "?"
@@ -94,6 +96,23 @@ return function(game)
     end
     check(#bosses > 0, #bosses .. " bosses, " .. #untouched .. " untouched")
 
+    -- The ROM's Pokemon behind a team's slot, nil for an extra: the last one
+    -- stays last (src/Teams.lua).
+    local function romSlot(rom, size, slot)
+      if slot == size then return rom[#rom] end
+      return slot < #rom and rom[slot] or nil
+    end
+
+    -- The size the boss should have, from its ROM team and its table rows.
+    local function expectedSize(id, rom, difficulty)
+      local size = #rom
+      if difficulty == "normal" then return size end
+      for _, row in ipairs(Teams.extrasOf(VERSION, id) or {}) do
+        if difficulty == "ultra" or row.hard then size = size + 1 end
+      end
+      return math.min(size, Teams.SIX)
+    end
+
     local STATS = D.STATS
     local function line(list)
       local out = {}
@@ -127,6 +146,11 @@ return function(game)
           local t = Trainers.get(id)
           local out, rom = built(id)
           if difficulty == "normal" and not sameAsRom(out, rom) then bad[#bad + 1] = "normal " .. id end
+          local size = expectedSize(id, rom, difficulty)
+          if #out ~= size then bad[#bad + 1] = ("%s %d has %d of %d"):format(difficulty, id, #out, size) end
+          if difficulty == "ultra" and badges == 8 and #out < Teams.SIX then
+            print(("[info] %d %s has %d on ULTRA"):format(id, t.name, #out))
+          end
           for slot, mon in ipairs(out) do
             local sp = G3.speciesId(mon.species)
             local ivs = mon.ivs or {}
@@ -140,7 +164,7 @@ return function(game)
                 def = stats.defense or stats.def, spe = stats.speed or stats.spe, spa = stats.spAtk or stats.spa,
                 spd = stats.spDef or stats.spd }) or "-" }, "\t") .. "\n")
             if share > 0 then
-              local r = rom[slot]
+              local r = romSlot(rom, #out, slot)
               local tag = ("%s %d badges %d/%d %s"):format(difficulty, badges, id, slot, mon.species)
               if D.evProblem(mon.evs) then bad[#bad + 1] = tag .. ": " .. D.evProblem(mon.evs) end
               local total = 0
@@ -187,12 +211,35 @@ return function(game)
     local tname = Teams.tableOf(VERSION)
     local tdata = Teams.TABLES[tname] or { teams = {}, extras = {} }
     local rows, illegal = 0, {}
+    -- The ROM's own learnsets, read from the import: with adv_moves on, the
+    -- engine's hold its new lists.
+    local romLearnsets = assert(loadstring(Pokemon._cache:read(
+      require("src.core.game3.cache_paths").CACHE_ROOT .. "/pokemon/learnsets.lua")))()
+    local function romMoves(mon)
+      local current = Pokemon._learnsets
+      Pokemon._learnsets = romLearnsets
+      local moves = data.moves(mon)
+      Pokemon._learnsets = current
+      return moves
+    end
+    -- A row without the moves the ROM already gives that Pokemon.
+    local function newMoves(row, mon)
+      if not mon or mon.species ~= row.species then return row end
+      local own, moves = {}, {}
+      for _, name in ipairs(romMoves(mon)) do own[name] = true end
+      for _, name in ipairs(row.moves or {}) do
+        if not own[name] then moves[#moves + 1] = name end
+      end
+      return setmetatable({ moves = moves }, { __index = row })
+    end
     for id, list in pairs(tdata.teams) do
       local t = Trainers.get(id)
       for slot, row in ipairs(list) do
         rows = rows + 1
         local level = t and t.party[math.min(slot, #t.party)] and t.party[math.min(slot, #t.party)].level or 100
-        for _, p in ipairs(Legal.problems(row, level, data)) do illegal[#illegal + 1] = id .. ": " .. p end
+        for _, p in ipairs(Legal.problems(newMoves(row, (romTeams[id] or {})[slot]), level, data)) do
+          illegal[#illegal + 1] = id .. ": " .. p
+        end
       end
     end
     for id, list in pairs(tdata.extras) do
@@ -205,7 +252,7 @@ return function(game)
       end
     end
     check(#illegal == 0, ("%d written rows of the %s table legal%s"):format(rows, tostring(tname),
-      #illegal > 0 and (" (first: " .. illegal[1] .. ")") or ""))
+      #illegal > 0 and (" (" .. table.concat(illegal, "; ") .. ")") or ""))
 
     -- One real battle on ULTRA with 8 badges: the battle's foe party is the
     -- trained one.

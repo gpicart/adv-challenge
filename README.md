@@ -80,7 +80,14 @@ DIFFICULTY changes the bosses: gym leaders, the Elite Four, the champion, the ri
 
 A full spread is always legal: 510 EVs, at most 252 in a stat. A Pokemon gets 252 in the attack it uses (by its moves), and 252 in Speed when it is fast or in HP when it is not; a slow wall gets HP and its better defence. The nature follows: Jolly or Timid when it is fast, Adamant or Modest when it is not, a defensive one for a wall. Gender and ability stay the game's.
 
-The rival's first battle is never changed. The bosses' own teams for each game (bigger teams, held items, better moves) come in the next versions.
+On HARD and ULTRA the bosses also have teams of their own, written for each game:
+
+- HARD: a boss gets about one more Pokemon for each badge you have when you usually fight it, up to six.
+- ULTRA: six Pokemon for every boss.
+- Better moves, only ones the Pokemon can learn in that game. How strong a taught move may be grows with the badges: 60 power before the fifth, 80 before the eighth, any from there. Level-up moves, the moves the Pokemon has in the game and the TM a leader gives are always fine.
+- They work the same with [adv_moves](https://github.com/gpicart/adv-moves) installed and without it.
+
+The rival's first battle is never changed. Wally in Mauville keeps his one Pokemon, and Maxie and Tabitha in Emerald's Mossdeep double battle their three each.
 
 ## What the license does not cover
 

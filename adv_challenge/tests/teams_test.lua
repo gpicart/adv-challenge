@@ -12,10 +12,31 @@ local function check(cond, msg)
   if not cond then failures = failures + 1; print("FAIL " .. msg) end
 end
 
+-- A written boss: one to `most` rows, each with four different moves.
+local function checkRows(where, rows, most)
+  check(#rows >= 1 and #rows <= most, where .. ": " .. #rows .. " rows")
+  for i, row in ipairs(rows) do
+    local seen, count = {}, 0
+    for _, move in ipairs(row.moves or {}) do
+      if not seen[move] then seen[move], count = true, count + 1 end
+    end
+    check(type(row.species) == "string" and count == 4 and #row.moves == 4,
+      ("%s, row %d (%s): four different moves"):format(where, i, tostring(row.species)))
+  end
+end
+
 -- The data files load and have the format.
 for _, name in ipairs({ "emerald", "rs", "frlg" }) do
   local data = require("adv_challenge.src.teams." .. name)
-  check(type(data.teams) == "table" and type(data.extras) == "table", name .. ".lua has teams and extras")
+  check(next(data.teams) and next(data.extras), name .. ".lua has teams and extras")
+  for id, rows in pairs(data.teams) do checkRows(name .. " " .. id, rows, 6) end
+  for id, rows in pairs(data.extras) do
+    checkRows(name .. " " .. id .. " extras", rows, 5)
+    -- HARD's extras come first, so ULTRA always has them too.
+    for i = 2, #rows do
+      check(rows[i - 1].hard or not rows[i].hard, name .. " " .. id .. ": the hard extras go first")
+    end
+  end
 end
 check(Teams.tableOf("ruby") == "rs" and Teams.tableOf("leafgreen") == "frlg"
   and Teams.tableOf("emerald") == "emerald", "games to tables")
