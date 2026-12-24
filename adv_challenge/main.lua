@@ -104,7 +104,7 @@ local function installAi(app)
   end
 end
 
--- app.zones(): where the trainers stand and what is wild there
+-- app.zones(): where the trainers stand and what they use
 -- (src/Zones.lua), built once, the first time HARD or ULTRA needs it.
 local function addZones(app)
   local m, zones = app.m, nil

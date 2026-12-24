@@ -3,7 +3,7 @@
 -- from the ROM, after LEVEL SCALING.  On HARD and ULTRA, from the first
 -- badge:
 --   1. a Pokemon past the level it evolves at evolves;
---   2. some trainers bring one more, where a map has little (src/Extras.lua);
+--   2. some trainers bring one more that fits them, where a map has little (src/Extras.lua);
 --   3. moves (src/Sets.lua), but for the ones the ROM gave moves to;
 --   4. what they hold (src/OrdinaryItems.lua);
 --   5. EVs, a share by the badges; their IVs and nature stay the ROM's.
@@ -56,17 +56,19 @@ local function addExtra(trainerId, classId, party, ctx, seed)
     lines[zones.baseOf(mon.species)] = true
   end
   local noTms = gameEnv(ctx, 0, seed)
-  local function grow(base)
-    local species = zones.grow(base, level, first, seed)
+  local function grow(name)
+    local species = zones.grow(name, level, first, seed)
+    if not zones.inDex(species) then return nil end
     return Sets.build({ species = species, level = level }, noTms) and species or nil
   end
+  local gym, count = zones.isGym(zone), zones.typesOn(zone)
   local species = Extras.pick({
-    level = level, seed = seed, lines = lines,
-    type = Extras.mainType(data.types(first.species), zones.typesOn(zone)),
-    team = zones.teamOf(classId), zone = zones.wildOn(zone), wild = zones.wild(),
+    level = level, seed = seed, lines = lines, own = first.species, gym = gym,
+    type = Extras.mainType(gym and Extras.typesOf(count) or data.types(first.species), count),
+    pool = gym and zones.used() or zones.usedBy(classId),
     baseOf = zones.baseOf, types = data.types, grow = grow,
   })
-  local mon = species and data.build({}, species, level, first)
+  local mon = data.build({}, species, level, first)
   if mon then table.insert(party, 1, mon) end
 end
 

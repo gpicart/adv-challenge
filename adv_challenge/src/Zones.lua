@@ -1,4 +1,4 @@
--- Where the ordinary trainers stand and what is wild there, read from
+-- Where the ordinary trainers stand and what they use, read from
 -- gen1recomp's Gen 3 modules (permission `engine_internals`), for
 -- src/OrdinaryStep.lua.  Species go by the engine's names.
 --
@@ -6,11 +6,13 @@
 -- starts that trainer's battle (the import's events and scripts,
 -- `Space.bundle`).  A rematch team has another number and no map, so it
 -- gets no extra.
+--
+-- The dex: until the player has the National Dex (after the League in
+-- Emerald, FireRed and LeafGreen; by trading in Ruby and Sapphire) no
+-- Pokemon out of the game's own dex is brought or evolved into.
 local Zones = {}
 
 local BATTLE_OPS = { trainerbattle = true, dotrainerbattle = true }
--- The grunts' classes, by the name the game shows.
-Zones.TEAMS = { ["TEAM AQUA"] = true, ["TEAM MAGMA"] = true, ["TEAM ROCKET"] = true }
 
 local function engine(name) return require("src.core.game3." .. name) end
 
@@ -47,17 +49,6 @@ local function readMaps(bundle, trainers, ordinary)
   return mapOf, on
 end
 
--- The species of a map's encounter table with their lowest level.
-local function readWild(areas, into, name)
-  for _, key in ipairs({ "land", "grass", "water", "rocks", "fishing" }) do
-    for _, slot in ipairs(type(areas) == "table" and areas[key] and areas[key].slots or {}) do
-      local species, level = name(slot.species), tonumber(slot.minLevel or slot.level) or 1
-      if species then into[species] = math.min(into[species] or 100, level) end
-    end
-  end
-  return into
-end
-
 -- Remembers `make(key)`'s answers.
 local function cached(make)
   local store = {}
@@ -81,67 +72,91 @@ local function addMaps(zones, env, trainers)
     return map and chosen(target)(map)[trainerId] and map or nil
   end
 
-  -- How many of the map's trainers' Pokemon are of each type.
+  -- How much of each type the map's trainers' Pokemon are; the first type
+  -- counts a bit more: a gym of Geodude is Rock before Ground.
   zones.typesOn = cached(function(map)
     local count = {}
     for _, t in ipairs(on[map] or {}) do
       for _, mon in ipairs(trainers[t.id].party) do
-        for _, kind in ipairs(env.data.types(env.G3.speciesName(tonumber(mon.species)))) do
-          count[kind] = (count[kind] or 0) + 1
+        for i, kind in ipairs(env.data.types(env.G3.speciesName(tonumber(mon.species)))) do
+          count[kind] = (count[kind] or 0) + (i == 1 and 11 or 10)
         end
       end
     end
     return count
   end)
+  function zones.isGym(map) return map:find("_GYM", 1, true) ~= nil end
   zones.maps = on
 end
 
-local function addWild(zones, env)
-  local Encounters = engine("encounters")
-  local function name(id) return tonumber(id) and tonumber(id) > 0 and env.G3.speciesName(tonumber(id)) or nil end
+-- { [species] = { count, level } }: how many Pokemon of the ordinary
+-- trainers `wanted(row)` says yes to are of each species, and the lowest
+-- level one has.
+local function readUsed(env, trainers, wanted)
+  local out = {}
+  for id, row in pairs(trainers) do
+    if env.ordinary(id, row) and wanted(row) then
+      for _, mon in ipairs(row.party or {}) do
+        local name = env.G3.speciesName(tonumber(mon.species))
+        local use = out[name] or { count = 0, level = 100 }
+        use.count, use.level = use.count + 1, math.min(use.level, tonumber(mon.level) or 100)
+        out[name] = use
+      end
+    end
+  end
+  return out
+end
 
-  zones.wildOn = cached(function(map)
-    return sortedKeys(readWild(Encounters.tableFor(map), {}, name))
+-- What the game's trainers use.  Classes go by the name the game shows: a
+-- class has two numbers, one for men and one for women.
+local function addUsed(zones, env, trainers)
+  local names = env.classNames or {}
+  local function nameOf(classId) return names[tonumber(classId)] end
+  zones.usedBy = cached(function(classId)
+    return readUsed(env, trainers, function(row) return nameOf(row.class) == nameOf(classId) end)
   end)
-
-  -- Every wild species of the game with its lowest level.
   local all
-  function zones.wild()
-    if all then return all end
-    all = {}
-    Encounters.ensureLoaded()
-    for _, areas in pairs(Encounters._tables) do readWild(areas, all, name) end
+  function zones.used()
+    all = all or readUsed(env, trainers, function() return true end)
     return all
   end
 end
 
--- What each evil team's grunts use.
-local function addTeams(zones, env, trainers)
-  local classNames = env.classNames or {}
-  local function classOf(row) return row.className or classNames[tonumber(row.class)] end
-  zones.teamOf = cached(function(classId)
-    if not Zones.TEAMS[classNames[tonumber(classId)] or ""] then return nil end
-    local used = {}
-    for _, row in pairs(trainers) do
-      if classOf(row) == classNames[tonumber(classId)] then
-        for _, mon in ipairs(row.party or {}) do used[env.G3.speciesName(tonumber(mon.species))] = true end
-      end
+-- Species, by number, as src/Scaling.lua reads them, without the evolutions
+-- out of the game's own dex.
+local function regionalSpecies(all, inRegional)
+  local out = {}
+  for key, value in pairs(all) do out[key] = value end
+  function out.evolutions(species)
+    local rows = {}
+    for _, row in ipairs(all.evolutions(species)) do
+      if inRegional(row.into) then rows[#rows + 1] = row end
     end
-    return sortedKeys(used)
-  end)
+    return rows
+  end
+  return out
 end
 
 local function addLines(zones, env)
   local G3, levels = env.G3, env.TrainerLevels
-  local species = levels.speciesData()
+  local Dex, PokedexData, Profile = engine("dex"), engine("pokedex_data"), engine("profile")
+  local function inRegional(id) return Dex.inRegional(id, Profile.active().id) end
+  local all = levels.speciesData()
+  local regional = regionalSpecies(all, inRegional)
 
   function zones.baseOf(name)
     local line = env.data.preEvolutions(name)
     return line[#line] or name
   end
 
-  -- The species a line is at a level, for the Pokemon `mon` of a trainer.
+  -- Could the player have this species in the dex by now?
+  function zones.inDex(name)
+    return PokedexData.isNationalUnlocked() or inRegional(G3.speciesId(name))
+  end
+
+  -- What a species is at a level, for the Pokemon `mon` of a trainer.
   function zones.grow(name, level, mon, seed)
+    local species = PokedexData.isNationalUnlocked() and all or regional
     local id = env.Scaling.evolve(species, G3.speciesId(name), level, {
       everstone = mon.heldItem == "EVERSTONE", personality = mon.personality, seed = seed,
       stats = function(sp) return levels.stats(sp, level, mon) end,
@@ -158,8 +173,7 @@ function Zones.new(env)
   local zones, pack = {}, engine("scripting.trainers").pack()
   env.classNames = pack.classNames
   addMaps(zones, env, pack.trainers)
-  addWild(zones, env)
-  addTeams(zones, env, pack.trainers)
+  addUsed(zones, env, pack.trainers)
   addLines(zones, env)
   return zones
 end

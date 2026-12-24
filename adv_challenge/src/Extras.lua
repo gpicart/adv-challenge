@@ -5,17 +5,18 @@
 --   * a map wants a least average of Pokemon a trainer: 1.5 on HARD, 2 on
 --     ULTRA.  Where the ROM reaches it nothing is added; else as many
 --     trainers as it takes get one more, the ones with fewer first;
---   * the new one is a species of the place: of the map's wild Pokemon,
---     first one that shares the trainer's type; a team's grunt brings what
---     its team uses; where nothing is wild (a gym) one of the trainer's type
---     that is wild somewhere at about that level.
+--   * the new one is what a trainer like that would bring: a species the
+--     game's trainers of the class use at that level or before, the most
+--     used ones more often, and first the ones of the trainer's own type (a
+--     Hiker brings a Geodude, a grunt a Zubat).  In a gym, one of the gym's
+--     type that any of the game's trainers uses, first the ones whose first
+--     type it is.  If there is nothing else
+--     (a Channeler's Gastly), a second one of its own.
 --
 -- Pure Lua: no engine module.
 local Extras = {}
 
 Extras.TARGET = { hard = 1.5, ultra = 2 }
--- How far over the trainer's level a species may first show up in the wild.
-Extras.REACH = 3
 -- Never brought: they cannot fight on their own.
 Extras.NEVER = { UNOWN = true, DITTO = true, SMEARGLE = true, WOBBUFFET = true, WYNAUT = true, FEEBAS = true }
 
@@ -37,8 +38,8 @@ function Extras.chosen(trainers, target, seed)
   return out
 end
 
--- Of a Pokemon's types, the one the map's trainers use the most: in a
--- Flying gym a Swellow stands for Flying.
+-- Of some types, the one the map's trainers use the most: in a Flying gym a
+-- Swellow stands for Flying.
 function Extras.mainType(types, count)
   local best
   for _, t in ipairs(types or {}) do
@@ -47,31 +48,49 @@ function Extras.mainType(types, count)
   return best
 end
 
--- One of `list` (species names) as it would be at the trainer's level: not
--- of a line the team has, and passing `filter`.
-local function choose(list, env, filter)
-  local ok, seen = {}, {}
-  for _, species in ipairs(list or {}) do
-    local base = env.baseOf(species)
-    if not seen[base] and not env.lines[base] and not Extras.NEVER[base] then
-      seen[base] = true
-      local grown = env.grow(base)
-      if grown and (not filter or filter(grown)) then ok[#ok + 1] = grown end
-    end
-  end
-  return ok[1] and ok[env.seed % #ok + 1] or nil
+-- The types in a count, in order.
+function Extras.typesOf(count)
+  local out = {}
+  for kind in pairs(count) do out[#out + 1] = kind end
+  table.sort(out)
+  return out
 end
 
--- The species of the new Pokemon, or nil.
+-- One species of `pool` ({ [species] = { count, level } }: how many of the
+-- game's trainers have it and from what level) as it would be at the
+-- trainer's level, the most used ones more often; not of a line the team
+-- has, and passing `filter`.
+local function choose(pool, env, filter)
+  local names, total = {}, 0
+  for species, use in pairs(pool or {}) do
+    if use.level <= env.level and not Extras.NEVER[species] and not env.lines[env.baseOf(species)] then
+      local grown = env.grow(species)
+      if grown and (not filter or filter(grown)) then
+        names[#names + 1] = { species = species, grown = grown, count = use.count }
+        total = total + use.count
+      end
+    end
+  end
+  if total == 0 then return nil end
+  table.sort(names, function(a, b) return a.species < b.species end)
+  local at = env.seed % total
+  for _, row in ipairs(names) do
+    if at < row.count then return row.grown end
+    at = at - row.count
+  end
+end
+
+-- The species of the new Pokemon.
 --   env.level, env.seed
+--   env.own                    the trainer's first Pokemon's species
 --   env.lines                  the first stages of the team's species, a set
 --   env.type                   the type it should share
---   env.team                   species its evil team uses, or nil
---   env.zone                   the map's wild species, or nil
---   env.wild                   { [species] = lowest wild level } in the game
+--   env.gym                    does the trainer stand in a gym?
+--   env.pool                   what the game's trainers of the class use, or
+--                              all of them in a gym (see `choose`)
 --   env.baseOf(species)        its line's first stage
---   env.grow(base)             that line at the trainer's level, nil when it
---                              has no attack by then (Abra, Magikarp)
+--   env.grow(species)          what it is at the trainer's level, nil when it
+--                              has no attack by then or is not in the dex yet
 --   env.types(species)
 function Extras.pick(env)
   local function shares(species)
@@ -80,16 +99,9 @@ function Extras.pick(env)
     end
     return false
   end
-  local function atLevel()
-    local out = {}
-    for species, level in pairs(env.wild or {}) do
-      if level <= env.level + Extras.REACH then out[#out + 1] = species end
-    end
-    table.sort(out)
-    return out
-  end
-  return choose(env.team, env) or choose(env.zone, env, shares) or choose(env.zone, env)
-    or choose(atLevel(), env, shares)
+  local function first(species) return (env.types(species) or {})[1] == env.type end
+  if env.gym then return choose(env.pool, env, first) or choose(env.pool, env, shares) or env.own end
+  return choose(env.pool, env, shares) or choose(env.pool, env) or env.own
 end
 
 return Extras

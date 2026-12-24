@@ -150,9 +150,10 @@ Same rules as Crystal's `gleaming_difficulty`, with Gen 3's data:
     ULTRA; where they already do nothing is added, else some get one more,
     the ones with a single Pokemon first. Rematches get none. Emerald's 830
     Pokemon on maps get 42 and 156 more, Ruby's 688 get 12 and 49,
-    FireRed's 1023 get 5 and 17. The new one is wild there (of the
-    trainer's type first), a grunt's is one its team uses, and in a gym it
-    is one of the gym's type.
+    FireRed's 1023 get 5 and 17. The new one is what a trainer of that
+    class uses in that game at that level or before (of the trainer's type
+    first), in a gym one of the gym's type, and never from out of the
+    game's own dex until the player has the National Dex.
   - A Pokemon past its evolution level evolves (LEVEL SCALING's rules).
   - Moves: the best by level, and from the second badge one TM or HM attack
     at most, under the bosses' power cap (60, 80 from five badges, any from

@@ -10,6 +10,8 @@
 --   * at most one more Pokemon, first; each map reaches its average and is
 --     not taken past it; a rematch gets none;
 --   * levels stay; each species is the ROM's or grown from its line;
+--   * none is out of the game's own dex before the National Dex, but for the
+--     ROM's (and a second one of the same);
 --   * moves: legal, four at most, one by TM at most and none before the
 --     second badge, within the badges' power; the ROM's own ones stay;
 --   * everyone holds an item that exists, none of luck but the ROM's;
@@ -104,6 +106,8 @@ local function checkMon(ex, mon, rom, state, where)
   for _, pre in ipairs(data.preEvolutions(mon.species)) do line[pre] = true end
   rule(not rom or mon.species == rom.species or line[rom.species], "its own line", where)
   rule(not rom or mon.level == rom.level, "its own level", where)
+  rule(ex.zones().inDex(mon.species) or (state.lead == mon.species or (rom and rom.species == mon.species)),
+    "in the dex", where)
   checkMoves(ex, mon, rom and rom.moves, state.badges, where)
   rule(mon.heldItem and data.itemExists(mon.heldItem), "holds an item", where)
   rule(not LUCK[mon.heldItem or ""] or (rom and rom.heldItem == mon.heldItem), "no item of luck", where)
@@ -151,6 +155,7 @@ local function reportState(run, difficulty, badges)
       rule(sameTeam(party, was), "no badge: the ROM's team", "#" .. id)
     else
       rule(more == 0 or (more == 1 and run.mapOf[id]), "one more at most, on a map", "#" .. id)
+      state.lead = was[1].species
       for i, mon in ipairs(party) do
         checkMon(ex, mon, was[i - more], state, ("#%d %s %d %s"):format(id, difficulty, badges, mon.species))
       end

@@ -33,23 +33,31 @@ check(added(map(3, 1, 1), 1.5) == "", "a map that reaches it gets none")
 check(added(map(2, 1, 1), 1.5) == "2", "who has one goes first")
 
 local TYPES = { ZUBAT = { "POISON", "FLYING" }, GOLBAT = { "POISON", "FLYING" }, GEODUDE = { "ROCK", "GROUND" },
-  MACHOP = { "FIGHTING" }, MEW = { "PSYCHIC" }, DITTO = { "NORMAL" } }
+  MACHOP = { "FIGHTING" }, DITTO = { "NORMAL" }, GASTLY = { "GHOST" }, ABRA = { "PSYCHIC" } }
+local function use(count, level) return { count = count, level = level } end
 local function pick(env)
-  env.level, env.seed, env.lines = env.level or 10, 0, env.lines or {}
+  env.level, env.seed, env.lines = env.level or 10, env.seed or 0, env.lines or {}
   env.baseOf = function(s) return s == "GOLBAT" and "ZUBAT" or s end
-  env.grow = function(s) return s == "ZUBAT" and env.level >= 22 and "GOLBAT" or s end
+  env.grow = function(s) return s ~= "ABRA" and (s == "ZUBAT" and env.level >= 22 and "GOLBAT" or s) or nil end
   env.types = function(s) return TYPES[s] end
   return Extras.pick(env)
 end
-check(pick({ type = "GROUND", zone = { "ZUBAT", "GEODUDE" } }) == "GEODUDE", "of the zone, sharing its type")
-check(pick({ type = "FIRE", zone = { "ZUBAT", "GEODUDE" } }) == "ZUBAT", "else any of the zone")
-check(pick({ type = "FIRE", zone = { "ZUBAT" }, level = 30 }) == "GOLBAT", "grown to the trainer's level")
-check(pick({ type = "FIRE", zone = { "ZUBAT", "GEODUDE" }, lines = { ZUBAT = true } }) == "GEODUDE",
-  "not of a line the team has")
-check(pick({ type = "FIGHTING", wild = { MACHOP = 12, ZUBAT = 3 } }) == "MACHOP", "a gym: its type, wild somewhere")
-check(pick({ type = "FIGHTING", wild = { MACHOP = 30 } }) == nil, "not one that shows up much later")
-check(pick({ type = "ROCK", zone = { "GEODUDE" }, team = { "ZUBAT" } }) == "ZUBAT", "a grunt: its team's")
-check(pick({ type = "NORMAL", zone = { "DITTO" } }) == nil, "never a Ditto")
+local HIKER = { GEODUDE = use(3, 5), ZUBAT = use(1, 5), MACHOP = use(1, 20) }
+check(pick({ type = "ROCK", pool = HIKER }) == "GEODUDE", "one the class uses, of its type")
+check(pick({ type = "FIRE", pool = HIKER, seed = 2 }) == "GEODUDE" and pick({ type = "FIRE", pool = HIKER, seed = 3 })
+  == "ZUBAT", "else any the class uses, the most used more often")
+check(pick({ type = "POISON", pool = HIKER, level = 30 }) == "GOLBAT", "grown to the trainer's level")
+check(pick({ type = "FIGHTING", pool = { MACHOP = use(1, 20) }, own = "GASTLY" }) == "GASTLY",
+  "not one the class uses only later")
+check(pick({ type = "ROCK", pool = HIKER, lines = { GEODUDE = true } }) == "ZUBAT", "not of a line the team has")
+check(pick({ type = "FIGHTING", gym = true, pool = { MACHOP = use(1, 5), GEODUDE = use(9, 5) } }) == "MACHOP",
+  "a gym: always its type")
+check(pick({ type = "FLYING", gym = true, pool = { ZUBAT = use(1, 5) } }) == "ZUBAT", "even as its second type")
+check(pick({ type = "FIRE", gym = true, pool = HIKER, own = "GEODUDE" }) == "GEODUDE", "and never another")
+check(pick({ type = "GHOST", pool = { GASTLY = use(9, 5) }, lines = { GASTLY = true }, own = "GASTLY" }) == "GASTLY",
+  "a class with nothing else: a second one")
+check(pick({ type = "NORMAL", pool = { DITTO = use(1, 1), ABRA = use(1, 1) }, own = "ZUBAT" }) == "ZUBAT",
+  "never a Ditto, nor one without an attack")
 check(Extras.mainType({ "NORMAL", "FLYING" }, { NORMAL = 2, FLYING = 6 }) == "FLYING", "the gym's type")
 
 -- ------------------------------------------------------------------ sets
@@ -127,9 +135,9 @@ local function step(difficulty, badges, party, who)
     zones = {
       grow = function(s, level) return s == "VULPIX" and level >= 30 and "NINETALES" or s end,
       baseOf = function(s) return s end, extraFor = function() return "ROUTE" end,
-      typesOn = function() return {} end, teamOf = function() return nil end,
-      wildOn = function() return { "WURMPLE", "ABRA" } end,
-      wild = function() return {} end,
+      typesOn = function() return {} end, isGym = function() return false end, inDex = function() return true end,
+      usedBy = function() return { WURMPLE = use(9, 1), ABRA = use(1, 1) } end,
+      used = function() return {} end,
     },
   }
   return OrdinaryStep.apply(1, 1, party, ctx)

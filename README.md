@@ -90,8 +90,8 @@ On HARD and ULTRA the bosses also have teams of their own, written for each game
 
 The other trainers change too, from your first badge on:
 
-- A Pokemon that is past the level it evolves at evolves.
-- Where a map's trainers have very few Pokemon, some of them bring one more, a species of the place: enough for an average of one and a half each on HARD and two on ULTRA. Maps that already have that stay as they are, and so do rematches.
+- A Pokemon that is past the level it evolves at evolves. In FireRed and LeafGreen, only into the first 151 until you have the National Dex.
+- Where a map's trainers have very few Pokemon, some of them bring one more that fits them: one that trainers like them use in that game, or one of the gym's type. Enough for an average of one and a half each on HARD and two on ULTRA. Maps that already have that stay as they are, and so do rematches.
 - Better moves: level-up moves, and from the second badge one TM or HM attack at most, with the same power limit as the bosses. A Pokemon the game gives its own moves keeps them.
 - An item each: the one that raises its best attack's type, or a berry; from the fourth badge Leftovers for one that takes hits well. No items of luck.
 - EVs: on HARD a third of a full spread up to three badges, two thirds with four or five, all of it from six; on ULTRA all of it. Their IVs and natures stay the game's.
