@@ -10,7 +10,9 @@
 --     before the difficulty works on it;
 --   * on HARD and ULTRA a boss's team then takes its written rows and
 --     extras (src/Teams.lua, src/teams/) and is trained (src/Difficulty.lua:
---     EVs, IVs, natures) by src/BossStep.lua;
+--     EVs, IVs, natures) by src/BossStep.lua; the other trainers', from the
+--     first badge, by src/OrdinaryStep.lua (evolutions, one more where a map
+--     has little, moves, items, EVs);
 --   * WILD SCALING raises wild Pokemon where the engine starts the battle
 --     (src/WildLevels.lua);
 --   * TRAINER AI: the game's own AI scripts raised per trainer
@@ -33,6 +35,7 @@ local MODULES = {
   "Settings", "OptionsPage", "Bosses", "Scaling", "TrainerLevels", "BossStep", "Difficulty", "BossItems", "Teams",
   "Legal", "GameData", "WildLevels", "AiFlags", "TurnCount", "ScriptFixes", "Switches", "Heals",
   "Screens", "Categories", "LevelCap", "ExpShare", "ExpRate",
+  "FoeParty", "Sets", "Extras", "OrdinaryItems", "OrdinaryStep", "Zones",
 }
 -- The bosses' written teams, one table for each (src/teams/).
 local TEAM_TABLES = { "emerald", "rs", "frlg" }
@@ -104,6 +107,23 @@ local function installAi(app)
   end
 end
 
+-- app.zones(): where the trainers stand and what they use
+-- (src/Zones.lua), built once, the first time HARD or ULTRA needs it.
+local function addZones(app)
+  local m, zones = app.m, nil
+  function app.zones()
+    if zones or not m.Difficulty.raised(app.option("difficulty")) then return zones end
+    local bosses = app.bosses()
+    zones = m.Zones.new({
+      data = app.gameData(), G3 = require("src.mods.Gen3Compat"),
+      Extras = m.Extras, Scaling = m.Scaling, TrainerLevels = m.TrainerLevels,
+      seed = m.Scaling.trainerSeed,
+      ordinary = function(id, row) return not bosses:isBoss(id, row.class) and not bosses:untouched(id) end,
+    })
+    return zones
+  end
+end
+
 -- app.bosses(): the game's boss list, built once its constants are known.
 -- app.gameData(): the game's data as the difficulty reads it, built once
 -- (nil off a Gen 3 boot).
@@ -120,6 +140,7 @@ local function addGameLookups(app)
     if not data and app.optionRows then data = m.GameData.new(app.mod.find) end
     return data
   end
+  addZones(app)
 end
 
 -- A ROM trainer's team, built where the engine builds it
@@ -129,7 +150,8 @@ end
 --   (1) LEVEL SCALING raises the ROM's team (levels, evolutions, moves
 --       on the way);
 --   (2) the difficulty replaces or fills a boss's team at those levels
---       and trains it.
+--       and trains it;
+--   (3) and works on an ordinary trainer's, from the first badge.
 local function buildTeam(app, foe)
   local m, bosses = app.m, app.bosses()
   m.TrainerLevels.apply(foe, {
@@ -138,12 +160,17 @@ local function buildTeam(app, foe)
     bosses = bosses,
     Scaling = m.Scaling,
   })
-  m.BossStep.onFoe(foe, foe.trainerId, {
+  local G3 = require("src.mods.Gen3Compat")
+  local ctx = {
     difficulty = app.option("difficulty"),
     isBoss = function(id, classId) return bosses:isBoss(id, classId) end,
     untouched = function(id) return bosses:untouched(id) end,
     data = app.gameData(),
-  }, require("src.mods.Gen3Compat"))
+    zones = app.zones(),
+    seed = m.Scaling.trainerSeed,
+  }
+  m.BossStep.onFoe(foe, foe.trainerId, ctx, G3)
+  m.OrdinaryStep.onFoe(foe, foe.trainerId, ctx, G3)
 end
 
 local function installTeams(app)
@@ -205,6 +232,9 @@ local function exportTeams(exports, app)
   exports.BossItems = m.BossItems
   exports.Legal = m.Legal
   exports.gameData = app.gameData
+  exports.zones = app.zones
+  exports.Extras = m.Extras
+  exports.Sets = m.Sets
   exports.WildLevels = m.WildLevels
   exports.wildOptions = app.wildOptions
   exports.LevelCap = m.LevelCap

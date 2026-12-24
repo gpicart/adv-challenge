@@ -6,7 +6,7 @@
 --   2. gets its extras: on ULTRA up to six, on HARD the rows marked `hard`,
 --   3. gets what it holds (src/BossItems.lua),
 --   4. is trained: EVs, IVs and natures (src/Difficulty.lua).
--- NORMAL, an ordinary trainer and a battle the difficulty leaves alone
+-- NORMAL, an ordinary trainer (src/OrdinaryStep.lua) and a battle the difficulty leaves alone
 -- (the rival's first, the Battle Frontier...) keep the team as it came.
 --
 -- Pure Lua: everything comes in `ctx`:
@@ -16,6 +16,7 @@
 local Difficulty = require((...):gsub("BossStep$", "Difficulty"))
 local Teams = require((...):gsub("BossStep$", "Teams"))
 local BossItems = require((...):gsub("BossStep$", "BossItems"))
+local FoeParty = require((...):gsub("BossStep$", "FoeParty"))
 
 local BossStep = {}
 
@@ -57,23 +58,12 @@ function BossStep.apply(trainerId, classId, party, ctx)
 end
 
 -- The same on the game's own foe (Trainers.foeFromId's, numeric rows), in
--- place: its party goes through Gen3Compat's names and back, and the lead's
--- fields the battle reads from the foe follow the new first Pokemon.
-BossStep.LEAD_FIELDS = { "species", "level", "rawIv", "iv", "ivs", "evs", "heldItem", "moves", "personality" }
-
+-- place.
 function BossStep.onFoe(foe, trainerId, ctx, G3)
-  if type(foe) ~= "table" or type(foe.party) ~= "table" or #foe.party == 0 then return foe end
-  if not Difficulty.raised(ctx.difficulty) then return foe end
-  local party = G3.partyNames(foe.party)
-  BossStep.apply(trainerId, foe.trainerClass, party, ctx)
-  foe.party = G3.partyNums(party)
-  -- An item partyNums does not find by name (King's Rock).
-  for i, mon in ipairs(party) do
-    if mon.heldItem and not foe.party[i].heldItem then foe.party[i].heldItem = ctx.data.itemId(mon.heldItem) end
-  end
-  local lead = foe.party[1]
-  for _, key in ipairs(BossStep.LEAD_FIELDS) do foe[key] = lead[key] end
-  return foe
+  if not FoeParty.has(foe) or not Difficulty.raised(ctx.difficulty) then return foe end
+  return FoeParty.edit(foe, G3, ctx.data.itemId, function(party)
+    BossStep.apply(trainerId, foe.trainerClass, party, ctx)
+  end)
 end
 
 return BossStep

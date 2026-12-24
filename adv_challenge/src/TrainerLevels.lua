@@ -68,7 +68,7 @@ local function power(move)
 end
 
 -- Tyrogue's stats at a level, with the row's own IVs and personality.
-local function stats(species, level, row)
+function TrainerLevels.stats(species, level, row)
   local Pokemon = engine("pokemon")
   if not Pokemon.calcStats then return nil end
   local ok, s = pcall(Pokemon.calcStats, species, level, row.ivs, row.evs, row.personality)
@@ -131,7 +131,7 @@ function TrainerLevels.apply(foe, opts)
     boss = opts.bosses:isBoss(trainerId, classId),
     reference = TrainerLevels.reference(opts.scaleFrom, Scaling),
     seed = Scaling.trainerSeed(classId, trainerId),
-    data = TrainerLevels.speciesData(), learnset = learnset, power = power, stats = stats,
+    data = TrainerLevels.speciesData(), learnset = learnset, power = power, stats = TrainerLevels.stats,
   })
   local raised = 0
   for _, row in ipairs(rows) do

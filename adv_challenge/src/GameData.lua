@@ -95,17 +95,27 @@ local function addTypes(data, eng)
   for name, id in pairs(eng.Types.ID) do names[id] = name end
 
   -- A species' types ("GROUND", "ROCK"), and a move's type and power.
-  -- A type the games do not have (adv_moves' Fairy) has no name here.
+  -- A type the games do not have (adv_moves' Fairy) goes by its number.
+  local function typeName(id) return names[tonumber(id)] or ("TYPE_" .. tostring(id)) end
+
   function data.types(species)
     local out, id = {}, sid(species)
-    for _, t in ipairs(id and Pokemon.types(id) or {}) do out[#out + 1] = names[t] end
+    for _, t in ipairs(id and Pokemon.types(id) or {}) do out[#out + 1] = typeName(t) end
     return out
   end
 
   function data.moveType(move)
     local def = Pokemon.battleMove(G3.moveId(move))
     if not def then return nil, 0 end
-    return names[tonumber(def.type)], tonumber(def.power) or 0
+    return typeName(def.type), tonumber(def.power) or 0
+  end
+
+  -- All a set needs of a move (src/Sets.lua), nil for none.
+  function data.move(move)
+    local def = Pokemon.battleMove(G3.moveId(move))
+    if not def then return nil end
+    return { type = typeName(def.type), power = tonumber(def.power) or 0,
+      accuracy = tonumber(def.accuracy) or 0, effect = tonumber(def.effect) or 0 }
   end
 end
 
