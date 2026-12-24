@@ -236,13 +236,14 @@ return function(game)
     end
 
     local out = assert(io.open(os.getenv("AUDIT_OUT") or "/tmp/ai_report.tsv", "w"))
+    local COLUMNS = 26
     local function row(t)
-      for i = 1, #t do t[i] = tostring(t[i] == nil and "" or t[i]):gsub("[\t\n]", " ") end
+      for i = 1, COLUMNS do t[i] = tostring(t[i] == nil and "" or t[i]):gsub("[\t\n]", " ") end
       out:write(table.concat(t, "\t"), "\n")
     end
     row({ "game", "ai", "trainer", "class", "name", "romFlags", "flags", "turn", "act", "eSpecies", "eLevel",
       "eHp", "pSpecies", "pHp", "chosen", "power", "moves", "scores", "koMoves", "outcome",
-      "result", "pFainted", "eFainted", "eAlive" })
+      "result", "pFainted", "eFainted", "eAlive", "into", "pHpLost" })
 
     local pack = Trainers.pack()
     local count = tonumber(pack.trainerCount) or 0
@@ -252,6 +253,7 @@ return function(game)
     local battles, skipped, errors, stalled = 0, { double = 0, empty = 0 }, 0, 0
     for _, level in ipairs(levels) do
       if not setLevel(level) then error("TRAINER AI " .. level .. " can't be set (is adv_challenge installed?)") end
+      if challenge and challenge.resetSwitchStats then challenge.resetSwitchStats() end
       local done = 0
       for trainerId = 1, count - 1 do
         local info = Trainers.info(trainerId)
@@ -320,7 +322,7 @@ return function(game)
                 pending[8], pending[10], pending[11], pending[12] = turn, s.eSpecies, s.eLevel, s.eHp
                 pending[13], pending[14], pending[17] = s.pSpecies, s.pHp, table.concat(s.moves, ",")
                 pending[19] = table.concat(kos, ",")
-                pending[21], pending[22], pending[23], pending[24] = "", "", "", ""
+                pending[21], pending[22], pending[23], pending[24], pending[25] = "", "", "", "", ""
                 local function decide()
                   local act = last
                   if not act then pending[9] = "none"; return end
@@ -332,6 +334,9 @@ return function(game)
                     pending[18] = act.scores and table.concat(act.scores, ",") or ""
                   elseif act.kind == "item" then
                     pending[15] = tostring(act.item)
+                  elseif act.kind == "switch" then
+                    local into = st and st.foeParty and st.foeParty[act.slot]
+                    pending[25] = into and speciesName(into.species) or ""
                   end
                 end
                 pending.decide = decide
@@ -350,10 +355,22 @@ return function(game)
             local e = { unpack(base) }
             e[8], e[9] = turn, "end"
             for i = 10, 20 do e[i] = "" end
-            e[21], e[22], e[23], e[24] = tostring(result), pFainted, eFainted, alive(eParty)
+            -- The player's HP lost over the battle, in whole Pokemon.
+            local lost = 0
+            for _, m in ipairs(pParty) do
+              local maxHp = math.max(1, tonumber(m.maxHp) or 1)
+              lost = lost + (maxHp - math.max(0, tonumber(m.hp) or 0)) / maxHp
+            end
+            e[21], e[22], e[23], e[24], e[25] = tostring(result), pFainted, eFainted, alive(eParty), ""
+            e[26] = ("%.3f"):format(lost)
             row(e)
           end
         end
+      end
+      local sw = challenge and challenge.switchStats and challenge.switchStats()
+      if sw then
+        say("stats switches %s: threat %d, no touch %d, replacements %d (%d other than the game's)", level,
+          sw.threat or 0, sw.notouch or 0, sw.replaced or 0, sw.changed or 0)
       end
     end
     out:close()

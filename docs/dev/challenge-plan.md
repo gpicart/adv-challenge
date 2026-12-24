@@ -183,7 +183,7 @@ same rules on HARD and ULTRA.
 | 3 | AI | Switch and replacement layers |
 | 4 | AI | Item rule and screens/drops by moves |
 | 5 | Scaling | Trainer levels, evolve and moves on the way, SCALE FROM for trainers |
-| 6 | Scaling | WILD SCALING (SCALE FROM read as for trainers) |
+| 6 | Scaling | WILD SCALING (SCALE FROM read as for trainers); where: a wrap of `BattleBridge.startWild` |
 | 7 | Difficulty | Rules (EVs, natures, IVs, items, legality test), boss lists per game, `boss_report` |
 | 8 | Difficulty | Emerald boss table |
 | 9 | Difficulty | Ruby/Sapphire boss table |

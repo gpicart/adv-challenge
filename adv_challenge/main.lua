@@ -11,9 +11,13 @@
 --   * on HARD and ULTRA a boss's team then takes its written rows and
 --     extras (src/Teams.lua, src/teams/) and is trained (src/Difficulty.lua:
 --     EVs, IVs, natures) by src/BossStep.lua;
+--   * WILD SCALING raises wild Pokemon where the engine starts the battle
+--     (src/WildLevels.lua);
 --   * TRAINER AI: the game's own AI scripts raised per trainer
 --     (src/AiFlags.lua), and the port's first-turn count fixed so the
---     scripts' first-turn rules fire (src/TurnCount.lua).
+--     scripts' first-turn rules fire (src/TurnCount.lua); on SHARP,
+--     switches under threat and a better pick after a knock-out
+--     (src/Switches.lua).
 -- Who is a boss: src/Bosses.lua.
 --
 -- Other mods read the options through
@@ -31,8 +35,10 @@ return function(mod)
   for _, name in ipairs({ "emerald", "rs", "frlg" }) do
     Teams.register(name, require(src .. "teams." .. name))
   end
+  local WildLevels = require(src .. "WildLevels")
   local AiFlags = require(src .. "AiFlags")
   local TurnCount = require(src .. "TurnCount")
+  local Switches = require(src .. "Switches")
   local function option(key) return Settings.get(mod.save, key) end
 
   -- The engine's page table: only there on a Gen 3 boot.
@@ -45,6 +51,12 @@ return function(mod)
   if okAi and okProfile then AiFlags.install(Ai, BattleProfile, option) end
   local okCmds, AiCmds = pcall(require, "src.core.game3.battle.ai_cmds")
   if okCmds then TurnCount.install(AiCmds) end
+  local okEngine, Engine = pcall(require, "src.core.game3.battle.engine")
+  if okEngine and okAi then
+    Switches.install(mod.hooks, Engine, function(st)
+      return AiFlags.level(option) == "sharp" and AiFlags.eligible(st)
+    end)
+  end
 
   mod.hooks:wrap("ui.options.rows", function(next, game, rows)
     rows = next(game, rows)
@@ -94,6 +106,22 @@ return function(mod)
   local okT, Trainers = pcall(require, "src.core.game3.scripting.trainers")
   if okT then TrainerLevels.install(Trainers, buildTeam) end
 
+  -- WILD SCALING: every wild battle, where the engine starts it
+  -- (BattleBridge.startWild, wrapped once by src/WildLevels.lua).
+  local wildData
+  local function wildOptions()
+    wildData = wildData or TrainerLevels.speciesData()
+    return {
+      on = Settings.get(mod.save, "wildScaling") == "on",
+      scaleFrom = Settings.get(mod.save, "scaleFrom"),
+      data = wildData,
+      Scaling = Scaling,
+      TrainerLevels = TrainerLevels,
+    }
+  end
+  local okB, BattleBridge = pcall(require, "src.core.game3.battle_bridge")
+  if okB then WildLevels.install(BattleBridge, wildOptions) end
+
   local exports = mod.exports or {}
   mod.exports = exports
   exports.Settings = Settings
@@ -107,8 +135,13 @@ return function(mod)
   exports.Legal = require(src .. "Legal")
   -- The game's data as the difficulty reads it (nil off a Gen 3 boot).
   exports.gameData = gameData
+  exports.WildLevels = WildLevels
+  exports.wildOptions = wildOptions
   -- The TRAINER AI level that plays (HARD and ULTRA play SHARP), and what
   -- the last trainer battle got: { level, rom, flags, trainerId }.
   exports.aiLevel = function() return AiFlags.level(option) end
   exports.lastAiFlags = function() return AiFlags.last end
+  -- SHARP's switch counters ({ threat, notouch, replaced, changed }).
+  exports.switchStats = function() return Switches.stats end
+  exports.resetSwitchStats = Switches.resetStats
 end
