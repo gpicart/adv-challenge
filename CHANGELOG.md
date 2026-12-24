@@ -2,9 +2,10 @@
 
 ## Unreleased
 
-- OPTIONS has a CHALLENGE page (TRAINER AI, DIFFICULTY, LEVEL SCALING, WILD SCALING, SCALE FROM), kept per save.
+- OPTIONS has a CHALLENGE page (TRAINER AI, DIFFICULTY, LEVEL SCALING, WILD SCALING, SCALE FROM, LEVEL CAP), kept per save.
 - TRAINER AI works: IMPROVED (the default) gives every trainer the AI scripts the game keeps for its leaders (avoid useless moves, go for the knock-out, weigh what a move does); SHARP adds set-up on the first turn; HARD and ULTRA play SHARP. Wild battles, the Battle Frontier, the Trainer Hill and Tower, link battles and tutorials keep the game's AI.
 - SHARP switches like a player: out of a Pokemon the player's faster Pokemon is about to knock out, or one whose attacks barely scratch it, into a bench Pokemon that takes the hit well; and after a knock-out it sends the Pokemon with the best trade (damage dealt against damage taken), not only the best type match.
 - The game's AI rules for the first turn of a battle (set-up moves, Baton Pass and a few others) now fire in single battles: the engine counted that turn as the second.
 - LEVEL SCALING (OFF / BOSSES / ALL) raises trainers' teams to the player's level, evolving them and teaching up to two moves on the way; SCALE FROM picks the party alone or the party and the PC boxes. The first rival battle and the Frontier facilities are never raised.
 - WILD SCALING (ON) raises wild Pokemon so that each area tops at the player's level - 10, evolving rare ones on the way and common ones ten levels later; scripted wild battles go up to the same level, roamers and the Frontier stay as they are.
+- LEVEL CAP (ON) stops battle EXP and Rare Candies at the level of the next gym leader's ace (the champion's with eight badges, none after the champion); the CHALLENGE page shows the cap.

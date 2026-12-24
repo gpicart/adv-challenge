@@ -37,15 +37,20 @@ function OptionsPage.install(Rows, Settings)
   return true
 end
 
--- The five rows, appended to the list the hook is given.  `store` is the
--- mod's save bucket (mod.save).
-function OptionsPage.append(rows, Settings, store)
+-- The rows, appended to the list the hook is given.  `store` is the mod's
+-- save bucket (mod.save); `extra[key]`, when given, answers text shown
+-- after a row's value (LEVEL CAP's "LV 15").
+function OptionsPage.append(rows, Settings, store, extra)
   for _, row in ipairs(Settings.ROWS) do
     local key = row.key
     rows[#rows + 1] = {
       id = OptionsPage.rowId(key),
       label = row.label,
-      value = function() return Settings.label(store, key) end,
+      value = function()
+        local text = Settings.label(store, key)
+        local more = extra and extra[key] and extra[key]()
+        return more and (text .. " " .. more) or text
+      end,
       step = function(_, dir) return Settings.step(store, key, dir) end,
     }
   end

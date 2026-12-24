@@ -179,7 +179,7 @@ same rules on HARD and ULTRA.
 | 9 | Difficulty | Ruby/Sapphire boss table |
 | 10 | Difficulty | FireRed/LeafGreen boss table |
 | 11 | all | Ordinary trainers, bags, README, release, closing |
-| 12 | Level cap | LEVEL CAP row, ace tables for the three games, EXP and Rare Candy |
+| 12 | Level cap | LEVEL CAP row, ace tables for the three games, EXP and Rare Candy; the champion's ace for the whole League (the owner's pick); where: wraps of `Experience.apply` (only inside `Experience.awardFoe`) and `ItemUse.useRareCandy` |
 
 ## Order
 
