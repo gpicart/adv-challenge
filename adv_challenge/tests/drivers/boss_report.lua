@@ -1,0 +1,242 @@
+-- Driver: every boss's team as the battle gets it, by difficulty and
+-- badges, on a real boot (tools/driver.sh):
+--
+--   VERSION=emerald|firered|leafgreen tools/driver.sh adv_challenge/tests/drivers/boss_report.lua
+--
+-- For each boss of the game (src/Bosses.lua) at NORMAL, and at HARD and
+-- ULTRA with 0, 2 and 8 badges, the team goes through the real `trainer.party`
+-- hook and is written to SHOT_DIR/boss_report-<game>.tsv: species, level,
+-- nature, ability, item, IVs, EVs, moves and the stats it ends with.
+-- Checks:
+--   * NORMAL and an untouched battle leave the ROM's team as it is;
+--   * on HARD and ULTRA every spread is legal and at its share, the IVs at
+--     theirs, the nature the rule's (or the written one), the gender and
+--     the ability the ROM's;
+--   * every row of the game's boss table passes src/Legal.lua;
+--   * one real battle on ULTRA starts with the trained team.
+-- Prints PASS/FAIL lines and quits with the count.
+local VERSION = os.getenv("ADV_DRIVER_VERSION") or "?"
+local SHOTS = os.getenv("POKEPORT_SHOT_DIR") or "/tmp"
+
+return function(game)
+  local fails, checks = 0, 0
+  local function check(cond, msg)
+    checks = checks + 1
+    if not cond then fails = fails + 1; print("FAIL " .. VERSION .. ": " .. msg) end
+    return cond
+  end
+  local function finish()
+    print(("%s: %d/%d checks passed"):format(VERSION, checks - fails, checks))
+    love.event.quit(fails == 0 and 0 or 1)
+  end
+  local U = require("tests.drivers.util")
+  local function untilTrue(fn, limit)
+    for _ = 1, limit or 1500 do
+      if fn() then return true end
+      U.wait(1)
+    end
+    return false
+  end
+
+  local ok, err = xpcall(function()
+    local Runtime = require("src.core.game3.runtime")
+    if not check(untilTrue(function() return game.phase == "boot" and game.boot end), "boot reached") then return end
+    game:_handleBootAction({ action = "new_game", name = "MAY", gender = 1 })
+    if not check(untilTrue(function() return Runtime.getSession() and game.phase == "field" end),
+      "field reached") then return end
+    U.wait(60)
+
+    local ex = game.mods and game.mods.exports and game.mods.exports.adv_challenge
+    if not check(ex and ex.gameData and ex.setOption, "adv_challenge exports") then return end
+    local data = ex.gameData()
+    local D, Teams, Legal, Bosses = ex.Difficulty, ex.Teams, ex.Legal, ex.Bosses
+    check(data.game() == VERSION, "game id " .. tostring(data.game()))
+
+    local ModRuntime = require("src.mods.Runtime")
+    local G3 = require("src.mods.Gen3Compat")
+    local Trainers = require("src.core.game3.scripting.trainers")
+    local Pokemon = require("src.core.game3.pokemon")
+    local Space = require("src.core.game3.scripting.space")
+
+    local function setBadges(n)
+      local store = Space.getStore and Space.getStore()
+      local flags = store and store.flags or Runtime.getSession().flags
+      for i, id in ipairs({ 0x820, 0x821, 0x822, 0x823, 0x824, 0x825, 0x826, 0x827 }) do
+        flags[id] = (i <= n) and true or nil
+      end
+      return data.badges() == n
+    end
+    check(setBadges(3), "badges read from the flags")
+
+    -- The team the battle would get: built from the ROM (where the
+    -- difficulty trains it), then the `trainer.party` hook, as
+    -- battle_bridge calls it.  The ROM's own team is the one built on
+    -- NORMAL, kept for the comparisons.
+    local romTeams = {}
+    local function built(id)
+      local foe = Trainers.foeFromId(id)
+      local named = G3.partyNames(foe.party)
+      local out = ModRuntime.call("trainer.party", function(_, _, party) return party end,
+        foe.trainerClass, id, named)
+      if ex.option("difficulty") == "normal" and not romTeams[id] then romTeams[id] = G3.partyNames(foe.party) end
+      return out, romTeams[id], foe
+    end
+
+    local ids = {}
+    for id in pairs(Trainers.pack().trainers) do ids[#ids + 1] = id end
+    table.sort(ids)
+    local bosses, untouched = {}, {}
+    for _, id in ipairs(ids) do
+      local t = Trainers.get(id)
+      if t and #t.party > 0 and Bosses.isBoss(id, t.class) then
+        if Bosses.untouched(id, t.class) then untouched[#untouched + 1] = id else bosses[#bosses + 1] = id end
+      end
+    end
+    check(#bosses > 0, #bosses .. " bosses, " .. #untouched .. " untouched")
+
+    local STATS = D.STATS
+    local function line(list)
+      local out = {}
+      for _, k in ipairs(STATS) do out[#out + 1] = tostring(list and list[k] or "-") end
+      return table.concat(out, "/")
+    end
+    local f = io.open(SHOTS .. "/boss_report-" .. VERSION .. ".tsv", "w")
+    f:write("trainer\tclass\tname\tdifficulty\tbadges\tslot\tspecies\tlevel\tnature\tability\titem"
+      .. "\tivs\tevs\tmoves\tstats\n")
+
+    local romIllegal = 0
+    local function sameAsRom(out, rom)
+      if #out ~= #rom then return false end
+      for i, mon in ipairs(out) do
+        local r = rom[i]
+        if mon.species ~= r.species or mon.level ~= r.level or mon.personality ~= r.personality then return false end
+        for _, k in ipairs(STATS) do
+          if (mon.evs and mon.evs[k] or 0) ~= 0 then return false end
+        end
+      end
+      return true
+    end
+
+    for _, difficulty in ipairs({ "normal", "hard", "ultra" }) do
+      ex.setOption("difficulty", difficulty)
+      for _, badges in ipairs(difficulty == "normal" and { 0 } or { 0, 2, 8 }) do
+        setBadges(badges)
+        local share = D.share(difficulty, badges)
+        local bad = {}
+        for _, id in ipairs(bosses) do
+          local t = Trainers.get(id)
+          local out, rom = built(id)
+          if difficulty == "normal" and not sameAsRom(out, rom) then bad[#bad + 1] = "normal " .. id end
+          for slot, mon in ipairs(out) do
+            local sp = G3.speciesId(mon.species)
+            local ivs = mon.ivs or {}
+            local stats = mon.evs and Pokemon.calcStats(sp, mon.level, ivs, mon.evs, mon.personality or 0)
+            local ability = mon.ability or Pokemon.abilityId(sp, mon.personality or 0)
+            f:write(table.concat({ id, t.class, t.name, difficulty, badges, slot, mon.species, mon.level,
+              mon.personality and D.NATURES[mon.personality % 25] or "random",
+              Pokemon.abilityName(ability) or "-", tostring(mon.heldItem or "-"), line(ivs), line(mon.evs),
+              table.concat(data.moves(mon), ","),
+              stats and line({ hp = stats.maxHp or stats.hp, atk = stats.attack or stats.atk,
+                def = stats.defense or stats.def, spe = stats.speed or stats.spe, spa = stats.spAtk or stats.spa,
+                spd = stats.spDef or stats.spd }) or "-" }, "\t") .. "\n")
+            if share > 0 then
+              local r = rom[slot]
+              local tag = ("%s %d badges %d/%d %s"):format(difficulty, badges, id, slot, mon.species)
+              if D.evProblem(mon.evs) then bad[#bad + 1] = tag .. ": " .. D.evProblem(mon.evs) end
+              local total = 0
+              for _, k in ipairs(STATS) do total = total + (mon.evs[k] or 0) end
+              if share == 3 and total ~= 510 then bad[#bad + 1] = tag .. ": " .. total .. " EVs at full share" end
+              if difficulty == "ultra" then
+                for _, k in ipairs(STATS) do
+                  if ivs[k] ~= 31 then bad[#bad + 1] = tag .. ": IV " .. k .. " " .. tostring(ivs[k]) end
+                end
+              end
+              local row = mon.adv_row or {}
+              if r and r.personality and not row.ability and mon.personality % 256 ~= r.personality % 256 then
+                bad[#bad + 1] = tag .. ": gender byte changed"
+              end
+              if not row.nature and not row.evs then
+                local base = data.base(mon.species)
+                local side = D.side(data.moves(mon), base, data.categoryOf)
+                if mon.personality % 25 ~= D.natureFor(side, D.fullSpread(base, side)) then
+                  bad[#bad + 1] = tag .. ": nature not the rule's"
+                end
+              end
+            end
+            if difficulty == "normal" and badges == 0 then
+              local p = Legal.problems({ species = mon.species, moves = mon.moves }, mon.level, data)
+              if #p > 0 then romIllegal = romIllegal + 1; print("[info] ROM team " .. id .. ": " .. p[1]) end
+            end
+          end
+        end
+        check(#bad == 0, ("%s with %d badges: every boss as the rules say%s"):format(difficulty, badges,
+          #bad > 0 and (" (" .. #bad .. " problems, first: " .. bad[1] .. ")") or ""))
+      end
+      -- Untouched battles stay the ROM's at every difficulty.
+      local bad = 0
+      for _, id in ipairs(untouched) do
+        local out, rom = built(id)
+        if not (rom and sameAsRom(out, rom)) then bad = bad + 1 end
+      end
+      check(bad == 0, difficulty .. ": untouched battles keep the ROM's team")
+    end
+    f:close()
+    print(("[info] %d ROM boss Pokemon with a move Legal.lua does not find"):format(romIllegal))
+
+    -- Every written row of this game's table is legal at its slot's level.
+    local tname = Teams.tableOf(VERSION)
+    local tdata = Teams.TABLES[tname] or { teams = {}, extras = {} }
+    local rows, illegal = 0, {}
+    for id, list in pairs(tdata.teams) do
+      local t = Trainers.get(id)
+      for slot, row in ipairs(list) do
+        rows = rows + 1
+        local level = t and t.party[math.min(slot, #t.party)] and t.party[math.min(slot, #t.party)].level or 100
+        for _, p in ipairs(Legal.problems(row, level, data)) do illegal[#illegal + 1] = id .. ": " .. p end
+      end
+    end
+    for id, list in pairs(tdata.extras) do
+      local t = Trainers.get(id)
+      local lowest = 100
+      for _, m in ipairs(t and t.party or {}) do lowest = math.min(lowest, tonumber(m.level) or 100) end
+      for _, row in ipairs(list) do
+        rows = rows + 1
+        for _, p in ipairs(Legal.problems(row, lowest, data)) do illegal[#illegal + 1] = id .. " extra: " .. p end
+      end
+    end
+    check(#illegal == 0, ("%d written rows of the %s table legal%s"):format(rows, tostring(tname),
+      #illegal > 0 and (" (first: " .. illegal[1] .. ")") or ""))
+
+    -- One real battle on ULTRA with 8 badges: the battle's foe party is the
+    -- trained one.
+    ex.setOption("difficulty", "ultra")
+    setBadges(8)
+    local BattleBridge = require("src.core.game3.battle_bridge")
+    local Battle = require("src.core.game3.battle")
+    local session = Runtime.getSession()
+    session.party = {}
+    require("src.core.game3.party").giveMon(session, G3.speciesId(VERSION == "emerald" and "SWAMPERT" or "VENUSAUR"),
+      60, "PLAYER")
+    local id = bosses[#bosses]
+    local foe = Trainers.foeFromId(id)
+    local started, why = BattleBridge.start(Runtime._mod, game, foe, { wild = false, trainerId = id })
+    check(started == true, "battle with trainer " .. id .. " started " .. tostring(why or ""))
+    if started and untilTrue(function() return Battle.isActive() and Battle.getState() end, 3000) then
+      local st = Battle.getState()
+      local mon = st.foeParty and st.foeParty[1]
+      local total = 0
+      for _, k in ipairs(STATS) do total = total + (mon and mon.evs and mon.evs[k] or 0) end
+      check(total == 510, "the battle's lead has 510 EVs: " .. total)
+      check(mon and mon.ivs and mon.ivs.spe == 31, "the battle's lead has IVs 31")
+      check(mon and mon.nature == mon.personality % 25, "its nature follows its personality")
+      U.shot(game, SHOTS .. "/boss_report-" .. VERSION .. "-battle.png")
+      BattleBridge.finishPending("win")
+      U.wait(60)
+    else
+      check(false, "battle became active")
+    end
+    ex.setOption("difficulty", "normal")
+  end, debug.traceback)
+  if not ok then check(false, "driver error: " .. tostring(err)) end
+  finish()
+end

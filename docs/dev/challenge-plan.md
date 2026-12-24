@@ -146,6 +146,16 @@ Same rules as Crystal's `gleaming_difficulty`, with Gen 3's data:
 - Teams use only moves the species can learn in that game (level, TM, HM,
   tutor, egg), checked by a test like Gen 2's `src/Legal.lua`.
 - Bosses use their bag on Hard and Ultra (the native item code).
+- IVs on HARD go up towards 31 by the same badge share (Crystal raised
+  the DVs the same way); the nature is the one that fits the spread, as
+  on Crystal, from the first boss.
+- Seam (found in PRs 5 and 7): the `trainer.party` hook hands API 3 mods
+  portable records that cannot write EVs, IVs, a personality or a move a
+  ROM trainer lacks. Scaling and difficulty both work on
+  `Trainers.foeFromId` (`engine_internals`), which builds the team from
+  the ROM: scaling first (levels, evolutions, moves), then the difficulty
+  (written team at the raised levels, then EVs, IVs, natures). A written
+  ability is the slot in the personality's low bit.
 
 Boss tables (each one sent to gpicart as a table before it is coded):
 
