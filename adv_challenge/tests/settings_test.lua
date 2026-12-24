@@ -19,11 +19,11 @@ local function bucket()
   }
 end
 
--- The eight rows, in the page's order, with the plan's labels.
+-- The nine rows, in the page's order, with the plan's labels.
 local labels = {}
 for _, row in ipairs(Settings.ROWS) do labels[#labels + 1] = row.label end
 check(table.concat(labels, ",") ==
-  "TRAINER AI,DIFFICULTY,LEVEL SCALING,WILD SCALING,SCALE FROM,LEVEL CAP,EXP SHARE,EXP RATE",
+  "TRAINER AI,DIFFICULTY,TRAINER DEX,LEVEL SCALING,WILD SCALING,SCALE FROM,LEVEL CAP,EXP SHARE,EXP RATE",
   "rows in order: " .. table.concat(labels, ","))
 
 -- Defaults: IMPROVED, and the rest as the ROM plays.
@@ -31,6 +31,7 @@ local s = bucket()
 local all = Settings.all(s)
 check(all.trainerAi == "improved", "TRAINER AI defaults to IMPROVED")
 check(all.difficulty == "normal", "DIFFICULTY defaults to NORMAL")
+check(all.trainerDex == "regional", "TRAINER DEX defaults to REGIONAL")
 check(all.levelScaling == "off", "LEVEL SCALING defaults to OFF")
 check(all.levelCap == "off", "LEVEL CAP defaults to OFF")
 check(all.expShare == "game", "EXP SHARE defaults to GAME")

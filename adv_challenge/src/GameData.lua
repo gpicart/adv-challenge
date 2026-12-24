@@ -17,6 +17,10 @@ end
 -- (the engine's battle_bridge.lua count_badges).
 GameData.BADGE_FLAGS = { 0x820, 0x821, 0x822, 0x823, 0x824, 0x825, 0x826, 0x827 }
 
+-- The evolutions that are not by level (pret's EVO_* numbers).
+GameData.EVOLUTION_KINDS = { "friendship", "friendship", "friendship", [5] = "trade", [6] = "trade",
+  [7] = "stone", [15] = "beauty" }
+
 -- Each add* below puts its functions on `data`; `eng` is the engine's
 -- modules (engineModules).
 
@@ -163,6 +167,20 @@ local function addEvolutions(data, eng)
     return out
   end
 
+  -- How `from` evolves into `into`: the level, or nil and the kind of
+  -- evolution it is.
+  function data.evolvesAt(from, into)
+    for _, e in ipairs(Pokemon.evolutions(sid(from)) or {}) do
+      if tonumber(e.target) == sid(into) then
+        local kind = GameData.EVOLUTION_KINDS[e.method]
+        return not kind and tonumber(e.param) or nil, kind
+      end
+    end
+  end
+end
+
+local function addPreEvolutions(data, eng)
+  local G3, Pokemon, sid = eng.G3, eng.Pokemon, eng.sid
   local preCache
   function data.preEvolutions(species)
     if not preCache then
@@ -292,6 +310,7 @@ function GameData.new(find)
   addTypes(data, eng)
   addLevelMoves(data, eng)
   addEvolutions(data, eng)
+  addPreEvolutions(data, eng)
   addTaughtMoves(data, eng)
   addAbilities(data, eng)
   addRows(data, eng)

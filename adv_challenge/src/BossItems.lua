@@ -14,6 +14,9 @@
 --   * a written item, or the ROM's, stays, unless it is a small berry (Oran,
 --     Sitrus, Cheri...) from the third badge on.
 --
+--   * with adv_moves on, the items Gen 3 lacks are in too (Life Orb,
+--     Eviolite, Assault Vest...), one a team but for the Life Orb.
+--
 -- Two rounds, each Pokemon taking the first item still free: first the
 -- ones its species, a move or the way it fights calls for, so that a bulky
 -- Pokemon gets the Leftovers before a frail one; then, for who has none, the
@@ -34,8 +37,11 @@ BossItems.OF_TYPE = {
 }
 BossItems.OF_SPECIES = { PIKACHU = "LIGHT_BALL", CUBONE = "THICK_CLUB", MAROWAK = "THICK_CLUB" }
 
--- How many of a team may hold an item that suits them.
+-- How many of a team may hold an item that suits them, and the ones only
+-- one may.
 BossItems.SUITED = 2
+BossItems.ONCE = { EVIOLITE = true, ASSAULT_VEST = true, FOCUS_SASH = true, EXPERT_BELT = true,
+  WISE_GLASSES = true, MUSCLE_BAND = true, ROCKY_HELMET = true }
 
 -- On anyone, the best first.
 BossItems.EARLY = { "SITRUS_BERRY", "ORAN_BERRY", "LUM_BERRY", "PERSIM_BERRY", "CHESTO_BERRY", "PECHA_BERRY" }
@@ -58,7 +64,9 @@ local CRITICAL = set("SLASH", "KARATE_CHOP", "CROSS_CHOP", "CRABHAMMER", "LEAF_B
 -- Moves a Choice Band's lock spoils.
 local NOT_WITH_BAND = set("FAKE_OUT", "SELFDESTRUCT", "EXPLOSION", "COUNTER", "BIDE", "ENDEAVOR")
 
-BossItems.BAND_ATTACK, BossItems.BULK, BossItems.SLOW = 80, 230, 80
+local BLASTS = set("SELFDESTRUCT", "EXPLOSION")
+
+BossItems.BAND_ATTACK, BossItems.BULK, BossItems.SLOW, BossItems.FRAIL = 80, 230, 80, 220
 
 local function anyOf(moves, names)
   for _, move in ipairs(moves) do
@@ -114,10 +122,50 @@ local function isStrong(env)
   return (env.badges or 0) >= BossItems.STRONG_BADGES
 end
 
+local function countAttacks(moves, env)
+  local n = 0
+  for _, move in ipairs(moves) do
+    if (env.categoryOf(move) or "status") ~= "status" then n = n + 1 end
+  end
+  return n
+end
+
+-- adv_moves' items for who lives by its damage: three attacks, or two with
+-- a set-up or the Speed for them; a bulky one only with four.
+local function hitterItems(mon, moves, attacks, env)
+  local base, setsUp = env.base(mon.species) or {}, anyOf(moves, SETS_UP)
+  local hits = attacks >= 3 or (attacks == 2 and (setsUp or (base.spe or 0) >= 90))
+  if not hits or (attacks < 4 and BossItems.bulky(mon, env)) then return {} end
+  local out = {}
+  local bulk = (base.hp or 0) + (base.def or 0) + (base.spd or 0)
+  if setsUp and bulk < BossItems.FRAIL then out[1] = "FOCUS_SASH" end
+  out[#out + 1] = "LIFE_ORB"
+  if attacks >= 3 then out[#out + 1] = "EXPERT_BELT" end
+  out[#out + 1] = env.side(mon) == "spa" and "WISE_GLASSES" or "MUSCLE_BAND"
+  return out
+end
+
+-- adv_moves' items, the best first; none without it.
+function BossItems.modern(mon, env)
+  local out = {}
+  if not (env.itemExists and env.itemExists("LIFE_ORB")) then return out end
+  local moves, base = env.moves(mon) or {}, env.base(mon.species) or {}
+  local attacks, slow = countAttacks(moves, env), (base.spe or 0) <= BossItems.SLOW
+  if env.evolves and env.evolves(mon.species) then out[1] = "EVIOLITE" end
+  if attacks == 4 and slow and (base.hp or 0) >= 75 and not anyOf(moves, BLASTS) then
+    out[#out + 1] = "ASSAULT_VEST"
+  end
+  for _, item in ipairs(hitterItems(mon, moves, attacks, env)) do out[#out + 1] = item end
+  if slow and (base.def or 0) >= 110 then out[#out + 1] = "ROCKY_HELMET" end
+  return out
+end
+
 -- The first round: what its species, its moves and the way it fights call
 -- for, the best first.
 function BossItems.special(mon, env)
   local out, moves = {}, env.moves(mon) or {}
+  -- The item a NATIONAL row says suits it (src/national/Sets.lua).
+  local want = mon.adv_row and mon.adv_row.want
   local function addIf(cond, item)
     if cond and item then out[#out + 1] = item end
   end
@@ -126,7 +174,9 @@ function BossItems.special(mon, env)
   addIf(anyOf(moves, SLEEPS), "CHESTO_BERRY")
   addIf(anyOf(moves, DROPS_OWN_STATS), "WHITE_HERB")
   if strong then
-    addIf(bandUser(mon, moves, env), "CHOICE_BAND")
+    addIf((not want or want == "CHOICE_BAND") and bandUser(mon, moves, env), "CHOICE_BAND")
+    for _, item in ipairs(BossItems.modern(mon, env)) do out[#out + 1] = item end
+    addIf(want ~= "CHOICE_BAND", want)
     addIf(BossItems.bulky(mon, env), "LEFTOVERS")
     addIf(anyOf(moves, SETS_UP), "LUM_BERRY")
     addIf(anyOf(moves, CRITICAL), "SCOPE_LENS")
@@ -177,7 +227,7 @@ end
 local function choose(mon, items, used, most)
   for _, item in ipairs(items) do
     if mon.heldItem then return end
-    if (used[item] or 0) < most then
+    if (used[item] or 0) < (BossItems.ONCE[item] and 1 or most) then
       mon.heldItem, mon.heldItemId = item, nil
       used[item] = (used[item] or 0) + 1
     end

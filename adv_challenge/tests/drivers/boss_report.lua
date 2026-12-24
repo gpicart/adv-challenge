@@ -19,6 +19,12 @@
 --   * a boss with extras has six Pokemon on ULTRA and its `hard` ones on HARD;
 --   * one real battle on ULTRA starts with the trained team.
 -- Prints PASS/FAIL lines and quits with the count.
+--
+-- ADV_TRAINER_DEX=national does it with TRAINER DEX on NATIONAL
+-- (src/National.lua), to boss_report-<game>-national.tsv, and checks every
+-- Pokemon's moves too.
+local DEX = os.getenv("ADV_TRAINER_DEX") or "regional"
+local SUFFIX = DEX == "national" and "-national" or ""
 local VERSION = os.getenv("ADV_DRIVER_VERSION") or "?"
 local SHOTS = os.getenv("POKEPORT_SHOT_DIR") or "/tmp"
 
@@ -70,6 +76,7 @@ return function(game)
       end
       return data.badges() == n
     end
+    ex.setOption("trainerDex", DEX)
     check(setBadges(3), "badges read from the flags")
 
     -- The team the battle would get: built from the ROM (where the
@@ -121,11 +128,29 @@ return function(game)
       for _, k in ipairs(STATS) do out[#out + 1] = tostring(list and list[k] or "-") end
       return table.concat(out, "/")
     end
-    local f = io.open(SHOTS .. "/boss_report-" .. VERSION .. ".tsv", "w")
+    local f = io.open(SHOTS .. "/boss_report-" .. VERSION .. SUFFIX .. ".tsv", "w")
     f:write("trainer\tclass\tname\tdifficulty\tbadges\tslot\tspecies\tlevel\tnature\tability\titem"
       .. "\tivs\tevs\tmoves\tstats\n")
 
     local romIllegal = 0
+    -- NATIONAL: four moves (fewer only when it can have no more), each one
+    -- its own in the game or legal, and a taught one within the badges.
+    local function nationalProblem(id, mon, rom, badges)
+      local own, moves = {}, data.moves(mon)
+      local tm = ex.National.leaderTm({ game = VERSION, tableOf = Teams.tableOf }, id)
+      for _, r in ipairs(rom) do
+        for _, move in ipairs(r.species == mon.species and data.moves(r) or {}) do own[move] = true end
+      end
+      if #moves < 3 then return #moves .. " moves" end
+      for _, move in ipairs(moves) do
+        local how = Legal.how(mon.species, mon.level, move, data)
+        if not how and not own[move] then return "cannot have " .. move end
+        if how ~= "level" and not own[move] and move ~= tm
+          and data.move(move).power > ex.Sets.cap(badges) then
+          return move .. " too strong for " .. badges .. " badges"
+        end
+      end
+    end
     local function sameAsRom(out, rom)
       if #out ~= #rom then return false end
       for i, mon in ipairs(out) do
@@ -197,6 +222,10 @@ return function(game)
                 end
               end
               local row = mon.adv_row or {}
+              if row.want then
+                local problem = nationalProblem(id, mon, rom, badges)
+                if problem then bad[#bad + 1] = tag .. ": " .. problem end
+              end
               if r and r.personality and not row.ability and mon.personality % 256 ~= r.personality % 256 then
                 bad[#bad + 1] = tag .. ": gender byte changed"
               end
@@ -302,7 +331,7 @@ return function(game)
       check(mon and mon.nature == mon.personality % 25, "its nature follows its personality")
       check(mon and mon.level >= romLevel,
         ("scaled first: level %s (ROM %s)"):format(tostring(mon and mon.level), romLevel))
-      U.shot(game, SHOTS .. "/boss_report-" .. VERSION .. "-battle.png")
+      U.shot(game, SHOTS .. "/boss_report-" .. VERSION .. SUFFIX .. "-battle.png")
       BattleBridge.finishPending("win")
       U.wait(60)
     else

@@ -71,7 +71,7 @@ Agreed with the `adv_moves` thread (repository `gpicart/adv-moves`):
 | --- | --- | --- |
 | AI | TRAINER AI: GAME / IMPROVED / SHARP | IMPROVED |
 | Scaling | LEVEL SCALING: OFF / BOSSES / ALL, WILD SCALING: OFF / ON, SCALE FROM: PARTY / PARTY+BOX | OFF |
-| Difficulty | DIFFICULTY: NORMAL / HARD / ULTRA (Hard and Ultra force SHARP) | NORMAL |
+| Difficulty | DIFFICULTY: NORMAL / HARD / ULTRA (Hard and Ultra force SHARP), TRAINER DEX: REGIONAL / NATIONAL | NORMAL, REGIONAL |
 | Level cap | LEVEL CAP: OFF / ON | OFF |
 | Experience | EXP SHARE: GAME / GEN 6 / REDUCED, EXP RATE: 100% / 75% / 50% / 25% | GAME, 100% |
 
@@ -188,8 +188,8 @@ which singles and doubles both use):
   go through `awardFoe` and is left alone.
 
 New files: `src/ExpShare.lua` and `src/ExpRate.lua`, pure logic with their
-unit tests, and one step in `main.lua`. The page then has nine lines with
-CANCEL; the three OPTIONS screens show seven and scroll.
+unit tests, and one step in `main.lua`. The page then has ten lines with
+CANCEL (TRAINER DEX included); the three OPTIONS screens show seven and scroll.
 
 Checks: unit tests; a driver on Emerald, Ruby and FireRed with a wild and a
 trainer battle, one and two fighters, a double battle, an Exp. Share holder,
@@ -264,6 +264,23 @@ How the tables are written (approved by gpicart, 2026-12-24):
 - No extras for Wally in Mauville (his one Ralts) nor for Maxie and Tabitha
   in Mossdeep (a double battle takes three from each).
 
+TRAINER DEX NATIONAL (gpicart's pick: an option of its own, not a change to
+the teams there were; teams and lists approved as tables, 2026-12-24):
+
+- Bosses (`src/National.lua`, data in `src/national/Bosses.lua` and
+  `Sets.lua`): six species a boss in order, the ace last. The REGIONAL team
+  is built first and gives the size and the levels; then each slot takes the
+  NATIONAL species at the stage its level allows. Moves come from ladders by
+  species, "best/next/next": the first one it can know in the game being
+  played, with adv_moves or without, under the same power cap.
+- Ordinary trainers (`src/Foreign.lua`, `src/national/Classes.lua`): one in
+  three of a trainer's Pokemon changes for one of the class's list from out
+  of the game's dex, its own type first; never the last of two or more, nor
+  one with the ROM's own moves; the gym's type in a gym. The one more some
+  bring comes from the list too.
+- Items: the same rule; a species may name the item that suits it. With
+  adv_moves the bosses use its items on REGIONAL too, from the third badge.
+
 Emerald's leader rematches keep their ROM teams on NORMAL and follow the
 same rules on HARD and ULTRA.
 
@@ -283,6 +300,7 @@ same rules on HARD and ULTRA.
 | 10 | Difficulty | FireRed/LeafGreen boss table |
 | 10b | Difficulty | Held items for the bosses by rule (`src/BossItems.lua`); table to gpicart |
 | 11 | Difficulty | Ordinary trainers (`src/OrdinaryStep.lua`), `ordinary_report` |
+| 11a | Difficulty | TRAINER DEX: the NATIONAL teams and lists |
 | 11b | all | The bosses' bags, release, closing |
 | 12 | Level cap | LEVEL CAP row, ace tables for the three games, EXP and Rare Candy; the champion's ace for the whole League (the owner's pick); where: wraps of `Experience.apply` (only inside `Experience.awardFoe`) and `ItemUse.useRareCandy` |
 | 13 | Experience | EXP SHARE and EXP RATE rows, the award, the rest's line, driver, README |

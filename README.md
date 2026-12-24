@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 A harder game for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen): a trainer AI that plays better, level scaling, and the Hard and Ultra difficulties.
 
-Work in progress: TRAINER AI, LEVEL SCALING, WILD SCALING, SCALE FROM, LEVEL CAP, EXP SHARE, EXP RATE and DIFFICULTY (on the bosses) work. The plan is [docs/dev/challenge-plan.md](docs/dev/challenge-plan.md); how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
+Work in progress: TRAINER AI, LEVEL SCALING, WILD SCALING, SCALE FROM, LEVEL CAP, EXP SHARE, EXP RATE DIFFICULTY and TRAINER DEX work. The plan is [docs/dev/challenge-plan.md](docs/dev/challenge-plan.md); how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Options
 
@@ -14,6 +14,7 @@ OPTIONS has a CHALLENGE page, right after BATTLE OPTIONS. Its values belong to t
 | --- | --- | --- |
 | TRAINER AI | GAME / IMPROVED / SHARP | IMPROVED |
 | DIFFICULTY | NORMAL / HARD / ULTRA | NORMAL |
+| TRAINER DEX | REGIONAL / NATIONAL | REGIONAL |
 | LEVEL SCALING | OFF / BOSSES / ALL | OFF |
 | WILD SCALING | OFF / ON | OFF |
 | SCALE FROM | PARTY / PARTY+BOX | PARTY |
@@ -111,7 +112,8 @@ On HARD and ULTRA the bosses also have teams of their own, written for each game
 - ULTRA: six Pokemon for every boss.
 - Better moves, only ones the Pokemon can learn in that game. How strong a taught move may be grows with the badges: 60 power before the fifth, 80 before the eighth, any from there. Level-up moves, the moves the Pokemon has in the game and the TM a leader gives are always fine.
 - Held items: on HARD a third of the team holds one with no badge or one, two thirds with two, everyone from three on; on ULTRA everyone from the first boss. Before the third badge they are berries and the items that raise a type; from it on Leftovers, Choice Band, Scope Lens and the like too. An item that suits two of the team goes to both. No items of luck (Quick Claw, King's Rock, BrightPowder, Focus Band), but for Shedinja's BrightPowder.
-- They work the same with [adv_moves](https://github.com/gpicart/adv-moves) installed and without it.
+- With adv_moves installed, from the third badge they also use its items: Life Orb, Eviolite, Assault Vest, Focus Sash, Expert Belt, Muscle Band, Wise Glasses and Rocky Helmet, one of each a team (two Life Orbs at most).
+- The teams work with [adv_moves](https://github.com/gpicart/adv-moves) installed and without it.
 
 The other trainers change too, from your first badge on:
 
@@ -120,6 +122,15 @@ The other trainers change too, from your first badge on:
 - Better moves: level-up moves, and from the second badge one TM or HM attack at most, with the same power limit as the bosses. A Pokemon the game gives its own moves keeps them.
 - An item each: the one that raises its best attack's type, or a berry; from the fourth badge Leftovers for one that takes hits well. No items of luck.
 - EVs: on HARD a third of a full spread up to three badges, two thirds with four or five, all of it from six; on ULTRA all of it. Their IVs and natures stay the game's.
+
+### TRAINER DEX
+
+On HARD and ULTRA, which Pokemon the trainers may have. On NORMAL it does nothing.
+
+- REGIONAL: the teams above, close to the game's own.
+- NATIONAL: Pokemon of all three regions from the start of the game. Every boss has another team, built around a plan (rain, sun, set-up and sweep, walls that wear you down...), as many as on REGIONAL and at the same levels, and each Pokemon at the stage it can have at its level. One in three of the other trainers' Pokemon changes for one of another region that fits the trainer, never their last one, and always the gym's type in a gym; the ones some trainers bring besides come from there too.
+
+The power limit by badges, the items, the EVs and the exceptions below are the same on both.
 
 The rival's first battle is never changed. Wally in Mauville keeps his one Pokemon, and Maxie and Tabitha in Emerald's Mossdeep double battle their three each.
 

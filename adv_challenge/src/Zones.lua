@@ -85,6 +85,7 @@ local function addMaps(zones, env, trainers)
     end
     return count
   end)
+  function zones.mapOf(trainerId) return mapOf[trainerId] end
   function zones.isGym(map) return map:find("_GYM", 1, true) ~= nil end
   zones.maps = on
 end
@@ -112,6 +113,7 @@ end
 local function addUsed(zones, env, trainers)
   local names = env.classNames or {}
   local function nameOf(classId) return names[tonumber(classId)] end
+  zones.className = nameOf
   zones.usedBy = cached(function(classId)
     return readUsed(env, trainers, function(row) return nameOf(row.class) == nameOf(classId) end)
   end)
@@ -149,14 +151,17 @@ local function addLines(zones, env)
     return line[#line] or name
   end
 
+  function zones.inRegional(name) return inRegional(G3.speciesId(name)) end
+
   -- Could the player have this species in the dex by now?
   function zones.inDex(name)
     return PokedexData.isNationalUnlocked() or inRegional(G3.speciesId(name))
   end
 
-  -- What a species is at a level, for the Pokemon `mon` of a trainer.
-  function zones.grow(name, level, mon, seed)
-    local species = PokedexData.isNationalUnlocked() and all or regional
+  -- What a species is at a level, for the Pokemon `mon` of a trainer; on
+  -- NATIONAL (`anyDex`) by all its evolutions.
+  function zones.grow(name, level, mon, seed, anyDex)
+    local species = (anyDex or PokedexData.isNationalUnlocked()) and all or regional
     local id = env.Scaling.evolve(species, G3.speciesId(name), level, {
       everstone = mon.heldItem == "EVERSTONE", personality = mon.personality, seed = seed,
       stats = function(sp) return levels.stats(sp, level, mon) end,
