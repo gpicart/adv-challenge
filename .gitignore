@@ -1,0 +1,13 @@
+# gen1recomp at the pinned commit (tools/upstream.sh); never committed.
+.upstream
+
+# ROMs and anything extracted from them; never committed.
+*.gba
+*.gb
+*.gbc
+*.sav
+data/generated/
+mod_cache/
+
+# The Release files.
+dist/
