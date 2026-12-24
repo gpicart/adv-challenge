@@ -171,6 +171,18 @@ Boss tables (each one sent to gpicart as a table before it is coded):
 | Ruby/Sapphire | 8 leaders (Wallace 8th), Elite Four, Steven, May/Brendan, Wally, Maxie or Archie and their admins |
 | FireRed/LeafGreen | 8 leaders, Elite Four (both rounds), rival (all battles, 3 starters), Giovanni (3 battles) |
 
+How the tables are written (approved by gpicart, 2026-12-24):
+
+- HARD's size is the ROM's team plus the badges at that fight, up to six;
+  Brock and Ruby/Sapphire's Roxanne get one more, Ruby/Sapphire's Tate and
+  Liza stay at four. ULTRA has six.
+- A TM, tutor or egg move has at most 60 power before the fifth badge, 80
+  before the eighth, any from there (Crystal's cap; the higher of the ROM's
+  and adv_moves' power counts). Level-up moves are free. Exceptions: the
+  moves the ROM gives that Pokemon and the leader's own gym TM.
+- No extras for Wally in Mauville (his one Ralts) nor for Maxie and Tabitha
+  in Mossdeep (a double battle takes three from each).
+
 Emerald's leader rematches keep their ROM teams on NORMAL and follow the
 same rules on HARD and ULTRA.
 
@@ -185,9 +197,10 @@ same rules on HARD and ULTRA.
 | 5 | Scaling | Trainer levels, evolve and moves on the way, SCALE FROM for trainers |
 | 6 | Scaling | WILD SCALING (SCALE FROM read as for trainers); where: a wrap of `BattleBridge.startWild` |
 | 7 | Difficulty | Rules (EVs, natures, IVs, items, legality test), boss lists per game, `boss_report` |
-| 8 | Difficulty | Emerald boss table |
+| 8 | Difficulty | Emerald boss table (PRs 8, 9 and 10 went in one pull request) |
 | 9 | Difficulty | Ruby/Sapphire boss table |
 | 10 | Difficulty | FireRed/LeafGreen boss table |
+| 10b | Difficulty | Held items for the bosses: more of them, by badges; table to gpicart first |
 | 11 | all | Ordinary trainers, bags, README, release, closing |
 | 12 | Level cap | LEVEL CAP row, ace tables for the three games, EXP and Rare Candy; the champion's ace for the whole League (the owner's pick); where: wraps of `Experience.apply` (only inside `Experience.awardFoe`) and `ItemUse.useRareCandy` |
 

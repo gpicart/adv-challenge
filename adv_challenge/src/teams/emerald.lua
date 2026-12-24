@@ -2,16 +2,298 @@
 -- "Difficulty"): the 8 leaders (Juan 8th), the Elite Four, Wallace,
 -- May/Brendan, Wally, Maxie, Archie, their admins and Steven at Meteor
 -- Falls (PR 8).
--- Each table is sent to gpicart as a table before it is coded.
+-- gpicart approved every team as a table (2026-12-24).
 --
--- Keyed by the game's trainer id.  `teams`: rows in slot order that replace
--- the ROM's team; `extras`: the Pokemon a team gets beyond its own (on ULTRA
--- up to six, on HARD the rows marked `hard = true`).  A row:
---   { species = "SWAMPERT", moves = { "SURF", "EARTHQUAKE" }, item = "LEFTOVERS",
---     ability = "TORRENT", nature = "RELAXED", evs = { hp = 252, def = 252, spd = 6 } }
--- Only `species` is needed (src/Teams.lua).  Every row must pass
--- src/Legal.lua (tests/drivers/boss_report.lua checks them on a real boot).
-return {
-  teams = {},
-  extras = {},
+-- Rows are written with src/teams/Rows.lua: team(ids, rows) replaces the
+-- ROM's team, extras(ids, rows) adds to it.  The comment over a boss says how
+-- many badges the player has at that fight: it sets how strong a taught move
+-- may be (docs/dev/challenge-plan.md, "Difficulty").
+local boss = require((...):gsub("emerald$", "Rows")).new()
+local team, extras, mon, H = boss.team, boss.addTo, boss.mon, boss.HARD
+
+-- ROXANNE (0 badges)
+team({265}, {
+  mon("GEODUDE", { "ROCK_THROW", "ROCK_TOMB", "DEFENSE_CURL", "MUD_SLAP" }),
+  mon("GEODUDE", { "ROCK_TOMB", "ROLLOUT", "DEFENSE_CURL", "TACKLE" }),
+  mon("NOSEPASS", { "ROCK_TOMB", "MAGNITUDE", "THUNDER_WAVE", "HARDEN" },
+    { item = "ORAN_BERRY", ability = "STURDY" }),
+})
+extras({265}, {
+  mon("ARON", { "TACKLE", "ROCK_TOMB", "MUD_SLAP", "HARDEN" }, { ability = "STURDY" }),
+  mon("LILEEP", { "BULLET_SEED", "ASTONISH", "RECOVER", "MUD_SLAP" }),
+  mon("ANORITH", { "ROCK_TOMB", "WATER_PULSE", "FURY_CUTTER", "HARDEN" }),
+})
+
+-- BRAWLY (1 badge)
+team({266}, {
+  mon("MACHOP", { "KARATE_CHOP", "ROCK_TOMB", "BULK_UP", "LOW_KICK" }),
+  mon("MEDITITE", { "FAKE_OUT", "ROCK_SMASH", "CONFUSION", "BULK_UP" }),
+  mon("MAKUHITA", { "FAKE_OUT", "ARM_THRUST", "VITAL_THROW", "BULK_UP" },
+    { item = "SITRUS_BERRY", ability = "THICK_FAT" }),
+})
+extras({266}, {
+  mon("MACHOP", { "KARATE_CHOP", "SEISMIC_TOSS", "FOCUS_ENERGY", "ROCK_TOMB" }, H),
+  mon("HERACROSS", { "ROCK_SMASH", "ROCK_TOMB", "ENDURE", "FLAIL" }),
+  mon("MEDITITE", { "CONFUSION", "ROCK_TOMB", "SEISMIC_TOSS", "DETECT" }),
+})
+
+-- WATTSON (2 badges)
+team({267}, {
+  mon("VOLTORB", { "SHOCK_WAVE", "ROLLOUT", "SCREECH", "SELFDESTRUCT" }),
+  mon("ELECTRIKE", { "SPARK", "QUICK_ATTACK", "THUNDER_WAVE", "HOWL" }),
+  mon("MAGNETON", { "SHOCK_WAVE", "THUNDER_WAVE", "SONICBOOM", "SUPERSONIC" }),
+  mon("MANECTRIC", { "SPARK", "QUICK_ATTACK", "HOWL", "THUNDER_WAVE" }, { item = "SITRUS_BERRY" }),
+})
+extras({267}, {
+  mon("MINUN", { "SPARK", "QUICK_ATTACK", "THUNDER_WAVE", "WISH" }, H),
+  mon("PLUSLE", { "SPARK", "QUICK_ATTACK", "THUNDER_WAVE", "SUBSTITUTE" }, H),
+})
+
+-- FLANNERY (3 badges)
+team({268}, {
+  mon("NUMEL", { "OVERHEAT", "MAGNITUDE", "ROCK_TOMB", "SUNNY_DAY" }),
+  mon("SLUGMA", { "OVERHEAT", "ROCK_THROW", "YAWN", "LIGHT_SCREEN" }),
+  mon("CAMERUPT", { "OVERHEAT", "MAGNITUDE", "ROCK_TOMB", "SUNNY_DAY" }),
+  mon("TORKOAL", { "OVERHEAT", "BODY_SLAM", "SUNNY_DAY", "PROTECT" }, { item = "WHITE_HERB" }),
+})
+extras({268}, {
+  mon("VULPIX", { "OVERHEAT", "WILL_O_WISP", "CONFUSE_RAY", "QUICK_ATTACK" }, H),
+  mon("HOUNDOUR", { "OVERHEAT", "PURSUIT", "ROAR", "HOWL" }, H),
+})
+
+-- NORMAN (4 badges)
+team({269}, {
+  mon("SPINDA", { "DIZZY_PUNCH", "PSYBEAM", "HYPNOSIS", "ENCORE" }),
+  mon("VIGOROTH", { "SLASH", "FACADE", "BULK_UP", "ENCORE" }),
+  mon("LINOONE", { "HEADBUTT", "FACADE", "FURY_SWIPES", "SAND_ATTACK" }, { item = "SITRUS_BERRY" }),
+  mon("SLAKING", { "FACADE", "FAINT_ATTACK", "COUNTER", "YAWN" }, { item = "SILK_SCARF" }),
+})
+extras({269}, {
+  mon("ZANGOOSE", { "SLASH", "QUICK_ATTACK", "SWORDS_DANCE", "FURY_CUTTER" }, H),
+  mon("KECLEON", { "SWIFT", "SHOCK_WAVE", "THUNDER_WAVE", "THIEF" }, H),
+})
+
+-- WINONA (5 badges)
+team({270}, {
+  mon("SWABLU", { "AERIAL_ACE", "SING", "FURY_ATTACK", "SAFEGUARD" }),
+  mon("TROPIUS", { "SUNNY_DAY", "SOLARBEAM", "AERIAL_ACE", "STOMP" }),
+  mon("PELIPPER", { "WATER_PULSE", "AERIAL_ACE", "PROTECT", "SUPERSONIC" }),
+  mon("SKARMORY", { "STEEL_WING", "AERIAL_ACE", "DRILL_PECK", "TOXIC" }),
+  mon("ALTARIA", { "DRAGON_CLAW", "EARTHQUAKE", "AERIAL_ACE", "SING" }, { item = "SITRUS_BERRY" }),
+})
+extras({270}, {
+  mon("SWELLOW", { "AERIAL_ACE", "QUICK_ATTACK", "FACADE", "STEEL_WING" }, { ability = "GUTS", hard = true }),
+})
+
+-- TATE & LIZA (6 badges, double battle)
+extras({271}, {
+  mon("MEDICHAM", { "HI_JUMP_KICK", "FAKE_OUT", "ROCK_SLIDE", "SHADOW_BALL" }, H),
+  mon("GRUMPIG", { "PSYBEAM", "SHADOW_BALL", "CONFUSE_RAY", "CALM_MIND" }, H),
+})
+
+-- JUAN (7 badges)
+team({272}, {
+  mon("LUVDISC", { "WATER_PULSE", "ATTRACT", "SWEET_KISS", "FLAIL" }),
+  mon("WHISCASH", { "EARTHQUAKE", "WATER_PULSE", "AMNESIA", "RAIN_DANCE" }),
+  mon("SEALEO", { "AURORA_BEAM", "WATER_PULSE", "BODY_SLAM", "ENCORE" }),
+  mon("CRAWDAUNT", { "CRABHAMMER", "KNOCK_OFF", "SWORDS_DANCE", "BRICK_BREAK" }),
+  mon("KINGDRA", { "WATER_PULSE", "ICE_BEAM", "DRAGONBREATH", "REST" }, { item = "CHESTO_BERRY" }),
+})
+extras({272}, {
+  mon("STARMIE", { "BUBBLEBEAM", "SWIFT", "CONFUSE_RAY", "RECOVER" }, H),
+})
+
+-- RIVAL, RUSTBORO (1 badge): the third Pokemon of their Route 110 team
+-- joins on HARD.
+local rustboroCommon = {
+  mon("ZIGZAGOON", { "TACKLE", "TAIL_WHIP", "SAND_ATTACK", "PURSUIT" }),
+  mon("TAILLOW", { "WING_ATTACK", "QUICK_ATTACK", "FOCUS_ENERGY", "GROWL" }),
+  mon("SHROOMISH", { "ABSORB", "STUN_SPORE", "LEECH_SEED", "TACKLE" }),
 }
+local function withFirst(first)
+  local out = { first }
+  for _, row in ipairs(rustboroCommon) do out[#out + 1] = row end
+  return out
+end
+team({592, 768}, {  -- player Treecko: rival Torchic
+  mon("LOTAD", { "WATER_GUN", "ABSORB", "ASTONISH", "GROWL" }),
+  mon("TORCHIC", { "EMBER", "SCRATCH", "FOCUS_ENERGY", "COUNTER" }, { item = "ORAN_BERRY" }),
+})
+extras({592, 768}, withFirst(mon("WINGULL", { "WATER_GUN", "GUST", "SUPERSONIC", "GROWL" }, H)))
+team({593, 600}, {  -- player Mudkip: rival Treecko
+  mon("WINGULL", { "WATER_GUN", "GUST", "SUPERSONIC", "GROWL" }),
+  mon("TREECKO", { "ABSORB", "QUICK_ATTACK", "LEECH_SEED", "DRAGONBREATH" }, { item = "ORAN_BERRY" }),
+})
+extras({593, 600}, withFirst(mon("SLUGMA", { "EMBER", "SMOG", "YAWN", "ACID_ARMOR" }, H)))
+team({599}, {  -- player Torchic: rival Mudkip (Brendan)
+  mon("SLUGMA", { "EMBER", "SMOG", "YAWN", "ACID_ARMOR" }),
+  mon("MUDKIP", { "WATER_GUN", "MUD_SLAP", "TACKLE", "CURSE" }, { item = "ORAN_BERRY" }),
+})
+team({769}, {  -- player Torchic: rival Mudkip (May)
+  mon("TORKOAL", { "EMBER", "SMOG", "CURSE", "YAWN" }),
+  mon("MUDKIP", { "WATER_GUN", "MUD_SLAP", "TACKLE", "CURSE" }, { item = "ORAN_BERRY" }),
+})
+extras({599, 769}, withFirst(mon("LOTAD", { "WATER_GUN", "ABSORB", "ASTONISH", "GROWL" }, H)))
+
+-- RIVAL, ROUTE 110 (2 badges)
+local r110 = {
+  mon("ZIGZAGOON", { "HEADBUTT", "SAND_ATTACK", "TAIL_WHIP", "PURSUIT" }, H),
+  mon("TAILLOW", { "WING_ATTACK", "QUICK_ATTACK", "FOCUS_ENERGY", "AERIAL_ACE" }, H),
+  mon("SHROOMISH", { "MEGA_DRAIN", "STUN_SPORE", "LEECH_SEED", "TACKLE" }),
+}
+extras({521, 524, 527, 530, 533, 536}, r110)
+local wingull18 = mon("WINGULL", { "WATER_GUN", "WING_ATTACK", "SUPERSONIC", "GUST" })
+local slugma18 = mon("SLUGMA", { "EMBER", "ROCK_THROW", "YAWN", "SMOG" })
+local lombre18 = mon("LOMBRE", { "WATER_GUN", "ABSORB", "ASTONISH", "LEECH_SEED" })
+local grovyle20 = mon("GROVYLE", { "ABSORB", "QUICK_ATTACK", "FURY_CUTTER", "DRAGONBREATH" }, { item = "ORAN_BERRY" })
+local combusken20 = mon("COMBUSKEN", { "EMBER", "DOUBLE_KICK", "PECK", "SAND_ATTACK" }, { item = "ORAN_BERRY" })
+local marshtomp20 = mon("MARSHTOMP", { "MUD_SHOT", "WATER_GUN", "ROCK_TOMB", "CURSE" }, { item = "ORAN_BERRY" })
+team({521}, { slugma18, wingull18, grovyle20 })
+team({530}, { wingull18, slugma18, grovyle20 })
+team({524, 533}, { wingull18, lombre18, combusken20 })
+team({527, 536}, { lombre18, slugma18, marshtomp20 })
+
+-- RIVAL, ROUTE 119 (5 badges)
+local r119 = {
+  mon("TROPIUS", { "RAZOR_LEAF", "STOMP", "SUNNY_DAY", "GROWTH" }, H),
+  mon("LINOONE", { "HEADBUTT", "FURY_SWIPES", "SHADOW_BALL", "SAND_ATTACK" }, H),
+  mon("SWELLOW", { "AERIAL_ACE", "QUICK_ATTACK", "STEEL_WING", "FOCUS_ENERGY" }, H),
+}
+extras({522, 525, 528, 531, 534, 537}, r119)
+local pelipper29 = mon("PELIPPER", { "WATER_PULSE", "WING_ATTACK", "SUPERSONIC", "PROTECT" })
+local slugma29 = mon("SLUGMA", { "EMBER", "ROCK_SLIDE", "AMNESIA", "YAWN" })
+local lombre29 = mon("LOMBRE", { "WATER_PULSE", "GIGA_DRAIN", "FAKE_OUT", "FURY_SWIPES" })
+local grovyle31 = mon("GROVYLE", { "LEAF_BLADE", "QUICK_ATTACK", "DRAGONBREATH", "SCREECH" },
+  { item = "SITRUS_BERRY" })
+local combusken31 = mon("COMBUSKEN", { "EMBER", "DOUBLE_KICK", "BULK_UP", "PECK" }, { item = "SITRUS_BERRY" })
+local marshtomp31 = mon("MARSHTOMP", { "MUD_SHOT", "WATER_PULSE", "ROCK_SLIDE", "TAKE_DOWN" },
+  { item = "SITRUS_BERRY" })
+team({522}, { slugma29, pelipper29, grovyle31 })
+team({531}, { slugma29, lombre29, grovyle31 })
+team({525, 534}, { pelipper29, lombre29, combusken31 })
+team({528, 537}, { lombre29, slugma29, marshtomp31 })
+
+-- RIVAL, LILYCOVE (6 badges)
+local lily = {
+  mon("LINOONE", { "HEADBUTT", "FURY_SWIPES", "SHADOW_BALL", "SAND_ATTACK" }, H),
+  mon("SWELLOW", { "AERIAL_ACE", "QUICK_ATTACK", "FACADE", "STEEL_WING" }, { ability = "GUTS", hard = true }),
+}
+extras({661, 662, 663, 664, 665, 666}, lily)
+local tropius31 = mon("TROPIUS", { "MAGICAL_LEAF", "STOMP", "AERIAL_ACE", "GROWTH" })
+local slugma32 = mon("SLUGMA", { "EMBER", "ROCK_SLIDE", "AMNESIA", "YAWN" })
+local pelipper32 = mon("PELIPPER", { "WATER_PULSE", "AERIAL_ACE", "SUPERSONIC", "PROTECT" })
+local ludicolo32 = mon("LUDICOLO", { "WATER_PULSE", "GIGA_DRAIN", "FAKE_OUT", "LEECH_SEED" })
+local grovyle34 = mon("GROVYLE", { "LEAF_BLADE", "QUICK_ATTACK", "DRAGONBREATH", "SCREECH" },
+  { item = "SITRUS_BERRY" })
+local combusken34 = mon("COMBUSKEN", { "EMBER", "BRICK_BREAK", "BULK_UP", "AERIAL_ACE" }, { item = "SITRUS_BERRY" })
+local marshtomp34 = mon("MARSHTOMP", { "MUD_SHOT", "WATER_PULSE", "ROCK_SLIDE", "TAKE_DOWN" },
+  { item = "SITRUS_BERRY" })
+team({661, 664}, { tropius31, slugma32, pelipper32, grovyle34 })
+team({662, 665}, { tropius31, pelipper32, ludicolo32, combusken34 })
+team({663, 666}, { tropius31, ludicolo32, slugma32, marshtomp34 })
+
+-- WALLY
+team({656}, {
+  mon("RALTS", { "CONFUSION", "DOUBLE_TEAM", "GROWL", "TELEPORT" }),
+})
+extras({519, 657, 658, 659, 660}, {
+  mon("AZUMARILL", { "DOUBLE_EDGE", "WATERFALL", "ROLLOUT", "DEFENSE_CURL" },
+    { ability = "HUGE_POWER", hard = true }),
+})
+
+-- TEAM MAGMA
+team({597}, {  -- Tabitha, Mt. Chimney (3 badges)
+  mon("NUMEL", { "EMBER", "TACKLE", "GROWL", "DEFENSE_CURL" }),
+  mon("POOCHYENA", { "BITE", "HOWL", "POISON_FANG", "SAND_ATTACK" }),
+  mon("NUMEL", { "EMBER", "MAGNITUDE", "TACKLE", "GROWL" }),
+  mon("ZUBAT", { "WING_ATTACK", "BITE", "SUPERSONIC", "ASTONISH" }),
+})
+extras({597}, {
+  mon("KOFFING", { "SMOG", "TACKLE", "POISON_GAS", "WILL_O_WISP" }, H),
+  mon("SLUGMA", { "EMBER", "ROCK_THROW", "YAWN", "SMOG" }, H),
+})
+team({602}, {  -- Maxie, Mt. Chimney (3 badges)
+  mon("MIGHTYENA", { "BITE", "SAND_ATTACK", "POISON_FANG", "HOWL" }),
+  mon("ZUBAT", { "WING_ATTACK", "BITE", "SUPERSONIC", "ASTONISH" }),
+  mon("CAMERUPT", { "EMBER", "MAGNITUDE", "ROCK_TOMB", "FOCUS_ENERGY" }, { item = "SITRUS_BERRY" }),
+})
+extras({602}, {
+  mon("KOFFING", { "SLUDGE", "SMOG", "SCREECH", "WILL_O_WISP" }, H),
+  mon("SLUGMA", { "EMBER", "ROCK_THROW", "YAWN", "SMOG" }, H),
+  mon("GRIMER", { "SLUDGE", "MINIMIZE", "DISABLE", "MUD_SLAP" }, H),
+})
+extras({732}, {  -- Tabitha, Magma Hideout (6 badges)
+  mon("KOFFING", { "SLUDGE", "SMOKESCREEN", "SHOCK_WAVE", "WILL_O_WISP" }, H),
+  mon("SLUGMA", { "EMBER", "ROCK_SLIDE", "YAWN", "LIGHT_SCREEN" }, H),
+})
+extras({601}, {  -- Maxie, Magma Hideout (6 badges)
+  mon("WEEZING", { "SLUDGE", "WILL_O_WISP", "SELFDESTRUCT", "SMOKESCREEN" }, H),
+  mon("HOUNDOOM", { "EMBER", "BITE", "ROAR", "WILL_O_WISP" }, H),
+  mon("TORKOAL", { "FLAMETHROWER", "BODY_SLAM", "CURSE", "PROTECT" }, H),
+})
+
+-- TEAM AQUA
+extras({32}, {  -- Shelly, Weather Institute (5 badges)
+  mon("GOLBAT", { "WING_ATTACK", "FAINT_ATTACK", "SUPERSONIC", "TOXIC" }, H),
+  mon("WAILMER", { "WATER_PULSE", "ROLLOUT", "REST", "ASTONISH" }, H),
+  mon("TENTACOOL", { "WATER_PULSE", "ACID", "CONFUSE_RAY", "RAPID_SPIN" }, H),
+  mon("SPHEAL", { "AURORA_BEAM", "WATER_PULSE", "ROCK_TOMB", "ICE_BALL" }, H),
+})
+extras({30}, {  -- Matt, Aqua Hideout (6 badges)
+  mon("SHARPEDO", { "BITE", "WATER_PULSE", "SLASH", "TAUNT" }, H),
+  mon("WAILMER", { "WATER_PULSE", "ROLLOUT", "REST", "ASTONISH" }, H),
+  mon("TENTACRUEL", { "BUBBLEBEAM", "AURORA_BEAM", "CONFUSE_RAY", "TOXIC" }, H),
+  mon("CRAWDAUNT", { "KNOCK_OFF", "BUBBLEBEAM", "SWORDS_DANCE", "BRICK_BREAK" }, H),
+})
+extras({33}, {  -- Shelly, Seafloor Cavern (7 badges)
+  mon("TENTACRUEL", { "BUBBLEBEAM", "AURORA_BEAM", "CONFUSE_RAY", "TOXIC" }, H),
+  mon("CRAWDAUNT", { "WATERFALL", "KNOCK_OFF", "SWORDS_DANCE", "BRICK_BREAK" }, H),
+  mon("SEALEO", { "AURORA_BEAM", "WATER_PULSE", "ENCORE", "REST" }, H),
+  mon("WAILMER", { "WATER_PULSE", "ROLLOUT", "REST", "ASTONISH" }, H),
+})
+extras({34}, {  -- Archie, Seafloor Cavern (7 badges)
+  mon("WAILORD", { "WATERFALL", "ROLLOUT", "CURSE", "REST" }, H),
+  mon("TENTACRUEL", { "BUBBLEBEAM", "AURORA_BEAM", "CONFUSE_RAY", "TOXIC" }, H),
+  mon("CRAWDAUNT", { "WATERFALL", "KNOCK_OFF", "SWORDS_DANCE", "BRICK_BREAK" }, H),
+})
+
+-- LEADER REMATCHES (after the champion, 8 badges): the ROM's team, filled to six
+extras({770, 771, 772}, {
+  mon("RELICANTH", { "WATERFALL", "ROCK_SLIDE", "EARTHQUAKE", "YAWN" }, H),
+  mon("AGGRON", { "ROCK_SLIDE", "EARTHQUAKE", "IRON_TAIL", "PROTECT" }, H),
+})
+extras({774, 775, 776}, {
+  mon("BRELOOM", { "MACH_PUNCH", "BRICK_BREAK", "LEECH_SEED", "STUN_SPORE" }, H),
+  mon("HERACROSS", { "BRICK_BREAK", "ROCK_SLIDE", "EARTHQUAKE", "BULK_UP" }, H),
+})
+extras({778, 779, 780}, {
+  mon("MINUN", { "THUNDERBOLT", "THUNDER_WAVE", "QUICK_ATTACK", "WISH" }, H),
+  mon("PLUSLE", { "THUNDERBOLT", "THUNDER_WAVE", "QUICK_ATTACK", "SUBSTITUTE" }, H),
+})
+extras({782, 783}, {
+  mon("NINETALES", { "OVERHEAT", "FLAMETHROWER", "WILL_O_WISP", "CONFUSE_RAY" }, H),
+  mon("HOUNDOOM", { "FLAMETHROWER", "BITE", "WILL_O_WISP", "SUNNY_DAY" }, H),
+})
+extras({786, 787, 788}, {
+  mon("ZANGOOSE", { "CRUSH_CLAW", "BRICK_BREAK", "SWORDS_DANCE", "QUICK_ATTACK" }, H),
+  mon("EXPLOUD", { "BODY_SLAM", "EARTHQUAKE", "FLAMETHROWER", "ICE_BEAM" }, H),
+})
+extras({790}, {
+  mon("SWELLOW", { "AERIAL_ACE", "FACADE", "STEEL_WING", "QUICK_ATTACK" }, { ability = "GUTS", hard = true }),
+})
+extras({794}, {
+  mon("GRUMPIG", { "PSYCHIC", "SHADOW_BALL", "CALM_MIND", "CONFUSE_RAY" }, H),
+})
+extras({798, 799}, {
+  mon("STARMIE", { "SURF", "PSYCHIC", "THUNDERBOLT", "RECOVER" }, H),
+})
+
+-- ELITE FOUR (8 badges)
+extras({261}, { mon("SHARPEDO", { "CRUNCH", "SURF", "EARTHQUAKE", "SLASH" }, { item = "SCOPE_LENS", hard = true }) })
+extras({262}, {
+  mon("SHEDINJA", { "SHADOW_BALL", "AERIAL_ACE", "CONFUSE_RAY", "TOXIC" }, { item = "BRIGHTPOWDER", hard = true }),
+})
+extras({263}, { mon("LAPRAS", { "ICE_BEAM", "SURF", "THUNDERBOLT", "CONFUSE_RAY" }, H) })
+extras({264}, { mon("DRAGONITE", { "DRAGON_CLAW", "AERIAL_ACE", "EARTHQUAKE", "THUNDERBOLT" }, H) })
+
+return boss
