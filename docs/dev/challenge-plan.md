@@ -222,6 +222,12 @@ a Lucky Egg, a fainted Pokemon, an Egg, and LEVEL CAP on.
   `Switches.damage` the weather, the screens and the abilities that stop an
   attack. Simulated on SHARP: knock-outs passed up 232 to 21 in 2,134
   battles; the 14 tactics together win 87% (83% before).
+- `Switches`, STUCK (SHARP, single battles): when no attack the Pokemon may
+  use now (`Engine.moveLimitations`: PP, Choice Band, Taunt, Disable) does a
+  twentieth of the player's HP, a bench Pokemon that takes a quarter and
+  lives through the hit comes in. Simulated: turns stuck that way 254 to 160
+  in 3,254 battles (70 of the 160 are one Pokemon held by Ingrain), and 43
+  to 12 in 255 boss battles on ULTRA. Wins stay level.
 - NATIONAL's Steven is the sand team, from Tyranitar's Sand Stream.
 
 ## Difficulty

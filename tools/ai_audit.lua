@@ -467,8 +467,8 @@ local function sayStats(challenge, level)
   local function stats(name) return challenge and challenge[name] and challenge[name]() end
   local sw, hs, sc = stats("switchStats"), stats("healStats"), stats("screenStats")
   if sw then
-    say("stats switches %s: threat %d, no touch %d, replacements %d (%d other than the game's)", level,
-      sw.threat or 0, sw.notouch or 0, sw.replaced or 0, sw.changed or 0)
+    say("stats switches %s: threat %d, no touch %d, stuck %d, replacements %d (%d other than the game's)", level,
+      sw.threat or 0, sw.notouch or 0, sw.stuck or 0, sw.replaced or 0, sw.changed or 0)
   end
   if hs then
     say("stats heals %s: kept to finish %d, kept as wasted %d", level, hs.finish or 0, hs.wasted or 0)
