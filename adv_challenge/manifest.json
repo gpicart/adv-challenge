@@ -11,7 +11,7 @@
   "games": ["gen3"],
   "priority": 100,
   "dependencies": [],
-  "optional_dependencies": ["adv_split"],
+  "optional_dependencies": ["adv_moves"],
   "conflicts": [],
   "permissions": ["engine_internals"],
   "description": "A harder game for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen): a trainer AI that plays better, level scaling, and the Hard and Ultra difficulties, picked per save on the CHALLENGE page of OPTIONS. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."

@@ -9,7 +9,7 @@
 # The mod's folder (every top-level folder holding a manifest.json) is copied
 # into .upstream/mods/ for the run and taken out after it; extra folders
 # (another mod, unpacked from its own Release, never committed here) are
-# installed beside it the same way.  Shared as it is with gpicart/adv-split.
+# installed beside it the same way.  Shared as it is with gpicart/adv-moves.
 #
 # Environment:
 #   VERSION          the game to boot: emerald (default), firered or
