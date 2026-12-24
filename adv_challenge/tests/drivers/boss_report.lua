@@ -49,7 +49,7 @@ return function(game)
     local ex = game.mods and game.mods.exports and game.mods.exports.adv_challenge
     if not check(ex and ex.gameData and ex.setOption, "adv_challenge exports") then return end
     local data = ex.gameData()
-    local D, Teams, Legal, Bosses = ex.Difficulty, ex.Teams, ex.Legal, ex.Bosses
+    local D, Teams, Legal, Bosses = ex.Difficulty, ex.Teams, ex.Legal, ex.bosses()
     check(data.game() == VERSION, "game id " .. tostring(data.game()))
 
     local ModRuntime = require("src.mods.Runtime")
@@ -88,8 +88,8 @@ return function(game)
     local bosses, untouched = {}, {}
     for _, id in ipairs(ids) do
       local t = Trainers.get(id)
-      if t and #t.party > 0 and Bosses.isBoss(id, t.class) then
-        if Bosses.untouched(id, t.class) then untouched[#untouched + 1] = id else bosses[#bosses + 1] = id end
+      if t and #t.party > 0 and Bosses:isBoss(id, t.class) then
+        if Bosses:untouched(id) then untouched[#untouched + 1] = id else bosses[#bosses + 1] = id end
       end
     end
     check(#bosses > 0, #bosses .. " bosses, " .. #untouched .. " untouched")
