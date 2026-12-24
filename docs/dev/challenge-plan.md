@@ -111,6 +111,12 @@ The Gen 2 rules, unchanged:
   Gen 2's fixed levels) and learn up to two level moves met on the way.
 - SCALE FROM: PARTY / PARTY+BOX, where the three highest levels come from (the party alone, or the party and the PC boxes), as on Crystal.
 - Nothing is stored; it is computed when the battle starts.
+- Where (found in PR 5): API 3's `trainer.party` records cannot take a new
+  move, EVs, IVs or a personality for a Gen 3 ROM trainer, so the team is
+  changed where the engine builds it, `Trainers.foeFromId`
+  (`src/core/game3/scripting/trainers.lua`), wrapped once by the mod:
+  scaling first, then the difficulty on the raised team. The Frontier,
+  Tents, Trainer Hill and Trainer Tower build their teams elsewhere.
 - Bosses per game come from the difficulty tables, else from a short list of trainer classes (leaders, Elite Four,
   champion, rival, team bosses and admins).
 
@@ -166,8 +172,8 @@ same rules on HARD and ULTRA.
 | 2 | AI | IMPROVED and SHARP flags, Gen 3 `ai_report` + baseline |
 | 3 | AI | Switch and replacement layers |
 | 4 | AI | Item rule and screens/drops by moves |
-| 5 | Scaling | Trainer levels, evolve and moves on the way |
-| 6 | Scaling | WILD SCALING and SCALE FROM |
+| 5 | Scaling | Trainer levels, evolve and moves on the way, SCALE FROM for trainers |
+| 6 | Scaling | WILD SCALING (SCALE FROM read as for trainers) |
 | 7 | Difficulty | Rules (EVs, natures, IVs, items, legality test), boss lists per game, `boss_report` |
 | 8 | Difficulty | Emerald boss table |
 | 9 | Difficulty | Ruby/Sapphire boss table |
