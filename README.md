@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 A harder game for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen): a trainer AI that plays better, level scaling, and the Hard and Ultra difficulties.
 
-Work in progress: LEVEL SCALING, WILD SCALING and SCALE FROM work; the other options are in, nothing reads them yet. The plan is [docs/dev/challenge-plan.md](docs/dev/challenge-plan.md); how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
+Work in progress: TRAINER AI, LEVEL SCALING, WILD SCALING and SCALE FROM work; the other options are in, nothing reads them yet. The plan is [docs/dev/challenge-plan.md](docs/dev/challenge-plan.md); how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Options
 
@@ -17,6 +17,14 @@ OPTIONS has a CHALLENGE page, right after BATTLE OPTIONS. Its values belong to t
 | LEVEL SCALING | OFF / BOSSES / ALL | OFF |
 | WILD SCALING | OFF / ON | OFF |
 | SCALE FROM | PARTY / PARTY+BOX | PARTY |
+
+TRAINER AI turns on more of the game's own AI scripts for every trainer:
+
+- GAME: each trainer as the ROM has it. Three in four ordinary trainers only avoid useless moves.
+- IMPROVED: every trainer also goes for the knock-out and weighs what each move does, as the game's leaders and Elite Four do.
+- SHARP: IMPROVED, and set-up moves on the first turn. HARD and ULTRA always play SHARP.
+
+Wild battles, the Battle Frontier and Battle Tents, the Trainer Hill, the Trainer Tower, link battles and the tutorial battles keep the game's AI at every level.
 
 ## Level scaling
 
