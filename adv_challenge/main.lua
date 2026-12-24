@@ -35,7 +35,7 @@
 local MODULES = {
   "Settings", "OptionsPage", "Bosses", "Scaling", "TrainerLevels", "BossStep", "Difficulty", "BossItems", "Teams",
   "Legal", "GameData", "WildLevels", "AiFlags", "TurnCount", "ScriptFixes", "Switches", "Heals",
-  "Screens", "Categories", "LevelCap", "ExpShare", "ExpRate",
+  "Screens", "Weather", "Categories", "LevelCap", "ExpShare", "ExpRate",
   "FoeParty", "Sets", "Extras", "OrdinaryItems", "OrdinaryStep", "Zones", "National", "Foreign",
 }
 -- The bosses' written teams, one table for each (src/teams/).
@@ -105,6 +105,7 @@ local function installAi(app)
     local categories = m.Categories.new(mod.find)
     m.Screens.install(ModBattle, sharpFor,
       m.Screens.env(categories.of, categories.splitOn, m.Switches.threatMoves))
+    m.Weather.install(ModBattle, sharpFor, m.Weather.env(m.Switches))
   end
 end
 
@@ -246,6 +247,7 @@ end
 
 local function exportAi(exports, app)
   local AiFlags, Switches, Heals, Screens = app.m.AiFlags, app.m.Switches, app.m.Heals, app.m.Screens
+  local Weather = app.m.Weather
   -- The TRAINER AI level that plays (HARD and ULTRA play SHARP), and what
   -- the last trainer battle got: { level, rom, flags, trainerId }.
   exports.aiLevel = function() return AiFlags.level(app.option) end
@@ -255,10 +257,12 @@ local function exportAi(exports, app)
   exports.resetSwitchStats = Switches.resetStats
   exports.healStats = function() return Heals.stats end
   exports.screenStats = function() return Screens.stats end
+  exports.weatherStats = function() return Weather.stats end
   exports.resetAiStats = function()
     Switches.resetStats()
     Heals.resetStats()
     Screens.resetStats()
+    Weather.resetStats()
   end
 end
 

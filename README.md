@@ -26,9 +26,9 @@ TRAINER AI turns on more of the game's own AI scripts for every trainer:
 
 - GAME: each trainer as the ROM has it. Three in four ordinary trainers only avoid useless moves.
 - IMPROVED: every trainer also goes for the knock-out and weighs what each move does, as the game's leaders and Elite Four do.
-- SHARP: IMPROVED, set-up moves on the first turn, and switches: out of a Pokemon that the player's faster Pokemon is about to knock out (or that can barely hurt it) into one that takes the hit well, at most twice against each of the player's Pokemon; after a knock-out, the Pokemon with the best trade of damage comes in. Reflect, Light Screen and stat drops only when the moves say they help (not the types), and no healing item when the heal is wasted. It knows the player's Pokemon's types and the moves it has used, nothing more. HARD and ULTRA always play SHARP.
+- SHARP: IMPROVED, set-up moves on the first turn, and switches: out of a Pokemon that the player's faster Pokemon is about to knock out (or that can barely hurt it) into one that takes the hit well, at most twice against each of the player's Pokemon; after a knock-out, the Pokemon with the best trade of damage comes in. Reflect, Light Screen and stat drops only when the moves say they help (not the types), and no healing item when the heal is wasted. In single battles, its weather move first when two or more of its team gain from it and it has the turn to spend. It knows the player's Pokemon's types and the moves it has used, nothing more. HARD and ULTRA always play SHARP.
 
-At every level the game's own AI rules read the battle right: no Fake Out after the first turn, no Rain Dance in rain, no Disable, Encore or Taunt on a Pokemon that already has one (the engine read those wrong).
+At every level the game's own AI rules read the battle right: no Fake Out after the first turn, no Rain Dance in rain, Sunny Day when it is not sunny, no Disable, Encore or Taunt on a Pokemon that already has one (the engine read those wrong).
 
 Wild battles, the Battle Frontier and Battle Tents, the Trainer Hill, the Trainer Tower, link battles and the tutorial battles keep the game's AI at every level.
 
@@ -128,7 +128,7 @@ The other trainers change too, from your first badge on:
 On HARD and ULTRA, which Pokemon the trainers may have. On NORMAL it does nothing.
 
 - REGIONAL: the teams above, close to the game's own.
-- NATIONAL: Pokemon of all three regions from the start of the game. Every boss has another team, built around a plan (rain, sun, set-up and sweep, walls that wear you down...), as many as on REGIONAL and at the same levels, and each Pokemon at the stage it can have at its level. One in three of the other trainers' Pokemon changes for one of another region that fits the trainer, never their last one, and always the gym's type in a gym; the ones some trainers bring besides come from there too.
+- NATIONAL: Pokemon of all three regions from the start of the game. Every boss has another team, built around a plan (rain, sun, sandstorm, set-up and sweep, walls that wear you down...), as many as on REGIONAL and at the same levels, and each Pokemon at the stage it can have at its level. One in three of the other trainers' Pokemon changes for one of another region that fits the trainer, never their last one, and always the gym's type in a gym; the ones some trainers bring besides come from there too.
 
 The power limit by badges, the items, the EVs and the exceptions below are the same on both.
 

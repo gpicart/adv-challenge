@@ -195,6 +195,16 @@ Checks: unit tests; a driver on Emerald, Ruby and FireRed with a wild and a
 trainer battle, one and two fighters, a double battle, an Exp. Share holder,
 a Lucky Egg, a fainted Pokemon, an Egg, and LEVEL CAP on.
 
+## Weather and the AI
+
+- `ScriptFixes`: `get_weather` answered 0 with no weather, the sun's own
+  number, so Sunny Day always scored as already on. Every TRAINER AI level.
+- `src/Weather.lua` (SHARP, single battles): a weather move goes first when
+  two or more of the enemy's standing Pokemon gain from it, another weather
+  or none is on, the user has half its HP, and no knock-out is on offer to it
+  or, from a faster Pokemon, against it.
+- NATIONAL's Steven is the sand team, from Tyranitar's Sand Stream.
+
 ## Difficulty
 
 Same rules as Crystal's `gleaming_difficulty`, with Gen 3's data:
@@ -301,6 +311,7 @@ same rules on HARD and ULTRA.
 | 10b | Difficulty | Held items for the bosses by rule (`src/BossItems.lua`); table to gpicart |
 | 11 | Difficulty | Ordinary trainers (`src/OrdinaryStep.lua`), `ordinary_report` |
 | 11a | Difficulty | TRAINER DEX: the NATIONAL teams and lists |
+| 11c | AI, Difficulty | Weather: Sunny Day fixed, SHARP's rule, Steven's sand team |
 | 11b | all | The bosses' bags, release, closing |
 | 12 | Level cap | LEVEL CAP row, ace tables for the three games, EXP and Rare Candy; the champion's ace for the whole League (the owner's pick); where: wraps of `Experience.apply` (only inside `Experience.awardFoe`) and `ItemUse.useRareCandy` |
 | 13 | Experience | EXP SHARE and EXP RATE rows, the award, the rest's line, driver, README |

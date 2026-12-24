@@ -8,7 +8,9 @@
 --     where pret counts it down when the turn ends: the AI reads one more
 --     than the move will see, so the fix answers one less;
 --   * get_weather reads the battle's "RAINY" / "SUNNY" as sun or nothing,
---     so the scripts use Rain Dance in rain and count rain as sun;
+--     so the scripts use Rain Dance in rain and count rain as sun; and it
+--     answers 0 with no weather, which is the sun's number, so they never
+--     used Sunny Day (as if it were sunny already);
 --   * if_any_move_disabled_or_encored and if_curr_move_disabled_or_encored
 --     always answer no (Disable on a disabled foe, Encore on an encored one);
 --   * if_target_taunted always answers no (Taunt on a taunted foe).
@@ -22,6 +24,8 @@ local ScriptFixes = {}
 
 -- AI_WEATHER_SUN, RAIN, SANDSTORM, HAIL.
 ScriptFixes.WEATHER = { SUN = 0, RAIN = 1, SAND = 2, HAIL = 3 }
+-- No weather: a number no script compares with.
+ScriptFixes.NO_WEATHER = 255
 
 local function jump(vm, target)
   if type(target) == "string" then vm:jump(target) else vm.ip = vm.ip + 1 end
@@ -53,11 +57,11 @@ function ScriptFixes.encoredMove(b)
   return moveNum(b.expEncoreMove)
 end
 
--- The weather number pret's get_weather leaves, nil with no weather.
+-- The number the scripts read for the battle's weather.
 function ScriptFixes.weather(st)
   local ok, Rules = pcall(require, "src.core.game3.battle.rules")
   local kind = ok and Rules.weather and Rules.weather.kind(st and st.weather) or nil
-  return kind and ScriptFixes.WEATHER[kind] or nil
+  return kind and ScriptFixes.WEATHER[kind] or ScriptFixes.NO_WEATHER
 end
 
 ScriptFixes.CMD = {}
@@ -78,10 +82,8 @@ function FIX.is_first_turn_for(original, vm, op)
   step(vm)
 end
 
-function FIX.get_weather(original, vm, op)
-  local n = ScriptFixes.weather(vm.st)
-  if n == nil then return original(vm, op) end
-  vm.funcResult = n
+function FIX.get_weather(_, vm)
+  vm.funcResult = ScriptFixes.weather(vm.st)
   step(vm)
 end
 

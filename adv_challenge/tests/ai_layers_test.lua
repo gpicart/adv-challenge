@@ -52,10 +52,9 @@ for w, n in pairs({ RAINY = 1, SUNNY = 0, SANDSTORM = 2, HAIL = 3 }) do
   fake.CMD.get_weather(v, {})
   check(v.funcResult == n and v.ip == 2, "weather " .. w)
 end
-for k in pairs(ran) do ran[k] = nil end
 v = vm(nil, nil, {})
 fake.CMD.get_weather(v, {})
-check(ran.get_weather, "no weather: the port's own command")
+check(v.funcResult == ScriptFixes.NO_WEATHER, "no weather: not the sun's number")
 
 -- Disable / Encore.
 v = vm({}, { expDisabledMove = 33 })
