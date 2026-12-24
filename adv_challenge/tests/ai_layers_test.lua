@@ -82,6 +82,52 @@ v = vm({}, {})
 fake.CMD.if_target_not_taunted(v, { target = "L" })
 check(v.jumped == "L", "not taunted")
 
+-- Gender: both ends of Attract's check.
+for g, n in pairs({ M = 0, F = 254, U = 255 }) do
+  v = vm({}, { mon = { gender = g } })
+  fake.CMD.get_gender(v, { battler = 0 })
+  check(v.funcResult == n and v.ip == 2, "gender " .. g)
+end
+
+-- Status and side bits the port never set.
+local function asks(cmd, target, side, status)
+  local x = vm({}, target)
+  x.userSide, x.targetSide = {}, side
+  fake.CMD[cmd](x, { battler = 0, status = status, target = "L" })
+  return x.jumped == "L", x.ip == 2
+end
+for k in pairs(ran) do ran[k] = nil end
+check(asks("if_status2", { expInfatuated = true }, {}, 0xF0000), "infatuated")
+check(asks("if_status2", { expNightmare = true }, {}, 0x8000000), "in a nightmare")
+check(asks("if_status3", { expImprison = true }, {}, 0x2000), "imprisoning")
+check(asks("if_side_affecting", {}, { hazards = { { id = "SPIKES", layers = 1 } } }, 0x10), "Spikes down")
+check(next(ran) == nil, "none of them asked the port")
+local jumped, stepped = asks("if_not_status2", { expInfatuated = true }, {}, 0xF0000)
+check(not jumped and stepped, "if_not: goes on")
+check(not asks("if_status2", { expInfatuated = true }, {}, 0x7) and ran.if_status2,
+  "another bit: the port's own command")
+check(not asks("if_side_affecting", {}, { hazards = { { id = "TOXIC_SPIKES" } } }, 0x10), "Toxic Spikes are not Spikes")
+
+-- Items: the user's own, never the foe's; what was used up.
+v = vm({ item = 200 }, { item = 200 })
+fake.CMD.get_hold_effect(v, { battler = 1 })
+check(v.funcResult ~= 0 and v.funcResult ~= 99, "the user's Leftovers")
+fake.CMD.get_hold_effect(v, { battler = 0 })
+check(v.funcResult == 99, "the foe's item: the port's answer (unknown)")
+v = vm({ expUsedHeldItem = 142 })
+fake.CMD.get_used_held_item(v, { battler = 1 })
+check(v.funcResult == 142, "a used berry")
+
+-- Who strikes first: the engine's own Speed.
+local function first(user, target, st)
+  local x = vm(user, target, st)
+  fake.CMD.if_would_go_first(x, { battler = 1, target = "L" })
+  return x.jumped ~= "L"
+end
+local fast, slow = { mon = { speed = 100 } }, { mon = { speed = 60 } }
+check(first(fast, slow) and not first(slow, fast), "the faster one")
+check(not first({ mon = { speed = 100, status = "PAR" } }, slow), "paralysis counts")
+
 -- The real engine's command table takes the fixes.
 local AiCmds = require("src.core.game3.battle.ai_cmds")
 check(ScriptFixes.install(AiCmds) and AiCmds.CMD._advChallengeFixes.get_weather, "engine commands patched")
