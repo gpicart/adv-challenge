@@ -73,6 +73,7 @@ Agreed with the `adv_moves` thread (repository `gpicart/adv-moves`):
 | Scaling | LEVEL SCALING: OFF / BOSSES / ALL, WILD SCALING: OFF / ON, SCALE FROM: PARTY / PARTY+BOX | OFF |
 | Difficulty | DIFFICULTY: NORMAL / HARD / ULTRA (Hard and Ultra force SHARP) | NORMAL |
 | Level cap | LEVEL CAP: OFF / ON | OFF |
+| Experience | EXP SHARE: GAME / GEN 6 / REDUCED, EXP RATE: 100% / 75% / 50% / 25% | GAME, 100% |
 
 Each part works alone; with every row at its first value the game plays as
 the ROM. Optional dependency: `adv_moves`.
@@ -135,6 +136,66 @@ Asked by gpicart (2026-12-24), as Crystal's `gleaming_exp` LEVEL CAP:
   coded. Badges as the difficulty reads them (flags `0x820`..`0x827`).
 - Seams: `exp.gain` for the EXP; the Rare Candy has no hook in Gen 3, so
   its use is wrapped in `src/core/game3/item_use.lua` (engine_internals).
+
+## Experience
+
+Asked by gpicart (2026-12-24), as Crystal's `gleaming_exp`. Two rows after
+LEVEL CAP; no EXP scaling by level.
+
+**EXP SHARE**
+
+| Value | Those that fought | The rest of the party |
+| --- | --- | --- |
+| GAME | the ROM's split | only with the held Exp. Share |
+| GEN 6 | the whole amount each, no split | half |
+| REDUCED | the whole amount each, no split | a quarter |
+
+With GEN 6 and REDUCED:
+
+- Fainted Pokemon and Eggs are not paid. The held Exp. Share does nothing.
+- One line for all the rest ("The rest of your team gained EXP. Points!");
+  their level-ups and new moves show as always. No line when none of the
+  rest can grow (level 100, or all at the cap).
+- Everyone paid gets the foe's EVs whole, as in Gen 6.
+
+**EXP RATE**: the share of the amount a battle pays, taken last (after the
+trainer, traded and Lucky Egg boosts and the half or quarter), rounded
+down, never below 1. It applies with EXP SHARE on GAME too. The owner wants
+it so that the party's levels, which LEVEL SCALING follows, don't run away.
+
+With one fighter and a party of six, all that can grow, the party earns in
+all this many times what the game pays:
+
+| | 100% | 75% | 50% | 25% |
+| --- | --- | --- | --- | --- |
+| GEN 6 | 3.5 | 2.63 | 1.75 | 0.88 |
+| REDUCED | 2.25 | 1.69 | 1.13 | 0.56 |
+
+LEVEL CAP applies after both, to the rest too. No row turns another on;
+the README says they go well together.
+
+Seams (`src/core/game3/battle/experience.lua`, `Experience.awardFoe`,
+which singles and doubles both use):
+
+- `battle.exp_award` with `applyShare(mon, 1, announce)` pays each Pokemon
+  in turn, the fighters first. `announce` false hides only the "gained"
+  line.
+- With a living holder of the Exp. Share the engine halves the pool inside
+  `applyShare`. GEN 6 and REDUCED must pay the same with or without a
+  holder, so the amount is worked out from the whole pool.
+- `exp.gain` takes the half or quarter, then EXP RATE.
+- The rest's line has no hook: it is added to the messages that
+  `battle/exp_seq.lua` plays, before the first of the rest.
+- Battles that pay nothing (`Kinds.noExp`) stay so. The Day-Care does not
+  go through `awardFoe` and is left alone.
+
+New files: `src/ExpShare.lua` and `src/ExpRate.lua`, pure logic with their
+unit tests, and one step in `main.lua`. The page then has nine lines with
+CANCEL; the three OPTIONS screens show seven and scroll.
+
+Checks: unit tests; a driver on Emerald, Ruby and FireRed with a wild and a
+trainer battle, one and two fighters, a double battle, an Exp. Share holder,
+a Lucky Egg, a fainted Pokemon, an Egg, and LEVEL CAP on.
 
 ## Difficulty
 
@@ -207,12 +268,13 @@ same rules on HARD and ULTRA.
 | 10b | Difficulty | Held items for the bosses by rule (`src/BossItems.lua`); table to gpicart |
 | 11 | all | Ordinary trainers, bags, README, release, closing |
 | 12 | Level cap | LEVEL CAP row, ace tables for the three games, EXP and Rare Candy; the champion's ace for the whole League (the owner's pick); where: wraps of `Experience.apply` (only inside `Experience.awardFoe`) and `ItemUse.useRareCandy` |
+| 13 | Experience | EXP SHARE and EXP RATE rows, the award, the rest's line, driver, README |
 
 ## Order
 
 PR 1 first (after adv-moves's PR 1 has the harness). Then 2, 5 and 7 in
 parallel; 3 and 4 after 2; 6 after 5; 8, 9 and 10 in parallel after 7;
-12 after 5; 11 last.
+12 after 5; 13 after 12; 11 last.
 
 ## Tests
 
