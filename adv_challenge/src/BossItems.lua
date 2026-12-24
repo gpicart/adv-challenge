@@ -9,6 +9,8 @@
 --     from it on the strong ones too (Leftovers, Choice Band...);
 --   * an item that suits two Pokemon goes to both, not to a third; one that
 --     is only good on anyone is given once a team (gpicart's pick);
+--   * no item of luck (Quick Claw, King's Rock, BrightPowder, Focus Band),
+--     as on Crystal: only a written one, Shedinja's BrightPowder;
 --   * a written item, or the ROM's, stays, unless it is a small berry (Oran,
 --     Sitrus, Cheri...) from the third badge on.
 --
@@ -37,7 +39,7 @@ BossItems.SUITED = 2
 
 -- On anyone, the best first.
 BossItems.EARLY = { "SITRUS_BERRY", "ORAN_BERRY", "LUM_BERRY", "PERSIM_BERRY", "CHESTO_BERRY", "PECHA_BERRY" }
-BossItems.STRONG = { "SCOPE_LENS", "BRIGHTPOWDER", "LEFTOVERS", "SHELL_BELL", "FOCUS_BAND", "SITRUS_BERRY" }
+BossItems.STRONG = { "SCOPE_LENS", "LEFTOVERS", "SHELL_BELL", "SITRUS_BERRY" }
 -- The berry that raises the attack it uses when its HP is low.
 BossItems.PINCH = { atk = "LIECHI_BERRY", spa = "PETAYA_BERRY" }
 
@@ -132,13 +134,12 @@ function BossItems.special(mon, env)
   return out
 end
 
--- By its Speed: who moves first wants more damage or a flinch, who moves
--- last to go first.
+-- By its Speed: who moves first wants more damage, who moves last to go
+-- first.
 local function bySpeed(mon, env)
-  if ((env.base(mon.species) or {}).spe or 0) >= BossItems.SLOW then
-    return BossItems.PINCH[env.side(mon)], "KINGS_ROCK"
-  end
-  return "QUICK_CLAW", "SALAC_BERRY"
+  local pinch = BossItems.PINCH[env.side(mon)]
+  if ((env.base(mon.species) or {}).spe or 0) >= BossItems.SLOW then return pinch, "SALAC_BERRY" end
+  return "SALAC_BERRY", pinch
 end
 
 -- What is good on anyone.

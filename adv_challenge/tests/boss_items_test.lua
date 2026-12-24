@@ -52,7 +52,7 @@ check(given(rats(3), 1, 0) == "- - SILK_SCARF", "a third: the last one only")
 check(given(rats(3), 2, 2) == "SILK_SCARF - SILK_SCARF", "two thirds: the last, then the first")
 check(given(rats(6), 3, 0) == "SILK_SCARF SITRUS_BERRY ORAN_BERRY LUM_BERRY PERSIM_BERRY SILK_SCARF",
   "before the third badge: berries and type items")
-check(given(rats(6), 3, 3) == "SILK_SCARF LUM_BERRY QUICK_CLAW SALAC_BERRY SCOPE_LENS SILK_SCARF",
+check(given(rats(6), 3, 3) == "SILK_SCARF LUM_BERRY SALAC_BERRY LIECHI_BERRY SCOPE_LENS SILK_SCARF",
   "from the third: the strong ones")
 
 -- What suits each.
@@ -69,7 +69,20 @@ check(given({ mon("PIKACHU", { "TACKLE", "GROWL" }) }, 3, 3) == "LIGHT_BALL", "P
 
 check(given({ mon("PIKACHU", { "TACKLE" }), mon("PIKACHU", { "TACKLE" }), mon("PIKACHU", { "TACKLE" }),
   mon("PIKACHU", { "TACKLE" }), mon("PIKACHU", { "TACKLE" }) }, 3, 3)
-  == "LIGHT_BALL LUM_BERRY LIECHI_BERRY KINGS_ROCK LIGHT_BALL", "fast ones: Liechi, King's Rock")
+  == "LIGHT_BALL LUM_BERRY LIECHI_BERRY SALAC_BERRY LIGHT_BALL", "fast ones: Liechi first")
+
+-- No item of luck on a full team, fast or slow.
+local LUCK = { QUICK_CLAW = true, KINGS_ROCK = true, BRIGHTPOWDER = true, FOCUS_BAND = true }
+for _, species in ipairs({ "RATTATA", "PIKACHU", "LAPRAS" }) do
+  local party, luck, bare = {}, 0, 0
+  for i = 1, 6 do party[i] = mon(species, { "GROWL" }) end
+  BossItems.give(party, env(3, 8))
+  for _, m in ipairs(party) do
+    if LUCK[m.heldItem] then luck = luck + 1 end
+    if not m.heldItem then bare = bare + 1 end
+  end
+  check(luck == 0 and bare == 0, species .. ": six items, none of luck")
+end
 
 -- Items of its own.
 check(given({ mon("RATTATA", { "TACKLE" }, "SITRUS_BERRY") }, 3, 2) == "SITRUS_BERRY", "a small berry stays early")
