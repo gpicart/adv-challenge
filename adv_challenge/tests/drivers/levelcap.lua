@@ -1,6 +1,6 @@
 -- Driver: LEVEL CAP on the real game (tools/driver.sh):
 --
---   VERSION=emerald|firered|leafgreen tools/driver.sh adv_challenge/tests/drivers/levelcap.lua
+--   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_challenge/tests/drivers/levelcap.lua
 --
 -- Starts a new game and checks the aces read from the ROM, the cap by
 -- badge count (badge flags set by hand), no cap after the champion, the
@@ -14,9 +14,10 @@ local SHOTS = os.getenv("POKEPORT_SHOT_DIR") or "/tmp"
 -- The aces as read from the ROMs (2026-12-24), 8 leaders then the champion.
 local ACES = {
   emerald = { 15, 19, 24, 29, 31, 33, 42, 46, 58 },
+  ruby = { 15, 18, 23, 28, 31, 33, 42, 43, 58 },
   firered = { 14, 21, 24, 29, 43, 43, 47, 50, 63 },
 }
-ACES.leafgreen = ACES.firered
+ACES.leafgreen, ACES.sapphire = ACES.firered, ACES.ruby
 
 return function(game)
   local fails, checks = 0, 0

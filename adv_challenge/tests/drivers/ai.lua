@@ -1,6 +1,6 @@
 -- Driver: TRAINER AI in real battles (tools/driver.sh).
 --
---   VERSION=emerald|firered|leafgreen tools/driver.sh adv_challenge/tests/drivers/ai.lua
+--   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_challenge/tests/drivers/ai.lua
 --
 -- Starts a new game, then the same ordinary trainer (one the ROM gives only
 -- CHECK_BAD_MOVE) at GAME, IMPROVED, SHARP and on HARD, and checks the flags

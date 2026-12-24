@@ -1,7 +1,7 @@
 -- Driver: the CHALLENGE page in the real OPTIONS screen, and its values
 -- kept in the save (tools/driver.sh).  Two runs, a fresh process each:
 --
---   VERSION=emerald|firered|leafgreen tools/driver.sh adv_challenge/tests/drivers/options.lua
+--   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_challenge/tests/drivers/options.lua
 --   ADV_PHASE=2 VERSION=... tools/driver.sh adv_challenge/tests/drivers/options.lua
 --
 -- Phase 1 starts a new game, opens OPTIONS, finds the CHALLENGE row after
@@ -75,7 +75,7 @@ return function(game)
       check(exports.option("difficulty") == "normal", "a new game starts on NORMAL")
     end
 
-    -- The OPTIONS screen of this game (Emerald's or FireRed's).
+    -- The OPTIONS screen of this game (Emerald's, Ruby and Sapphire's or FireRed's).
     local session = Runtime.getSession()
     local Option = require("src.ui.game3.screens").get("option", session)
     Option.show({ session = session, game = game })
@@ -83,6 +83,8 @@ return function(game)
     local function pages()
       local rse = package.loaded["src.ui.game3.rse.option_menu"]
       if rse and rse._st and rse._st.pages then return rse._st.pages end
+      local rs = package.loaded["src.ui.game3.rs.option_menu"]
+      if rs then return rs._pages end
       local frlg = package.loaded["src.ui.game3.option_menu"]
       return frlg and frlg._pages
     end
