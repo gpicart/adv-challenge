@@ -163,7 +163,7 @@ same rules on HARD and ULTRA.
 | # | Part | What |
 | --- | --- | --- |
 | 1 | base | Repository base, harness copied from adv-split, mod skeleton, OPTIONS rows (picture first), mod save |
-| 2 | AI | IMPROVED and SHARP flags, Gen 3 `ai_report` + baseline |
+| 2 | AI | IMPROVED and SHARP flags, Gen 3 `ai_report` + baseline ([ai-baseline.md](ai-baseline.md)) |
 | 3 | AI | Switch and replacement layers |
 | 4 | AI | Item rule and screens/drops by moves |
 | 5 | Scaling | Trainer levels, evolve and moves on the way |
