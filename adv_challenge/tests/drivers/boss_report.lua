@@ -218,6 +218,9 @@ return function(game)
     require("src.core.game3.party").giveMon(session, G3.speciesId(VERSION == "emerald" and "SWAMPERT" or "VENUSAUR"),
       60, "PLAYER")
     local id = bosses[#bosses]
+    -- With LEVEL SCALING on BOSSES too: raised first, then trained.
+    ex.setOption("levelScaling", "bosses")
+    local romLevel = romTeams[id] and romTeams[id][1] and romTeams[id][1].level or 0
     local foe = Trainers.foeFromId(id)
     local started, why = BattleBridge.start(Runtime._mod, game, foe, { wild = false, trainerId = id })
     check(started == true, "battle with trainer " .. id .. " started " .. tostring(why or ""))
@@ -229,6 +232,7 @@ return function(game)
       check(total == 510, "the battle's lead has 510 EVs: " .. total)
       check(mon and mon.ivs and mon.ivs.spe == 31, "the battle's lead has IVs 31")
       check(mon and mon.nature == mon.personality % 25, "its nature follows its personality")
+      check(mon and mon.level >= romLevel, ("scaled first: level %s (ROM %s)"):format(tostring(mon and mon.level), romLevel))
       U.shot(game, SHOTS .. "/boss_report-" .. VERSION .. "-battle.png")
       BattleBridge.finishPending("win")
       U.wait(60)
@@ -236,6 +240,7 @@ return function(game)
       check(false, "battle became active")
     end
     ex.setOption("difficulty", "normal")
+    ex.setOption("levelScaling", "off")
   end, debug.traceback)
   if not ok then check(false, "driver error: " .. tostring(err)) end
   finish()
