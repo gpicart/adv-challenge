@@ -28,7 +28,7 @@ end
 
 -- The game's species, as Scaling reads them (built once per session of
 -- data: the species tables do not change while the game runs).
-local function speciesData()
+function TrainerLevels.speciesData()
   local Pokemon = engine("pokemon")
   local list
   return {
@@ -131,7 +131,7 @@ function TrainerLevels.apply(foe, opts)
     boss = opts.bosses:isBoss(trainerId, classId),
     reference = TrainerLevels.reference(opts.scaleFrom, Scaling),
     seed = Scaling.trainerSeed(classId, trainerId),
-    data = speciesData(), learnset = learnset, power = power, stats = stats,
+    data = TrainerLevels.speciesData(), learnset = learnset, power = power, stats = stats,
   })
   local raised = 0
   for _, row in ipairs(rows) do
