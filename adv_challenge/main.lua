@@ -10,7 +10,10 @@
 --     before the difficulty works on it;
 --   * on HARD and ULTRA a boss's team then takes its written rows and
 --     extras (src/Teams.lua, src/teams/) and is trained (src/Difficulty.lua:
---     EVs, IVs, natures) by src/BossStep.lua.
+--     EVs, IVs, natures) by src/BossStep.lua;
+--   * TRAINER AI: the game's own AI scripts raised per trainer
+--     (src/AiFlags.lua), and the port's first-turn count fixed so the
+--     scripts' first-turn rules fire (src/TurnCount.lua).
 -- Who is a boss: src/Bosses.lua.
 --
 -- Other mods read the options through
@@ -28,10 +31,20 @@ return function(mod)
   for _, name in ipairs({ "emerald", "rs", "frlg" }) do
     Teams.register(name, require(src .. "teams." .. name))
   end
+  local AiFlags = require(src .. "AiFlags")
+  local TurnCount = require(src .. "TurnCount")
+  local function option(key) return Settings.get(mod.save, key) end
 
   -- The engine's page table: only there on a Gen 3 boot.
   local ok, Rows = pcall(require, "src.ui.game3.option_rows")
   if ok then OptionsPage.install(Rows, Settings) end
+
+  -- The battle AI: only there on a Gen 3 boot.
+  local okAi, Ai = pcall(require, "src.core.game3.battle.ai")
+  local okProfile, BattleProfile = pcall(require, "src.core.game3.battle.profile")
+  if okAi and okProfile then AiFlags.install(Ai, BattleProfile, option) end
+  local okCmds, AiCmds = pcall(require, "src.core.game3.battle.ai_cmds")
+  if okCmds then TurnCount.install(AiCmds) end
 
   mod.hooks:wrap("ui.options.rows", function(next, game, rows)
     rows = next(game, rows)
@@ -84,7 +97,7 @@ return function(mod)
   local exports = mod.exports or {}
   mod.exports = exports
   exports.Settings = Settings
-  exports.option = function(key) return Settings.get(mod.save, key) end
+  exports.option = option
   exports.options = function() return Settings.all(mod.save) end
   exports.setOption = function(key, value) Settings.set(mod.save, key, value) end
   exports.Scaling = Scaling
@@ -94,4 +107,8 @@ return function(mod)
   exports.Legal = require(src .. "Legal")
   -- The game's data as the difficulty reads it (nil off a Gen 3 boot).
   exports.gameData = gameData
+  -- The TRAINER AI level that plays (HARD and ULTRA play SHARP), and what
+  -- the last trainer battle got: { level, rom, flags, trainerId }.
+  exports.aiLevel = function() return AiFlags.level(option) end
+  exports.lastAiFlags = function() return AiFlags.last end
 end
