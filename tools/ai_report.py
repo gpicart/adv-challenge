@@ -25,38 +25,54 @@ def group(row):
 def measure(path):
     out = defaultdict(lambda: defaultdict(float))
     with open(path, newline="") as f:
-        for row in csv.DictReader(f, delimiter="\t"):
+        rows = list(csv.DictReader(f, delimiter="\t"))
+    # A switch whose Pokemon never got to choose a move in that battle.
+    for i, row in enumerate(rows):
+        if row["act"] != "switch" or not row.get("into"):
+            continue
+        acted = False
+        for later in rows[i + 1:]:
+            if later["trainer"] != row["trainer"] or later["ai"] != row["ai"] or later["act"] == "end":
+                break
+            if later["act"] == "move" and later["eSpecies"] == row["into"]:
+                acted = True
+                break
+        if not acted:
             for g in (group(row), "all"):
-                m = out[(row["game"], row["ai"], g)]
-                act = row["act"]
-                if act == "end":
-                    m["battles"] += 1
-                    m["ai wins"] += row["result"] == "lose"
-                    m["player KOs"] += int(row["pFainted"] or 0)
-                    m["turns"] += int(row["turn"] or 0)
-                    continue
-                m["decisions"] += 1
-                if act != "move":
-                    m[act + "es" if act == "switch" else act + "s"] += 1
-                    continue
-                m["moves"] += 1
-                # A knock-out that costs the user its own Pokemon is no offer.
-                kos = [k for k in row["koMoves"].split(",") if k and k not in SACRIFICE]
-                if kos:
-                    m["KO on offer"] += 1
-                    if row["chosen"] not in kos:
-                        m["KO not taken"] += 1
-                if (row["power"] or "0") == "0":
-                    m["status moves"] += 1
-                outcome = row["outcome"]
-                if outcome in ("failed", "noeffect"):
-                    m["did nothing"] += 1
-                    if row["chosen"] == "FAKE_OUT":
-                        m["Fake Out failed"] += 1
-                if outcome == "missed":
-                    m["missed"] += 1
-                if row["chosen"] in SACRIFICE and int(row["eHp"] or 0) > 50:
-                    m["sacrifice above half HP"] += 1
+                out[(row["game"], row["ai"], g)]["switched in, fell before acting"] += 1
+    for row in rows:
+        for g in (group(row), "all"):
+            m = out[(row["game"], row["ai"], g)]
+            act = row["act"]
+            if act == "end":
+                m["battles"] += 1
+                m["ai wins"] += row["result"] == "lose"
+                m["player KOs"] += int(row["pFainted"] or 0)
+                m["player HP lost"] += float(row.get("pHpLost") or 0)
+                m["turns"] += int(row["turn"] or 0)
+                continue
+            m["decisions"] += 1
+            if act != "move":
+                m[act + "es" if act == "switch" else act + "s"] += 1
+                continue
+            m["moves"] += 1
+            # A knock-out that costs the user its own Pokemon is no offer.
+            kos = [k for k in row["koMoves"].split(",") if k and k not in SACRIFICE]
+            if kos:
+                m["KO on offer"] += 1
+                if row["chosen"] not in kos:
+                    m["KO not taken"] += 1
+            if (row["power"] or "0") == "0":
+                m["status moves"] += 1
+            outcome = row["outcome"]
+            if outcome in ("failed", "noeffect"):
+                m["did nothing"] += 1
+                if row["chosen"] == "FAKE_OUT":
+                    m["Fake Out failed"] += 1
+            if outcome == "missed":
+                m["missed"] += 1
+            if row["chosen"] in SACRIFICE and int(row["eHp"] or 0) > 50:
+                m["sacrifice above half HP"] += 1
     return out
 
 
@@ -64,9 +80,11 @@ LINES = [
     ("battles", None, "{:.0f}"),
     ("ai wins", "battles", "{:.0f} ({:.1f}%)"),
     ("player KOs", "battles", "{:.0f} ({:.2f}/battle)"),
+    ("player HP lost", "battles", "{:.0f} mons ({:.3f}/battle)"),
     ("turns", "battles", "{:.0f} ({:.2f}/battle)"),
     ("moves", None, "{:.0f}"),
     ("switches", None, "{:.0f}"),
+    ("switched in, fell before acting", None, "{:.0f}"),
     ("items", None, "{:.0f}"),
     ("KO on offer", "moves", "{:.0f} ({:.1f}% of moves)"),
     ("KO not taken", "KO on offer", "{:.0f} ({:.1f}% of offers)"),
@@ -105,7 +123,7 @@ def main():
                 was = cell(before.get(key, {}), name, per, fmt)
                 if was != now:
                     now = was + " -> " + now
-            print("  {:<26}{}".format(name, now))
+            print("  {:<34}{}".format(name, now))
     return 0
 
 

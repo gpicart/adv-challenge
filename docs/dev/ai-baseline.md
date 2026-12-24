@@ -81,3 +81,33 @@ What the native scripts still get wrong, from these runs:
 Fake Out and the other "can't work" moves fit PR 4 next to the item rule
 (a layer that zeroes a move that cannot work this turn), unless gpicart
 prefers them in PR 3.
+
+## PR 3: SHARP's switches
+
+`src/Switches.lua`, SHARP only. The game's own switch code
+(`ai_switch.lua`) switches for Perish Song, Wonder Guard, absorbing
+abilities, Natural Cure and resisted last hits, each on a dice roll; its
+pick after a knock-out (`Engine.mostSuitableMon`) already reads types, not
+party order (the plan said otherwise), but counts every move as power 2.
+SHARP adds a switch when the player's faster Pokemon knocks the enemy out
+at the lowest roll (THREAT) or when the enemy's attacks do a quarter or
+less (NO TOUCH), and picks every replacement by trade. It reads the player's
+types (a power-80 move of each) and the moves it has used.
+
+SHARP before (PR 2) and after, seeds 1 / 2 / 3, every trainer:
+
+| | Emerald before | Emerald after | FireRed before | FireRed after |
+| --- | --- | --- | --- | --- |
+| Switches | 28 / 23 / 35 | 93 / 98 / 126 | 19 / 24 / 22 | 90 / 99 / 89 |
+| of them THREAT / NO TOUCH | | 51-70 / 14-19 | | 53-68 / 5-9 |
+| Replacements other than the game's pick | | 105 / 106 / 108 of ~600 | | 190 / 193 / 207 of ~800 |
+| Switched in, fell before acting | | 1 / 1 / 1 | | 2 / 1 / 5 |
+| AI wins | 9 / 6 / 7 | 12 / 8 / 10 | 10 / 7 / 10 | 10 / 11 / 13 |
+| Player HP lost per battle (Pokemon) | 0.935 / 0.941 / 0.951 | 0.924 / 0.938 / 0.957 | 0.949 / 0.931 / 0.937 | 0.967 / 0.954 / 0.957 |
+| Player KOs per battle | 0.65 / 0.67 / 0.67 | 0.64 / 0.66 / 0.68 | 0.67 / 0.67 / 0.67 | 0.69 / 0.69 / 0.69 |
+
+AI wins go up in every run (22 -> 30 in Emerald, 27 -> 34 in FireRed);
+the damage the player takes goes up about 2% in FireRed (most in the smart
+trainers' longer battles) and stays level in Emerald. The stock player
+only attacks, so a switch here mostly saves a Pokemon for later rather than
+punishing a set-up; the gain is real but small, as expected.

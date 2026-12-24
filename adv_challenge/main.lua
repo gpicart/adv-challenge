@@ -10,7 +10,9 @@
 --     before the difficulty works on it;
 --   * TRAINER AI: the game's own AI scripts raised per trainer
 --     (src/AiFlags.lua), and the port's first-turn count fixed so the
---     scripts' first-turn rules fire (src/TurnCount.lua).
+--     scripts' first-turn rules fire (src/TurnCount.lua); on SHARP,
+--     switches under threat and a better pick after a knock-out
+--     (src/Switches.lua).
 -- Who is a boss: src/Bosses.lua.
 --
 -- Other mods read the options through
@@ -24,6 +26,7 @@ return function(mod)
   local TrainerLevels = require(src .. "TrainerLevels")
   local AiFlags = require(src .. "AiFlags")
   local TurnCount = require(src .. "TurnCount")
+  local Switches = require(src .. "Switches")
   local function option(key) return Settings.get(mod.save, key) end
 
   -- The engine's page table: only there on a Gen 3 boot.
@@ -36,6 +39,12 @@ return function(mod)
   if okAi and okProfile then AiFlags.install(Ai, BattleProfile, option) end
   local okCmds, AiCmds = pcall(require, "src.core.game3.battle.ai_cmds")
   if okCmds then TurnCount.install(AiCmds) end
+  local okEngine, Engine = pcall(require, "src.core.game3.battle.engine")
+  if okEngine and okAi then
+    Switches.install(mod.hooks, Engine, function(st)
+      return AiFlags.level(option) == "sharp" and AiFlags.eligible(st)
+    end)
+  end
 
   mod.hooks:wrap("ui.options.rows", function(next, game, rows)
     rows = next(game, rows)
@@ -85,4 +94,7 @@ return function(mod)
   -- the last trainer battle got: { level, rom, flags, trainerId }.
   exports.aiLevel = function() return AiFlags.level(option) end
   exports.lastAiFlags = function() return AiFlags.last end
+  -- SHARP's switch counters ({ threat, notouch, replaced, changed }).
+  exports.switchStats = function() return Switches.stats end
+  exports.resetSwitchStats = Switches.resetStats
 end

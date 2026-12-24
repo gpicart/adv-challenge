@@ -22,7 +22,7 @@ TRAINER AI turns on more of the game's own AI scripts for every trainer:
 
 - GAME: each trainer as the ROM has it. Three in four ordinary trainers only avoid useless moves.
 - IMPROVED: every trainer also goes for the knock-out and weighs what each move does, as the game's leaders and Elite Four do.
-- SHARP: IMPROVED, and set-up moves on the first turn. HARD and ULTRA always play SHARP.
+- SHARP: IMPROVED, set-up moves on the first turn, and switches: out of a Pokemon that the player's faster Pokemon is about to knock out (or that can barely hurt it) into one that takes the hit well, at most twice against each of the player's Pokemon; after a knock-out, the Pokemon with the best trade of damage comes in. It knows the player's Pokemon's types and the moves it has used, nothing more. HARD and ULTRA always play SHARP.
 
 Wild battles, the Battle Frontier and Battle Tents, the Trainer Hill, the Trainer Tower, link battles and the tutorial battles keep the game's AI at every level.
 
