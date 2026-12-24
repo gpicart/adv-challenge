@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 A harder game for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen): a trainer AI that plays better, level scaling, and the Hard and Ultra difficulties.
 
-Work in progress: TRAINER AI, LEVEL SCALING, WILD SCALING, SCALE FROM, LEVEL CAP and DIFFICULTY (on the bosses) work; the other options are in, nothing reads them yet. The plan is [docs/dev/challenge-plan.md](docs/dev/challenge-plan.md); how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
+Work in progress: TRAINER AI, LEVEL SCALING, WILD SCALING, SCALE FROM, LEVEL CAP, EXP SHARE, EXP RATE and DIFFICULTY (on the bosses) work. The plan is [docs/dev/challenge-plan.md](docs/dev/challenge-plan.md); how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Options
 
@@ -18,6 +18,8 @@ OPTIONS has a CHALLENGE page, right after BATTLE OPTIONS. Its values belong to t
 | WILD SCALING | OFF / ON | OFF |
 | SCALE FROM | PARTY / PARTY+BOX | PARTY |
 | LEVEL CAP | OFF / ON | OFF |
+| EXP SHARE | GAME / GEN 6 / REDUCED | GAME |
+| EXP RATE | 100% / 75% / 50% / 25% | 100% |
 
 TRAINER AI turns on more of the game's own AI scripts for every trainer:
 
@@ -47,7 +49,7 @@ WILD SCALING raises wild Pokemon when the battle starts, from the same reference
 - A rare slot evolves as a trainer's Pokemon does; a common one evolves ten levels later, so first stages still turn up in the middle of the game.
 - A scripted wild battle (a legendary, Snorlax, Sudowoodo, the Electrode in item balls, Kecleon...) goes up to the reference - 10, never evolved. Roamers, the Battle Pyramid, the Battle Pike, the first battle and the catching tutorials are left alone.
 
-Other mods read them with `mod.find("adv_challenge").exports.option(key)` (`trainerAi`, `difficulty`, `levelScaling`, `wildScaling`, `scaleFrom`, `levelCap`); `exports.levelCap()` answers the cap now (nil for none).
+Other mods read them with `mod.find("adv_challenge").exports.option(key)` (`trainerAi`, `difficulty`, `levelScaling`, `wildScaling`, `scaleFrom`, `levelCap`, `expShare`, `expRate`); `exports.levelCap()` answers the cap now (nil for none).
 
 ## Level cap
 
@@ -69,6 +71,29 @@ LEVEL CAP stops the party at the level of the next gym leader's ace, read from t
 | 8 (League) | 58 | 58 | 63 |
 
 The levels are the ones in the ROMs; the game reads its own teams either way.
+
+## Experience
+
+EXP SHARE says who a battle pays:
+
+| Value | Those that fought | The rest of the party |
+| --- | --- | --- |
+| GAME | the game's split | only with the held Exp. Share |
+| GEN 6 | the whole amount each, no split | half |
+| REDUCED | the whole amount each, no split | a quarter |
+
+- With GEN 6 and REDUCED the held Exp. Share does nothing, one line speaks for all the rest ("The rest of your team gained EXP. Points!"), and everyone paid gets the EVs whole. Fainted Pokemon and Eggs get nothing.
+- EXP RATE is the share of that EXP a battle pays, with EXP SHARE on GAME too. It is taken last (after the trainer, traded and Lucky Egg boosts), rounded down, never below 1.
+- LEVEL CAP holds for the rest too.
+
+A whole party earns much more than one fighter. With one fighter and a party of six, this many times what the game pays:
+
+| | 100% | 75% | 50% | 25% |
+| --- | --- | --- | --- | --- |
+| GEN 6 | 3.5 | 2.63 | 1.75 | 0.88 |
+| REDUCED | 2.25 | 1.69 | 1.13 | 0.56 |
+
+LEVEL SCALING follows the party up, so a lower EXP RATE or LEVEL CAP keeps the levels from running away. No option turns another on.
 
 ## Difficulty
 

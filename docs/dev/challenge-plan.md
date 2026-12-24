@@ -177,15 +177,13 @@ the README says they go well together.
 Seams (`src/core/game3/battle/experience.lua`, `Experience.awardFoe`,
 which singles and doubles both use):
 
-- `battle.exp_award` with `applyShare(mon, 1, announce)` pays each Pokemon
-  in turn, the fighters first. `announce` false hides only the "gained"
-  line.
-- With a living holder of the Exp. Share the engine halves the pool inside
-  `applyShare`. GEN 6 and REDUCED must pay the same with or without a
-  holder, so the amount is worked out from the whole pool.
+- `awardFoe` is wrapped: with GEN 6 or REDUCED it runs once for each
+  Pokemon, the fighters first, as if that one had fought alone. The held
+  Exp. Share reads as no effect meanwhile (with a living holder the engine
+  halves the pool).
 - `exp.gain` takes the half or quarter, then EXP RATE.
-- The rest's line has no hook: it is added to the messages that
-  `battle/exp_seq.lua` plays, before the first of the rest.
+- The rest's line has no hook: `begin` of `battle/exp_seq.lua` is wrapped to
+  add it before the first of the rest that gained something.
 - Battles that pay nothing (`Kinds.noExp`) stay so. The Day-Care does not
   go through `awardFoe` and is left alone.
 

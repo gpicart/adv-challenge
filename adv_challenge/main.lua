@@ -1,9 +1,9 @@
 -- Advance Challenge: a better trainer AI, level scaling and the Hard and
 -- Ultra difficulties for the Gen 3 games (docs/dev/challenge-plan.md).
 --
---   * the six options (TRAINER AI, DIFFICULTY, LEVEL SCALING, WILD
---     SCALING, SCALE FROM, LEVEL CAP) on a CHALLENGE page of the game's OPTIONS
---     screen (src/OptionsPage.lua), their values kept per save in the
+--   * the eight options (TRAINER AI, DIFFICULTY, LEVEL SCALING, WILD
+--     SCALING, SCALE FROM, LEVEL CAP, EXP SHARE, EXP RATE) on a CHALLENGE
+--     page of the game's OPTIONS screen (src/OptionsPage.lua), their values kept per save in the
 --     mod's save bucket (src/Settings.lua);
 --   * LEVEL SCALING raises a ROM trainer's team where the engine builds it
 --     and evolves it on the way (src/Scaling.lua, src/TrainerLevels.lua),
@@ -21,7 +21,9 @@
 --     (src/Switches.lua), no wasted heal (src/Heals.lua), and screens and
 --     stat drops judged by the moves (src/Screens.lua);
 --   * LEVEL CAP stops battle EXP and Rare Candies at the next leader's
---     ace (src/LevelCap.lua).
+--     ace (src/LevelCap.lua);
+--   * EXP SHARE pays the whole party (src/ExpShare.lua) and EXP RATE a
+--     share of what a battle gives (src/ExpRate.lua).
 -- Who is a boss: src/Bosses.lua.  A move's category: src/Categories.lua.
 --
 -- Other mods read the options through
@@ -30,7 +32,7 @@
 local MODULES = {
   "Settings", "OptionsPage", "Bosses", "Scaling", "TrainerLevels", "BossStep", "Difficulty", "BossItems", "Teams",
   "Legal", "GameData", "WildLevels", "AiFlags", "TurnCount", "ScriptFixes", "Switches", "Heals",
-  "Screens", "Categories", "LevelCap",
+  "Screens", "Categories", "LevelCap", "ExpShare", "ExpRate",
 }
 -- The bosses' written teams, one table for each (src/teams/).
 local TEAM_TABLES = { "emerald", "rs", "frlg" }
@@ -173,6 +175,19 @@ local function installWildAndCap(app)
   m.LevelCap.install(app.levelCapOn)
 end
 
+-- EXP SHARE and EXP RATE.  `exp.gain` answers what the engine would pay
+-- one Pokemon: the rest's half or quarter is taken there, then the rate.
+-- LEVEL CAP works after both, where the EXP is added.
+local function installExp(app)
+  local m = app.m
+  if not engine("core.game3.battle.experience") then return end
+  m.ExpShare.install(function() return app.option("expShare") end)
+  app.mod.hooks:wrap("exp.gain", function(next, ctx)
+    local amount = m.ExpRate.cut(next(ctx), m.ExpShare.fraction())
+    return m.ExpRate.apply(amount, app.option("expRate"))
+  end)
+end
+
 local function exportOptions(exports, app)
   local mod, Settings = app.mod, app.m.Settings
   exports.Settings = Settings
@@ -221,6 +236,7 @@ return function(mod)
   installAi(app)
   installTeams(app)
   installWildAndCap(app)
+  installExp(app)
   mod.exports = mod.exports or {}
   exportOptions(mod.exports, app)
   exportTeams(mod.exports, app)
