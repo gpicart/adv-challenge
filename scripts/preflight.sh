@@ -75,7 +75,8 @@ step "luacheck"
 luacheck . -q || fail "luacheck"
 
 step "every suite"
-scripts/test.sh | grep -v '^ok ' || true
+# Braces: a bare `|| true` would run on a failing suite and reset PIPESTATUS.
+scripts/test.sh | { grep -v '^ok ' || true; }
 [ "${PIPESTATUS[0]}" = 0 ] || fail "scripts/test.sh"
 
 step "the public tree"
