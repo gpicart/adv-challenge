@@ -209,6 +209,13 @@ a Lucky Egg, a fainted Pokemon, an Egg, and LEVEL CAP on.
   two or more of the enemy's standing Pokemon gain from it, another weather
   or none is on, the user has half its HP, and no knock-out is on offer to it
   or, from a faster Pokemon, against it.
+- `src/Spent.lua` (IMPROVED and SHARP, single battles): a move that is sure
+  to fail by what the trainer can see scores 0 (the ROM's scripts only check
+  some of the reasons). Protect, Detect and Endure score 0 right after one
+  that worked; Protect and Detect lose 10 when the turn they pass brings
+  nothing. A sixteenth from weather does not count as something. Simulated
+  on SHARP: useless moves 685 to 268 in 2,134 battles; the hail team's wins
+  46% to 65%, the stall team's 51% to 60%, the other twelve within 5 points.
 - NATIONAL's Steven is the sand team, from Tyranitar's Sand Stream.
 
 ## Difficulty
