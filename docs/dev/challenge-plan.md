@@ -4,7 +4,7 @@ One mod for the Gen 3 games on gen1recomp (Ruby, Sapphire, Emerald,
 FireRed, LeafGreen) with what the Challenge pack does on Crystal: a trainer
 AI that plays better, level scaling, and the Hard and Ultra difficulties.
 It lives in its own repository, `gpicart/adv-challenge`, as
-`mods/adv_challenge/` (prefix `adv_`, gpicart's pick; no clash in the mod
+`adv_challenge/` at its root (same layout as adv-split: the mod folder, `tools/`, `docs/dev/`) (prefix `adv_`, gpicart's pick; no clash in the mod
 index). It is new code, not a port: every mod of `gleaming-crystal-mods`
 requires Gen 2 engine modules, so the rules and the data come over and the
 code is written again.
