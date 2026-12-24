@@ -3,7 +3,7 @@
 --
 --   * badges 0 to 7: the ace of the leader the badge count says is next
 --     (the ROM's order);
---   * 8 badges: the champion's ace, for the whole League (Capi's pick:
+--   * 8 badges: the champion's ace, for the whole League (the owner's pick:
 --     the Elite Four is fought in a row, the margin is welcome);
 --   * after the champion (FLAG_SYS_GAME_CLEAR): no cap.
 -- At the cap a battle pays no EXP (EXP stops at the cap's first point, so
