@@ -18,6 +18,10 @@
 --   * NO TOUCH: every attack of the enemy does a quarter of the player's HP
 --     or less: switch to a bench Pokemon that does twice as much, at least a
 --     third, and takes under half its HP.
+--   * STUCK: no attack it can use now does a twentieth of the player's HP
+--     (the types, an ability, or a Choice Band's lock on the wrong move):
+--     switch to a bench Pokemon that takes a quarter and is not knocked out
+--     on its way in.
 --   * REPLACEMENT: after a knock-out (and when the game's own rules switch
 --     without naming whom), the bench Pokemon with the best trade: the share
 --     of the player's HP it takes minus the share of its own HP it loses,
@@ -45,12 +49,12 @@ end
 
 Switches.STAB_POWER = 80
 Switches.MAX_PER_FOE = 2
-
-Switches.stats = { threat = 0, notouch = 0, replaced = 0, changed = 0 }
+Switches.STUCK = 20
 
 function Switches.resetStats()
-  Switches.stats = { threat = 0, notouch = 0, replaced = 0, changed = 0 }
+  Switches.stats = { threat = 0, notouch = 0, stuck = 0, replaced = 0, changed = 0 }
 end
+Switches.resetStats()
 
 -- Abilities by Gen 3 id (a battler holds the id or the name).
 local ABILITY_NAMES = { [23] = "SHADOW_TAG", [26] = "LEVITATE", [42] = "MAGNET_PULL", [71] = "ARENA_TRAP" }
@@ -65,6 +69,11 @@ function Switches.env()
     Engine = require("src.core.game3.battle.engine"),
     AiSwitch = require("src.core.game3.battle.ai_switch"),
     field = Switches.Field and Switches.Field.env(),
+    -- The slots a battler may not use now (no PP, a Choice Band's lock,
+    -- Taunt, Disable...): { [slot] = true }.
+    limits = function(b, adapter)
+      return require("src.core.game3.battle.engine").moveLimitations(b, adapter)
+    end,
     -- The running battle's adapter (weather, abilities), when there is one.
     adapter = function()
       local Battle = package.loaded["src.core.game3.battle.init"]
@@ -161,6 +170,18 @@ function Switches.ownAttacks(b)
 end
 local ownAttacks = Switches.ownAttacks
 
+-- Those the enemy's Pokemon in battle may use this turn.
+local function usableAttacks(env, b)
+  local ok, bad = pcall(env.limits or ownAttacks, b, env.adapter and env.adapter())
+  if not env.limits or not ok or type(bad) ~= "table" then return ownAttacks(b) end
+  local out = {}
+  for i = 1, 4 do
+    local num = tonumber(b.mon.moves and b.mon.moves[i]) or 0
+    if num ~= 0 and not bad[i] then out[#out + 1] = num end
+  end
+  return out
+end
+
 function Switches.speed(env, st, b)
   local ok, s = pcall(env.Engine.speedOf, b, st, env.adapter and env.adapter())
   if ok and tonumber(s) then return tonumber(s) end
@@ -173,7 +194,7 @@ local function ability(b)
 end
 
 local function trapped(e, p)
-  if e.expTrapped or e.escapePrevention or (tonumber(e.expTrapTurns) or 0) > 0 or e.expIngrain then
+  if e.expTrapped or e.escapePrevention or (tonumber(e.expTrapTurns) or 0) > 0 or e.expIngrain or e.rooted then
     return true
   end
   local a = ability(p)
@@ -224,38 +245,48 @@ function Switches.bestBench(env, st, id, filter)
   return bestSlot
 end
 
--- The switch SHARP makes this turn, or nil: { slot, reason }.
-function Switches.decide(env, st)
-  local e, p = st.enemy, st.player
+-- May SHARP think of a switch this turn?  Returns the battle's memory of
+-- its switches and the player's slot, or nil.
+local function mayLeave(st, e, p)
   if st.double or not e or not p or not e.mon or not p.mon or hp(e) <= 0 or hp(p) <= 0 then return nil end
   local mem = st._advSwitch or { count = {} }
   st._advSwitch = mem
   if mem.active ~= e.partyIndex then mem.active, mem.since = e.partyIndex, st.turn or 0 end
   if (st.turn or 0) - (mem.since or 0) < 1 then return nil end
   local foe = p.partyIndex or 1
-  if (mem.count[foe] or 0) >= Switches.MAX_PER_FOE then return nil end
-  if trapped(e, p) then return nil end
+  if (mem.count[foe] or 0) >= Switches.MAX_PER_FOE or trapped(e, p) then return nil end
+  return mem, foe
+end
 
+-- For a Pokemon that hardly hurts: a clearly better one that takes the hit
+-- well; for one that does nothing at all, any that hurts and lives.
+local function outOfWeak(env, st, low, high, pHp)
+  local slot = Switches.bestBench(env, st, 1, function(takes, loses)
+    return loses < 0.5 and takes >= 1 / 3 and takes >= 2 * low / pHp
+  end)
+  if slot then return slot, "notouch" end
+  if high * Switches.STUCK > pHp then return nil end
+  return Switches.bestBench(env, st, 1, function(takes, loses) return loses < 1 and takes >= 1 / 4 end), "stuck"
+end
+
+local function choose(env, st, e, p)
   local eFaster = Switches.speed(env, st, e) >= Switches.speed(env, st, p)
-  local attacks = ownAttacks(e)
-  local eBest = best(env, st, e, p, attacks, false)
-  if eFaster and eBest >= hp(p) then return nil end -- finish first
-
-  local reason, slot
-  local threat = best(env, st, p, e, Switches.threatMoves(st, p), false)
-  if not eFaster and threat >= hp(e) then
-    reason = "threat"
-    slot = Switches.bestBench(env, st, 1, function(_, loses) return loses < 0.5 end)
-  else
-    local eHigh = best(env, st, e, p, attacks, true)
-    if eHigh * 4 <= hp(p) then
-      reason = "notouch"
-      local share = eBest / math.max(1, hp(p))
-      slot = Switches.bestBench(env, st, 1, function(takes, loses)
-        return loses < 0.5 and takes >= 1 / 3 and takes >= 2 * share
-      end)
-    end
+  local attacks = usableAttacks(env, e)
+  local low = best(env, st, e, p, attacks, false)
+  if eFaster and low >= hp(p) then return nil end -- finish first
+  if not eFaster and best(env, st, p, e, Switches.threatMoves(st, p), false) >= hp(e) then
+    return Switches.bestBench(env, st, 1, function(_, loses) return loses < 0.5 end), "threat"
   end
+  local high = best(env, st, e, p, attacks, true)
+  if high * 4 <= hp(p) then return outOfWeak(env, st, low, high, hp(p)) end
+end
+
+-- The switch SHARP makes this turn, or nil: { slot, reason }.
+function Switches.decide(env, st)
+  local e, p = st.enemy, st.player
+  local mem, foe = mayLeave(st, e, p)
+  if not mem then return nil end
+  local slot, reason = choose(env, st, e, p)
   if not slot then return nil end
   mem.count[foe] = (mem.count[foe] or 0) + 1
   Switches.stats[reason] = Switches.stats[reason] + 1

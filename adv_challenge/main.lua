@@ -269,7 +269,8 @@ local function exportAi(exports, app)
   -- the last trainer battle got: { level, rom, flags, trainerId }.
   exports.aiLevel = function() return AiFlags.level(app.option) end
   exports.lastAiFlags = function() return AiFlags.last end
-  -- SHARP's switch counters ({ threat, notouch, replaced, changed }).
+  -- SHARP's switch counters ({ threat, notouch, stuck, replaced,
+  -- changed }).
   exports.switchStats = function() return Switches.stats end
   exports.resetSwitchStats = Switches.resetStats
   exports.healStats = function() return Heals.stats end

@@ -98,6 +98,28 @@ DAMAGE.B1["11"] = 15
 st = battle(mon("E", 100, 50, { 10 }), { mon("B1", 100, 60, { 11 }) }, player)
 check(Switches.decide(env, st) == nil, "no touch, weak bench: stays")
 
+-- STUCK: nothing works, the bench takes a quarter but loses 60%.
+DAMAGE = {
+  P = { stab5 = { E = 20, B1 = 60 } },
+  E = { ["10"] = 0, ["13"] = 80 }, B1 = { ["11"] = 25 },
+}
+local function stuckBattle(ownMoves)
+  return battle(mon("E", 100, 50, ownMoves), { mon("B1", 100, 60, { 11 }) }, player)
+end
+pick = Switches.decide(env, stuckBattle({ 10 }))
+check(pick and pick.reason == "stuck" and pick.slot == 2, "stuck: switch even if it takes a hard hit")
+check(Switches.decide(env, stuckBattle({ 10, 13 })) == nil, "another attack works: stays")
+env.limits = function() return { [2] = true } end -- a Choice Band's lock on the first
+pick = Switches.decide(env, stuckBattle({ 10, 13 }))
+check(pick and pick.reason == "stuck", "locked on the one that does nothing: switch")
+env.limits = nil
+DAMAGE.P.stab5.B1 = 100
+check(Switches.decide(env, stuckBattle({ 10 })) == nil, "not into a knock-out")
+DAMAGE.P.stab5.B1 = 60
+st = stuckBattle({ 10 })
+st.enemy.rooted = true
+check(Switches.decide(env, st) == nil, "Ingrain: no switch")
+
 -- REPLACEMENT: a faster sure KO first, then the best trade.
 DAMAGE = {
   P = { stab5 = { A = 90, B = 20, C = 10 } },
