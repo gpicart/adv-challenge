@@ -77,13 +77,14 @@ local function withFraction(fraction, fn)
   return result
 end
 
--- The held Exp. Share reads as no effect while `masked()`.
-local function maskHeldShare(HeldItems, masked)
+-- The held Exp. Share reads as no effect while `masked()`.  The effect's
+-- parameter goes through: the battle reads it for every held item.
+function ExpShare.maskHeldShare(HeldItems, masked)
   local effectOf = HeldItems.effectOf
   HeldItems.effectOf = function(...)
-    local effect = effectOf(...)
-    if masked() and effect == HeldItems.HOLD.EXP_SHARE then return 0 end
-    return effect
+    local effect, parameter = effectOf(...)
+    if masked() and effect == HeldItems.HOLD.EXP_SHARE then return 0, 0 end
+    return effect, parameter
   end
 end
 
@@ -110,7 +111,7 @@ end
 
 local function shareAward(Experience, HeldItems, mode)
   local awardFoe, masked = Experience.awardFoe, false
-  maskHeldShare(HeldItems, function() return masked end)
+  ExpShare.maskHeldShare(HeldItems, function() return masked end)
   Experience.awardFoe = function(st, foe, opts)
     local rest = ExpShare.REST[mode()]
     if not rest or not st or not foe then return awardFoe(st, foe, opts) end

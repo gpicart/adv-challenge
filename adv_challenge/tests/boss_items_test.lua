@@ -91,5 +91,27 @@ check(given({ mon("RATTATA", { "TACKLE" }, "KINGS_ROCK") }, 3, 8) == "KINGS_ROCK
 check(given({ mon("RATTATA", { "TACKLE" }, "WHITE_HERB"), mon("RATTATA", { "TACKLE" }, "WHITE_HERB") }, 3, 8)
   == "WHITE_HERB WHITE_HERB", "the ROM's own stay, repeated or not")
 
+-- adv_moves' items: only when the game has them, from the third badge, one
+-- a team but for the Life Orb.
+local HITTER = { "EARTHQUAKE", "ROCK_SLIDE", "SLASH", "SURF" }
+local function modern(party, badges, evolves)
+  local e = env(3, badges)
+  e.itemExists = function() return true end
+  e.evolves = function(species) return species == evolves end
+  BossItems.give(party, e)
+  local out = {}
+  for i, m in ipairs(party) do out[i] = m.heldItem or "-" end
+  return table.concat(out, " ")
+end
+check(modern({ mon("LAPRAS", { "SURF", "REST", "GROWL" }) }, 8, "LAPRAS") == "CHESTO_BERRY", "a move's own item first")
+check(modern({ mon("RATTATA", { "TACKLE" }) }, 2, "RATTATA") ~= "EVIOLITE", "none before the third badge")
+check(modern({ mon("RATTATA", { "TACKLE" }), mon("RATTATA", { "TACKLE" }) }, 3, "RATTATA") == "SILK_SCARF EVIOLITE",
+  "one Eviolite a team")
+local three = { mon("PIKACHU", HITTER, "X"), mon("RATTATA", HITTER), mon("RATTATA", HITTER) }
+check(modern(three, 8) == "X LIFE_ORB LIFE_ORB", "two Life Orbs at most")
+check(given({ mon("RATTATA", HITTER) }, 3, 8) ~= "LIFE_ORB", "and none without adv_moves")
+local wanted = mon("RATTATA", { "TACKLE" }); wanted.adv_row = { want = "SALAC_BERRY" }
+check(given({ wanted }, 3, 8) == "SALAC_BERRY", "a NATIONAL set's item")
+
 print(("%d/%d checks passed"):format(checks - failures, checks))
 os.exit(failures == 0 and 0 or 1)

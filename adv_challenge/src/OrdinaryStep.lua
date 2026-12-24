@@ -3,17 +3,21 @@
 -- from the ROM, after LEVEL SCALING.  On HARD and ULTRA, from the first
 -- badge:
 --   1. a Pokemon past the level it evolves at evolves;
---   2. some trainers bring one more that fits them, where a map has little (src/Extras.lua);
---   3. moves (src/Sets.lua), but for the ones the ROM gave moves to;
---   4. what they hold (src/OrdinaryItems.lua);
---   5. EVs, a share by the badges; their IVs and nature stay the ROM's.
+--   2. on NATIONAL, one in three changes for one of another region
+--      (src/Foreign.lua);
+--   3. some trainers bring one more that fits them, where a map has little (src/Extras.lua);
+--   4. moves (src/Sets.lua), but for the ones the ROM gave moves to;
+--   5. what they hold (src/OrdinaryItems.lua);
+--   6. EVs, a share by the badges; their IVs and nature stay the ROM's.
 --
 -- Pure Lua: everything comes in `ctx`:
 --   ctx.difficulty, ctx.data (src/GameData.lua's), ctx.isBoss(id, classId),
---   ctx.untouched(id), ctx.zones (src/Zones.lua's), ctx.seed(classId, id)
+--   ctx.untouched(id), ctx.zones (src/Zones.lua's), ctx.seed(classId, id),
+--   ctx.national (is TRAINER DEX on NATIONAL?)
 local Difficulty = require((...):gsub("OrdinaryStep$", "Difficulty"))
 local Extras = require((...):gsub("OrdinaryStep$", "Extras"))
 local FoeParty = require((...):gsub("OrdinaryStep$", "FoeParty"))
+local Foreign = require((...):gsub("OrdinaryStep$", "Foreign"))
 local OrdinaryItems = require((...):gsub("OrdinaryStep$", "OrdinaryItems"))
 local Sets = require((...):gsub("OrdinaryStep$", "Sets"))
 
@@ -30,7 +34,7 @@ end
 
 local function evolve(party, ctx, seed)
   for _, mon in ipairs(party) do
-    mon.species = ctx.zones.grow(mon.species, mon.level, mon, seed)
+    mon.species = ctx.zones.grow(mon.species, mon.level, mon, seed, ctx.national)
     mon.speciesId = nil
   end
 end
@@ -45,6 +49,41 @@ local function gameEnv(ctx, badges, seed)
   }
 end
 
+-- What a species is at a level for this team, or nil when it has no attack
+-- by then or could not be in the dex yet.
+local function growFor(party, ctx, seed)
+  local noTms = gameEnv(ctx, 0, seed)
+  return function(name, level)
+    local species = ctx.zones.grow(name, level, party[1], seed, ctx.national)
+    if not (ctx.national or ctx.zones.inDex(species)) then return nil end
+    return Sets.build({ species = species, level = level }, noTms) and species or nil
+  end
+end
+
+-- The species a trainer may bring, as src/Extras.lua takes them.
+local function poolFor(classId, gym, ctx)
+  local zones = ctx.zones
+  if not ctx.national then return gym and zones.used() or zones.usedBy(classId) end
+  if gym then return Foreign.all(zones.inRegional) end
+  local pool = Foreign.pool(zones.className(classId), zones.inRegional)
+  return next(pool) and pool or zones.usedBy(classId)
+end
+
+-- NATIONAL: one in three for one of another region.
+local function changeSome(trainerId, classId, party, ctx, seed)
+  local zones, data = ctx.zones, ctx.data
+  local map = zones.mapOf(trainerId)
+  local gym = map and zones.isGym(map)
+  local count = gym and zones.typesOn(map)
+  Foreign.swap(party, {
+    seed = function(slot) return ctx.seed(trainerId, slot) end,
+    gymType = gym and Extras.mainType(Extras.typesOf(count), count) or nil,
+    pool = poolFor(classId, gym, ctx), baseOf = zones.baseOf, types = data.types,
+    grow = growFor(party, ctx, seed),
+    build = function(species, mon) return data.build({}, species, mon.level, mon) end,
+  })
+end
+
 -- One more, first in the team and at its lowest level.
 local function addExtra(trainerId, classId, party, ctx, seed)
   local zones, data = ctx.zones, ctx.data
@@ -55,18 +94,13 @@ local function addExtra(trainerId, classId, party, ctx, seed)
     level = math.min(level, mon.level)
     lines[zones.baseOf(mon.species)] = true
   end
-  local noTms = gameEnv(ctx, 0, seed)
-  local function grow(name)
-    local species = zones.grow(name, level, first, seed)
-    if not zones.inDex(species) then return nil end
-    return Sets.build({ species = species, level = level }, noTms) and species or nil
-  end
+  local grow = growFor(party, ctx, seed)
   local gym, count = zones.isGym(zone), zones.typesOn(zone)
   local species = Extras.pick({
     level = level, seed = seed, lines = lines, own = first.species, gym = gym,
     type = Extras.mainType(gym and Extras.typesOf(count) or data.types(first.species), count),
-    pool = gym and zones.used() or zones.usedBy(classId),
-    baseOf = zones.baseOf, types = data.types, grow = grow,
+    pool = poolFor(classId, gym, ctx), baseOf = zones.baseOf, types = data.types,
+    grow = function(name) return grow(name, level) end,
   })
   local mon = data.build({}, species, level, first)
   if mon then table.insert(party, 1, mon) end
@@ -98,6 +132,7 @@ function OrdinaryStep.apply(trainerId, classId, party, ctx)
   if not OrdinaryStep.applies(trainerId, classId, ctx) then return party end
   local seed = ctx.seed(classId, trainerId)
   evolve(party, ctx, seed)
+  if ctx.national then changeSome(trainerId, classId, party, ctx, seed) end
   addExtra(trainerId, classId, party, ctx, seed)
   setsAndItems(party, ctx, seed)
   train(party, ctx)

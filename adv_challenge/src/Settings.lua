@@ -1,4 +1,4 @@
--- The eight Challenge options (docs/dev/challenge-plan.md, "The mod").
+-- The nine Challenge options (docs/dev/challenge-plan.md, "The mod").
 --
 -- Each one is kept per save, in the mod's save bucket (`mod.save`), so every
 -- playthrough has its own difficulty.  The values are plain strings; an
@@ -17,6 +17,8 @@ Settings.ROWS = {
     values = { { "game", "GAME" }, { "improved", "IMPROVED" }, { "sharp", "SHARP" } } },
   { key = "difficulty", label = "DIFFICULTY",
     values = { { "normal", "NORMAL" }, { "hard", "HARD" }, { "ultra", "ULTRA" } } },
+  { key = "trainerDex", label = "TRAINER DEX",
+    values = { { "regional", "REGIONAL" }, { "national", "NATIONAL" } } },
   { key = "levelScaling", label = "LEVEL SCALING",
     values = { { "off", "OFF" }, { "bosses", "BOSSES" }, { "all", "ALL" } } },
   { key = "wildScaling", label = "WILD SCALING",

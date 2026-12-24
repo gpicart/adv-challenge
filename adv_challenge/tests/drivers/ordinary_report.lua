@@ -35,6 +35,10 @@ local function rule(cond, name, where)
   if not cond then bad[name].n, bad[name].first = bad[name].n + 1, bad[name].first or where end
 end
 
+-- ADV_TRAINER_DEX=national: TRAINER DEX on NATIONAL (src/Foreign.lua), to
+-- ordinary_report-<game>-national.tsv.
+local NATIONAL = os.getenv("ADV_TRAINER_DEX") == "national"
+
 local function boot(game, U, Runtime)
   local function untilTrue(fn)
     for _ = 1, 1500 do
@@ -100,13 +104,27 @@ local function checkMoves(ex, mon, own, badges, where)
   rule(machines <= (badges >= 2 and 1 or 0), "one TM attack at most", where)
 end
 
+-- A Pokemon of another region in the place of one of theirs: some species
+-- of its line is out of the game's dex.
+local function isForeign(ex, mon, rom)
+  if not NATIONAL or (rom.moves and #rom.moves > 0) then return false end
+  local zones = ex.zones()
+  if not zones.inRegional(mon.species) then return true end
+  for _, pre in ipairs(ex.gameData().preEvolutions(mon.species)) do
+    if not zones.inRegional(pre) then return true end
+  end
+  return false
+end
+
 local function checkMon(ex, mon, rom, state, where)
   local data, D = ex.gameData(), ex.Difficulty
   local line = {}
   for _, pre in ipairs(data.preEvolutions(mon.species)) do line[pre] = true end
-  rule(not rom or mon.species == rom.species or line[rom.species], "its own line", where)
+  local ownLine = not rom or mon.species == rom.species or line[rom.species]
+  if not ownLine then state.changed = state.changed + 1 end
+  rule(ownLine or isForeign(ex, mon, rom), "its own line, or one of another region", where)
   rule(not rom or mon.level == rom.level, "its own level", where)
-  rule(ex.zones().inDex(mon.species) or (state.lead == mon.species or (rom and rom.species == mon.species)),
+  rule(NATIONAL or ex.zones().inDex(mon.species) or (state.lead == mon.species or (rom and rom.species == mon.species)),
     "in the dex", where)
   checkMoves(ex, mon, rom and rom.moves, state.badges, where)
   rule(mon.heldItem and data.itemExists(mon.heldItem), "holds an item", where)
@@ -140,12 +158,14 @@ local function checkMaps(ex, sizes, state)
       ("%s %s %d->%d of %d"):format(state.difficulty, map, rom, now, #trainers))
     added = added + now - rom
   end
-  print(("%s %s %d badges: %d Pokemon added"):format(VERSION, state.difficulty, state.badges, added))
+  print(("%s %s %d badges: %d Pokemon added, %d changed"):format(VERSION, state.difficulty, state.badges, added,
+    state.changed))
+  rule((state.changed > 0) == NATIONAL, "changed on NATIONAL only", state.difficulty)
 end
 
 -- The teams of one difficulty with so many badges.
 local function reportState(run, difficulty, badges)
-  local ex, state, sizes = run.ex, { difficulty = difficulty, badges = badges }, {}
+  local ex, state, sizes = run.ex, { difficulty = difficulty, badges = badges, changed = 0 }, {}
   setBadges(badges, run.Runtime)
   for _, id in ipairs(run.ids) do
     local party, was = run.team(id), run.rom[id]
@@ -206,12 +226,13 @@ local function report(ex, game, U, Runtime)
   function run.team(id) return G3.partyNames(Trainers.foeFromId(id).party) end
 
   setBadges(8, Runtime)
+  ex.setOption("trainerDex", NATIONAL and "national" or "regional")
   ex.setOption("difficulty", "normal")
   for _, id in ipairs(run.ids) do
     run.rom[id] = run.team(id)
     rule(sameTeam(run.rom[id], G3.partyNames(Trainers.get(id).party)), "NORMAL", "#" .. id)
   end
-  run.file = io.open(SHOTS .. "/ordinary_report-" .. VERSION .. ".tsv", "w")
+  run.file = io.open(SHOTS .. "/ordinary_report-" .. VERSION .. (NATIONAL and "-national" or "") .. ".tsv", "w")
   run.file:write("trainer\tclass\tname\tmap\tdifficulty\tbadges\tslot\tfrom\tspecies\tlevel\titem\tevs\tmoves\n")
   for _, difficulty in ipairs({ "hard", "ultra" }) do
     ex.setOption("difficulty", difficulty)

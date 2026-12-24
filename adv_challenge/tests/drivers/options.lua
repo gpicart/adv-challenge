@@ -67,6 +67,7 @@ return function(game)
     if PHASE == "2" then
       check(exports.option("difficulty") == "hard",
         "DIFFICULTY came back HARD: " .. tostring(exports.option("difficulty")))
+      check(exports.option("trainerDex") == "national", "TRAINER DEX came back NATIONAL")
       check(exports.option("scaleFrom") == "boxes", "SCALE FROM came back PARTY+BOX")
       check(exports.option("trainerAi") == "improved", "TRAINER AI kept IMPROVED")
       check(exports.option("levelScaling") == "off", "LEVEL SCALING kept OFF")
@@ -102,7 +103,7 @@ return function(game)
     check(at ~= nil and battleAt ~= nil and at == battleAt + 1, "CHALLENGE row right after BATTLE OPTIONS")
     if not at then return end
     check(top.rows[at].label == "CHALLENGE", "row label CHALLENGE")
-    check(top.rows[at].value and top.rows[at].value({ game = game }) == "8 OPTIONS", "row shows 8 OPTIONS")
+    check(top.rows[at].value and top.rows[at].value({ game = game }) == "9 OPTIONS", "row shows 9 OPTIONS")
     for _ = 1, 40 do
       if top.index == at then break end
       press(top.index < at and "down" or "up")
@@ -112,17 +113,17 @@ return function(game)
     press("a")
     wait(6)
     local p = page()
-    if not check(p ~= top and #p.rows == 8, "A opens a page of eight rows") then return end
+    if not check(p ~= top and #p.rows == 9, "A opens a page of nine rows") then return end
     local labels = {}
     for _, row in ipairs(p.rows) do labels[#labels + 1] = row.label end
     check(table.concat(labels, ",") ==
-      "TRAINER AI,DIFFICULTY,LEVEL SCALING,WILD SCALING,SCALE FROM,LEVEL CAP,EXP SHARE,EXP RATE",
+      "TRAINER AI,DIFFICULTY,TRAINER DEX,LEVEL SCALING,WILD SCALING,SCALE FROM,LEVEL CAP,EXP SHARE,EXP RATE",
       "rows: " .. table.concat(labels, ","))
     local values = {}
     for _, row in ipairs(p.rows) do values[#values + 1] = row.value and row.value({ game = game }) or "?" end
     local capText = "ON LV " .. tostring(exports.levelCap())
-    local want = PHASE == "2" and ("IMPROVED,HARD,OFF,OFF,PARTY+BOX," .. capText .. ",REDUCED,50%")
-      or "IMPROVED,NORMAL,OFF,OFF,PARTY,OFF,GAME,100%"
+    local want = PHASE == "2" and ("IMPROVED,HARD,NATIONAL,OFF,OFF,PARTY+BOX," .. capText .. ",REDUCED,50%")
+      or "IMPROVED,NORMAL,REGIONAL,OFF,OFF,PARTY,OFF,GAME,100%"
     check(table.concat(values, ",") == want, "values shown: " .. table.concat(values, ","))
     shot("phase" .. PHASE .. "-2-page")
 
@@ -131,13 +132,16 @@ return function(game)
       press("down")
       press("right")
       check(exports.option("difficulty") == "hard", "RIGHT on DIFFICULTY sets HARD")
+      press("down")
+      press("right")
+      check(exports.option("trainerDex") == "national", "RIGHT on TRAINER DEX sets NATIONAL")
       for _ = 1, 3 do press("down") end
       press("right")
       check(exports.option("scaleFrom") == "boxes", "RIGHT on SCALE FROM sets PARTY+BOX")
       press("down")
       press("right")
       check(exports.option("levelCap") == "on", "RIGHT on LEVEL CAP sets ON")
-      local capShown = p.rows[6].value({ game = game })
+      local capShown = p.rows[7].value({ game = game })
       check(capShown == "ON LV " .. tostring(exports.levelCap()), "LEVEL CAP shows the cap: " .. tostring(capShown))
       shot("phase1-3-changed")
       press("down")

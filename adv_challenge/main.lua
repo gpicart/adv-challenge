@@ -1,7 +1,7 @@
 -- Advance Challenge: a better trainer AI, level scaling and the Hard and
 -- Ultra difficulties for the Gen 3 games (docs/dev/challenge-plan.md).
 --
---   * the eight options (TRAINER AI, DIFFICULTY, LEVEL SCALING, WILD
+--   * the nine options (TRAINER AI, DIFFICULTY, TRAINER DEX, LEVEL SCALING, WILD
 --     SCALING, SCALE FROM, LEVEL CAP, EXP SHARE, EXP RATE) on a CHALLENGE
 --     page of the game's OPTIONS screen (src/OptionsPage.lua), their values kept per save in the
 --     mod's save bucket (src/Settings.lua);
@@ -12,7 +12,8 @@
 --     extras (src/Teams.lua, src/teams/) and is trained (src/Difficulty.lua:
 --     EVs, IVs, natures) by src/BossStep.lua; the other trainers', from the
 --     first badge, by src/OrdinaryStep.lua (evolutions, one more where a map
---     has little, moves, items, EVs);
+--     has little, moves, items, EVs).  TRAINER DEX on NATIONAL gives both
+--     Pokemon of every region (src/National.lua, src/Foreign.lua);
 --   * WILD SCALING raises wild Pokemon where the engine starts the battle
 --     (src/WildLevels.lua);
 --   * TRAINER AI: the game's own AI scripts raised per trainer
@@ -35,7 +36,7 @@ local MODULES = {
   "Settings", "OptionsPage", "Bosses", "Scaling", "TrainerLevels", "BossStep", "Difficulty", "BossItems", "Teams",
   "Legal", "GameData", "WildLevels", "AiFlags", "TurnCount", "ScriptFixes", "Switches", "Heals",
   "Screens", "Categories", "LevelCap", "ExpShare", "ExpRate",
-  "FoeParty", "Sets", "Extras", "OrdinaryItems", "OrdinaryStep", "Zones",
+  "FoeParty", "Sets", "Extras", "OrdinaryItems", "OrdinaryStep", "Zones", "National", "Foreign",
 }
 -- The bosses' written teams, one table for each (src/teams/).
 local TEAM_TABLES = { "emerald", "rs", "frlg" }
@@ -163,6 +164,7 @@ local function buildTeam(app, foe)
   local G3 = require("src.mods.Gen3Compat")
   local ctx = {
     difficulty = app.option("difficulty"),
+    national = app.option("trainerDex") == "national",
     isBoss = function(id, classId) return bosses:isBoss(id, classId) end,
     untouched = function(id) return bosses:untouched(id) end,
     data = app.gameData(),
@@ -235,6 +237,7 @@ local function exportTeams(exports, app)
   exports.zones = app.zones
   exports.Extras = m.Extras
   exports.Sets = m.Sets
+  exports.National = m.National
   exports.WildLevels = m.WildLevels
   exports.wildOptions = app.wildOptions
   exports.LevelCap = m.LevelCap
