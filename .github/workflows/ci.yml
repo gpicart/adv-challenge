@@ -1,0 +1,35 @@
+name: ci
+
+# The mod's tests against the pinned, unmodified gen1recomp
+# (tools/upstream.sh), and the checks a public tree needs.  ROM-free.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      # Pinned by commit: v4.2.2.
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install LuaJIT and luacheck
+        run: sudo apt-get update && sudo apt-get install -y luajit lua-check
+      - name: Lint (.luacheckrc)
+        run: luacheck .
+      - name: Check out gen1recomp at the pinned commit
+        run: tools/upstream.sh
+      - name: Run the tests
+        run: scripts/test.sh
+      - name: The tree as a public repository (English, no nickname, no ROM data, no file over 1 MiB)
+        run: tools/public_check.sh

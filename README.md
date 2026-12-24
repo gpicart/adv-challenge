@@ -4,7 +4,25 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 A harder game for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen): a trainer AI that plays better, level scaling, and the Hard and Ultra difficulties.
 
-Work in progress. The plan is in `docs/dev/`.
+Work in progress: the options are in, nothing reads them yet. The plan is [docs/dev/challenge-plan.md](docs/dev/challenge-plan.md); how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Options
+
+OPTIONS has a CHALLENGE page, right after BATTLE OPTIONS. Its values belong to the save: each playthrough keeps its own. Set before a new game (from the title screen's OPTIONS), they go with that new game.
+
+| Option | Values | Default |
+| --- | --- | --- |
+| TRAINER AI | GAME / IMPROVED / SHARP | IMPROVED |
+| DIFFICULTY | NORMAL / HARD / ULTRA | NORMAL |
+| LEVEL SCALING | OFF / BOSSES / ALL | OFF |
+| WILD SCALING | OFF / ON | OFF |
+| SCALE FROM | PARTY / PARTY+BOX | PARTY |
+
+Other mods read them with `mod.find("adv_challenge").exports.option(key)` (`trainerAi`, `difficulty`, `levelScaling`, `wildScaling`, `scaleFrom`).
+
+## What the license does not cover
+
+The Pokemon games, and the names, text, graphics and music read from them at runtime, belong to their owners and are not part of this mod. This repository holds no ROM and nothing extracted from one; the player supplies their own.
 
 ## License
 
