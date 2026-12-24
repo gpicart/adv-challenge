@@ -36,3 +36,12 @@ A driver plays the real game headless with the mod installed. It needs the playe
     VERSION=leafgreen LEAFGREEN_ROM=<path> tools/driver.sh adv_challenge/tests/drivers/options.lua
 
 Each game is imported once into the LOVE identity `adv-mods-drivers` and reused after that. LOVE 11.5 and xvfb are needed (`apt-get install love luajit xvfb`).
+
+## The trainer AI report
+
+`tools/ai_report.sh` plays every single-battle trainer of a game against a stock team, once per TRAINER AI level, and prints the numbers ([docs/dev/ai-baseline.md](docs/dev/ai-baseline.md)); about a minute per game:
+
+    EMERALD_ROM=<path> tools/ai_report.sh --seed 1 --out /tmp/after.tsv [--base /tmp/before.tsv]
+    FIRERED_ROM=<path> tools/ai_report.sh --game firered --seed 1
+
+An AI pull request shows its before and after on both games.
