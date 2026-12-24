@@ -203,3 +203,7 @@ parallel; 3 and 4 after 2; 6 after 5; 8, 9 and 10 in parallel after 7;
 
 Run rules, the physical/special split (`adv_split`), new moves and
 abilities, UI restyles, and the other packs.
+
+Later, asked by gpicart (2026-12-24): EV and IV trainers for the player's
+own Pokemon (Crystal's Hyper Trainer and Mr. Efficient), with a
+brainstorm of their own.
