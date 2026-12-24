@@ -70,7 +70,7 @@ Agreed with the `adv_split` thread (repository `gpicart/adv-split`):
 | Part | Options | Default |
 | --- | --- | --- |
 | AI | TRAINER AI: GAME / IMPROVED / SHARP | IMPROVED |
-| Scaling | LEVEL SCALING: OFF / BOSSES / ALL, WILD SCALING: OFF / ON, SCALE FROM | OFF |
+| Scaling | LEVEL SCALING: OFF / BOSSES / ALL, WILD SCALING: OFF / ON, SCALE FROM: PARTY / PARTY+BOX | OFF |
 | Difficulty | DIFFICULTY: NORMAL / HARD / ULTRA (Hard and Ultra force SHARP) | NORMAL |
 
 Each part works alone; with every row at its first value the game plays as
@@ -108,7 +108,7 @@ The Gen 2 rules, unchanged:
   reference - 10. Levels only rise, never drop.
 - Evolve on the way (level evolutions; stone, trade and friendship lines at
   Gen 2's fixed levels) and learn up to two level moves met on the way.
-- SCALE FROM: the badge count from which scaling starts.
+- SCALE FROM: PARTY / PARTY+BOX, where the three highest levels come from (the party alone, or the party and the PC boxes), as on Crystal.
 - Nothing is stored; it is computed when the battle starts.
 - Bosses per game come from the difficulty tables, else from a short list of trainer classes (leaders, Elite Four,
   champion, rival, team bosses and admins).
