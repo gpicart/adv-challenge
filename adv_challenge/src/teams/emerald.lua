@@ -10,10 +10,11 @@
 -- may be (docs/dev/challenge-plan.md, "Difficulty").
 local boss = require((...):gsub("emerald$", "Rows")).new()
 local team, extras, mon, H = boss.team, boss.addTo, boss.mon, boss.HARD
+local swap = boss.swap
 
 -- ROXANNE (0 badges)
 team({265}, {
-  mon("GEODUDE", { "ROCK_THROW", "ROCK_TOMB", "DEFENSE_CURL", "MUD_SLAP" }),
+  mon("CORSOLA", { "WATER_PULSE", "ROCK_TOMB", "CALM_MIND", "TACKLE" }),
   mon("GEODUDE", { "ROCK_TOMB", "ROLLOUT", "DEFENSE_CURL", "TACKLE" }),
   mon("NOSEPASS", { "ROCK_TOMB", "MAGNITUDE", "THUNDER_WAVE", "HARDEN" },
     { item = "ORAN_BERRY", ability = "STURDY" }),
@@ -26,8 +27,8 @@ extras({265}, {
 
 -- BRAWLY (1 badge)
 team({266}, {
-  mon("MACHOP", { "KARATE_CHOP", "ROCK_TOMB", "BULK_UP", "LOW_KICK" }),
-  mon("MEDITITE", { "FAKE_OUT", "ROCK_SMASH", "CONFUSION", "BULK_UP" }),
+  mon("SABLEYE", { "SEISMIC_TOSS", "RECOVER", "TOXIC", "AERIAL_ACE" }),
+  mon("SHROOMISH", { "STUN_SPORE", "LEECH_SEED", "GIGA_DRAIN", "TACKLE" }),
   mon("MAKUHITA", { "FAKE_OUT", "ARM_THRUST", "VITAL_THROW", "BULK_UP" },
     { item = "SITRUS_BERRY", ability = "THICK_FAT" }),
 })
@@ -45,8 +46,8 @@ team({267}, {
   mon("MANECTRIC", { "SPARK", "QUICK_ATTACK", "HOWL", "THUNDER_WAVE" }, { item = "SITRUS_BERRY" }),
 })
 extras({267}, {
-  mon("MINUN", { "SPARK", "QUICK_ATTACK", "THUNDER_WAVE", "WISH" }, H),
-  mon("PLUSLE", { "SPARK", "QUICK_ATTACK", "THUNDER_WAVE", "SUBSTITUTE" }, H),
+  mon("CHINCHOU", { "WATER_PULSE", "SHOCK_WAVE", "THUNDER_WAVE", "SUPERSONIC" }, H),
+  mon("PIKACHU", { "SHOCK_WAVE", "THUNDER_WAVE", "DIG", "SWIFT" }, H),
 })
 
 -- FLANNERY (3 badges)
@@ -58,12 +59,12 @@ team({268}, {
 })
 extras({268}, {
   mon("VULPIX", { "OVERHEAT", "WILL_O_WISP", "CONFUSE_RAY", "QUICK_ATTACK" }, H),
-  mon("HOUNDOUR", { "OVERHEAT", "PURSUIT", "ROAR", "HOWL" }, H),
+  mon("HOUNDOOM", { "EMBER", "WILL_O_WISP", "PURSUIT", "SMOG" }, H),
 })
 
 -- NORMAN (4 badges)
 team({269}, {
-  mon("SPINDA", { "DIZZY_PUNCH", "PSYBEAM", "HYPNOSIS", "ENCORE" }),
+  mon("SWELLOW", { "AERIAL_ACE", "FACADE", "QUICK_ATTACK", "FOCUS_ENERGY" }),
   mon("VIGOROTH", { "SLASH", "FACADE", "BULK_UP", "ENCORE" }),
   mon("LINOONE", { "HEADBUTT", "FACADE", "FURY_SWIPES", "SAND_ATTACK" }, { item = "SITRUS_BERRY" }),
   mon("SLAKING", { "FACADE", "FAINT_ATTACK", "COUNTER", "YAWN" }, { item = "SILK_SCARF" }),
@@ -75,7 +76,7 @@ extras({269}, {
 
 -- WINONA (5 badges)
 team({270}, {
-  mon("SWABLU", { "AERIAL_ACE", "SING", "FURY_ATTACK", "SAFEGUARD" }),
+  mon("XATU", { "NIGHT_SHADE", "AERIAL_ACE", "THUNDER_WAVE", "CALM_MIND" }),
   mon("TROPIUS", { "SUNNY_DAY", "SOLARBEAM", "AERIAL_ACE", "STOMP" }),
   mon("PELIPPER", { "WATER_PULSE", "AERIAL_ACE", "PROTECT", "SUPERSONIC" }),
   mon("SKARMORY", { "STEEL_WING", "AERIAL_ACE", "DRILL_PECK", "TOXIC" }),
@@ -93,7 +94,7 @@ extras({271}, {
 
 -- JUAN (7 badges)
 team({272}, {
-  mon("LUVDISC", { "WATER_PULSE", "ATTRACT", "SWEET_KISS", "FLAIL" }),
+  mon("LUDICOLO", { "WATER_PULSE", "GIGA_DRAIN", "LEECH_SEED", "RAIN_DANCE" }),
   mon("WHISCASH", { "EARTHQUAKE", "WATER_PULSE", "AMNESIA", "RAIN_DANCE" }),
   mon("SEALEO", { "AURORA_BEAM", "WATER_PULSE", "BODY_SLAM", "ENCORE" }),
   mon("CRAWDAUNT", { "CRABHAMMER", "KNOCK_OFF", "SWORDS_DANCE", "BRICK_BREAK" }),
@@ -295,5 +296,89 @@ extras({262}, {
 })
 extras({263}, { mon("LAPRAS", { "ICE_BEAM", "SURF", "THUNDERBOLT", "CONFUSE_RAY" }, H) })
 extras({264}, { mon("DRAGONITE", { "DRAGON_CLAW", "AERIAL_ACE", "EARTHQUAKE", "THUNDERBOLT" }, H) })
+
+-- What gpicart changed after (2026-12-24): of the game's own Pokemon and the
+-- ones above, those that should have evolved by then, second ones of a kind
+-- and very weak ones.
+swap({592, 593, 599, 769}, {  -- Rival
+  { "ZIGZAGOON", mon("ELECTRIKE", { "SHOCK_WAVE", "THUNDER_WAVE", "HOWL", "SWIFT" }) },
+})
+swap({521, 530, 524, 527}, {  -- Rival
+  { "ZIGZAGOON", mon("ELECTRIKE", { "SHOCK_WAVE", "QUICK_ATTACK", "THUNDER_WAVE", "HOWL" }) },
+})
+swap({597}, {  -- Tabitha
+  { "NUMEL", mon("TORKOAL", { "EMBER", "SUNNY_DAY", "PROTECT", "SMOG" }) },
+  { "POOCHYENA", mon("MIGHTYENA", { "BITE", "POISON_FANG", "YAWN", "HOWL" }) },
+  { "ZUBAT", mon("GOLBAT", { "AERIAL_ACE", "FAINT_ATTACK", "QUICK_ATTACK", "TOXIC" }) },
+})
+swap({602}, {  -- Maxie
+  { "ZUBAT", mon("GOLBAT", { "AERIAL_ACE", "FAINT_ATTACK", "QUICK_ATTACK", "TOXIC" }) },
+})
+swap({522, 531, 525, 528, 661, 662, 663}, {  -- Rival
+  { "LINOONE", mon("MANECTRIC", { "SPARK", "CRUNCH", "THUNDER_WAVE", "HOWL" }) },
+})
+swap({732}, {  -- Tabitha
+  { "ZUBAT", mon("GOLBAT", { "AERIAL_ACE", "FAINT_ATTACK", "SHADOW_BALL", "STEEL_WING" }) },
+})
+swap({519, 657, 658, 659, 660}, {  -- Wally
+  { "DELCATTY", mon("AGGRON", { "ROCK_SLIDE", "EARTHQUAKE", "DOUBLE_EDGE", "IRON_TAIL" }) },
+})
+swap({263}, {  -- Glacia
+  { "SEALEO", mon("STARMIE", { "SURF", "THUNDERBOLT", "ICE_BEAM", "RECOVER" }) },
+  { "SEALEO", mon("MILOTIC", { "SURF", "ICE_BEAM", "RECOVER", "CONFUSE_RAY" }) },
+})
+swap({264}, {  -- Drake
+  { "SHELGON", mon("GYARADOS", { "DRAGON_DANCE", "EARTHQUAKE", "WATERFALL", "DOUBLE_EDGE" }) },
+})
+swap({335}, {  -- Wallace
+  { "WHISCASH", mon("STARMIE", { "SURF", "THUNDERBOLT", "ICE_BEAM", "RECOVER" }) },
+})
+swap({778}, {  -- Wattson
+  { "MAREEP", mon("AMPHAROS", { "THUNDERBOLT", "THUNDER_WAVE", "FIRE_PUNCH", "LIGHT_SCREEN" }) },
+  { "MINUN", mon("LANTURN", { "SURF", "THUNDERBOLT", "ICE_BEAM", "CONFUSE_RAY" }) },
+  { "PLUSLE", mon("RAICHU", { "THUNDERBOLT", "THUNDER_WAVE", "BRICK_BREAK", "SWIFT" }) },
+})
+swap({779}, {  -- Wattson
+  { "PIKACHU", mon("RAICHU", { "THUNDERBOLT", "THUNDER_WAVE", "BRICK_BREAK", "SWIFT" }) },
+  { "FLAAFFY", mon("AMPHAROS", { "THUNDERBOLT", "THUNDER_WAVE", "FIRE_PUNCH", "LIGHT_SCREEN" }) },
+  { "MINUN", mon("LANTURN", { "SURF", "THUNDERBOLT", "ICE_BEAM", "CONFUSE_RAY" }) },
+})
+swap({780}, {  -- Wattson
+  { "MINUN", mon("LANTURN", { "SURF", "THUNDERBOLT", "ICE_BEAM", "CONFUSE_RAY" }) },
+})
+swap({783}, {  -- Flannery
+  { "GROWLITHE", mon("ARCANINE", { "FLAMETHROWER", "BODY_SLAM", "CRUNCH", "IRON_TAIL" }) },
+  { "PONYTA", mon("RAPIDASH", { "FIRE_BLAST", "BODY_SLAM", "HYPNOSIS", "IRON_TAIL" }) },
+})
+swap({784}, {  -- Flannery
+  { "HOUNDOUR", mon("HOUNDOOM", { "FLAMETHROWER", "FAINT_ATTACK", "WILL_O_WISP", "PURSUIT" }) },
+  { "GROWLITHE", mon("ARCANINE", { "FLAMETHROWER", "BODY_SLAM", "CRUNCH", "IRON_TAIL" }) },
+})
+swap({786, 787}, {  -- Norman
+  { "CHANSEY", mon("BLISSEY", { "SEISMIC_TOSS", "THUNDER_WAVE", "SOFTBOILED", "ICE_BEAM" }) },
+  { "SPINDA", mon("SWELLOW", { "AERIAL_ACE", "FACADE", "QUICK_ATTACK", "STEEL_WING" }) },
+})
+swap({788, 789}, {  -- Norman
+  { "SPINDA", mon("SWELLOW", { "AERIAL_ACE", "FACADE", "QUICK_ATTACK", "STEEL_WING" }) },
+})
+swap({790}, {  -- Winona
+  { "DRATINI", mon("DRAGONAIR", { "DRAGON_DANCE", "SLAM", "DRAGON_RAGE", "BODY_SLAM" }) },
+})
+swap({791}, {  -- Winona
+  { "HOOTHOOT", mon("NOCTOWL", { "PSYCHIC", "AERIAL_ACE", "SHADOW_BALL", "FEATHERDANCE" }) },
+})
+swap({794, 796}, {  -- Tate&Liza
+  { "SLOWPOKE", mon("SLOWBRO", { "SURF", "PSYCHIC", "THUNDER_WAVE", "CALM_MIND" }) },
+})
+swap({795}, {  -- Tate&Liza
+  { "DROWZEE", mon("HYPNO", { "HYPNOSIS", "PSYCHIC", "DREAM_EATER", "CALM_MIND" }) },
+  { "SLOWPOKE", mon("SLOWBRO", { "SURF", "PSYCHIC", "THUNDER_WAVE", "CALM_MIND" }) },
+})
+swap({798}, {  -- Juan
+  { "POLIWAG", mon("POLITOED", { "SURF", "HYPNOSIS", "ICE_BEAM", "RAIN_DANCE" }) },
+})
+swap({799, 800}, {  -- Juan
+  { "POLIWHIRL", mon("POLITOED", { "SURF", "HYPNOSIS", "ICE_BEAM", "RAIN_DANCE" }) },
+})
 
 return boss

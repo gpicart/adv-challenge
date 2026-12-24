@@ -72,7 +72,7 @@ team("LT_SURGE", "ELECTRODE AMPHAROS MANECTRIC MAGNETON ELECTABUZZ", "RAICHU")
 -- sleep, Leech Seed, and sun for the fast ones.
 team("ERIKA", "VICTREEBEL TANGELA JUMPLUFF BRELOOM LUDICOLO", "VILEPLUME")
 -- poison and burns while Muk and Weezing hold.
-team("KOGA", "ARIADOS MUK CROBAT TENTACRUEL QWILFISH", "WEEZING")
+team("KOGA", "VENOMOTH MUK CROBAT TENTACRUEL QWILFISH", "WEEZING")
 -- Calm Mind, and faster than the player.
 team("SABRINA", "MR_MIME ESPEON STARMIE GARDEVOIR JYNX", "ALAKAZAM")
 -- Ninetales' sun.

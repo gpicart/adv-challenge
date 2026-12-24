@@ -18,8 +18,9 @@
 --   env.tableOf(game)          the game's table (src/Teams.lua)
 local Bosses = require((...):gsub("National$", "national.Bosses"))
 local Ladders = require((...):gsub("National$", "national.Sets"))
+local Known = require((...):gsub("National$", "Known"))
 local Legal = require((...):gsub("National$", "Legal"))
-local Sets = require((...):gsub("National$", "Sets"))
+local NewMoves = require((...):gsub("National$", "NewMoves"))
 
 local National = {}
 
@@ -82,22 +83,11 @@ function National.stage(last, level, own, data)
   return line[#line]
 end
 
--- Everything it may know at that fight, as a set.
+-- Everything it may know at that fight, as a set.  Not adv_moves' new
+-- moves: src/Upgrade.lua puts those in the ladders' set.
 local function known(mon, trainerId, own, env)
-  local data, out, cap = env.data, {}, Sets.cap(env.badges)
-  local function taught(move)
-    if (data.move(move) or { power = math.huge }).power <= cap then out[move] = true end
-  end
-  local line = { mon.species }
-  for _, pre in ipairs(data.preEvolutions(mon.species) or {}) do line[#line + 1] = pre end
-  for _, species in ipairs(line) do
-    for move in pairs(data.machineMoves(species)) do taught(move) end
-    for move in pairs(data.tutorMoves(species)) do taught(move) end
-    for _, row in ipairs(data.levelMoves(species)) do
-      if row[1] <= mon.level then out[row[2]] = true end
-    end
-  end
-  for _, move in ipairs(data.eggMoves(line[#line])) do taught(move) end
+  local data, out = env.data, Known.of(mon, env)
+  for move in pairs(NewMoves.IS) do out[move] = nil end
   local tm = National.leaderTm(env, trainerId)
   if tm and Legal.how(mon.species, mon.level, tm, data) then out[tm] = true end
   for _, theirs in ipairs(own) do

@@ -16,6 +16,8 @@
 --     ROM gives that same Pokemon are always fine);
 --   * as many hold an item as the share says, none three times in a team
 --     (but for the ROM's own);
+--   * every new move of adv_moves in a team is one the Pokemon can have, a
+--     taught one within the badges (src/Known.lua);
 --   * a boss with extras has six Pokemon on ULTRA and its `hard` ones on HARD;
 --   * one real battle on ULTRA starts with the trained team.
 -- Prints PASS/FAIL lines and quits with the count.
@@ -169,10 +171,24 @@ return function(game)
         local how = Legal.how(mon.species, mon.level, move, data)
         if not how and not own[move] then return "cannot have " .. move end
         if how ~= "level" and not own[move] and move ~= tm
-          and data.move(move).power > ex.Sets.cap(badges) then
+          and not ex.Known.allowed(move, { data = data, badges = badges }) then
           return move .. " too strong for " .. badges .. " badges"
         end
       end
+    end
+    -- A new move it cannot have at that fight, or nil.  `newMoves` counts
+    -- the Pokemon with one.
+    local withNew = 0
+    local function newMoveProblem(mon, badges)
+      local env, some = { data = data, badges = badges }, false
+      for _, move in ipairs(data.moves(mon)) do
+        if ex.NewMoves.IS[move] then
+          some = true
+          local how = Legal.how(mon.species, mon.level, move, data)
+          if not how or (how ~= "level" and not ex.Known.allowed(move, env)) then return "cannot have " .. move end
+        end
+      end
+      withNew = withNew + (some and 1 or 0)
     end
     local function sameAsRom(out, rom)
       if #out ~= #rom then return false end
@@ -247,6 +263,8 @@ return function(game)
                 end
               end
               local row = mon.adv_row or {}
+              local newProblem = newMoveProblem(mon, badges)
+              if newProblem then bad[#bad + 1] = tag .. ": " .. newProblem end
               if row.want then
                 local problem = nationalProblem(id, mon, rom, badges)
                 if problem then bad[#bad + 1] = tag .. ": " .. problem end
@@ -280,6 +298,10 @@ return function(game)
       check(bad == 0, difficulty .. ": untouched battles keep the ROM's team and bag")
     end
     f:close()
+    local Moves = game.mods.exports.adv_moves
+    print(("[info] %d boss Pokemon with a new move"):format(withNew))
+    local on = Moves ~= nil and Moves.newMoves ~= nil and Moves.newMoves()
+    check((withNew > 0) == on, "new moves with adv_moves and its NEW MOVES on, and only then")
     print(("[info] %d ROM boss Pokemon with a move Legal.lua does not find"):format(romIllegal))
 
     -- Every written row of this game's table is legal at its slot's level.
@@ -324,6 +346,23 @@ return function(game)
       for _, row in ipairs(list) do
         rows = rows + 1
         for _, p in ipairs(Legal.problems(row, lowest, data)) do illegal[#illegal + 1] = id .. " extra: " .. p end
+      end
+    end
+    -- A swap's row, at the levels of the Pokemon it takes the place of.
+    ex.setOption("difficulty", "normal")
+    for id, swaps in pairs(tdata.swaps) do
+      local party = G3.partyNames(Trainers.foeFromId(id).party)
+      local env = { game = VERSION, evolutions = data.evolutions, evolvesAt = data.evolvesAt, build = data.build }
+      Teams.apply(id, party, env)
+      Teams.fill(id, party, env, false)
+      if Teams.swap(id, party, env) ~= #swaps then illegal[#illegal + 1] = id .. ": a swap finds nobody" end
+      for _, entry in ipairs(swaps) do
+        rows = rows + 1
+        for _, mon in ipairs(party) do
+          for _, p in ipairs(mon.adv_row == entry[2] and Legal.problems(entry[2], mon.level, data) or {}) do
+            illegal[#illegal + 1] = id .. " swap: " .. p
+          end
+        end
       end
     end
     check(#illegal == 0, ("%d written rows of the %s table legal%s"):format(rows, tostring(tname),

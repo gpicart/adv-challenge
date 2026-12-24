@@ -10,10 +10,11 @@
 -- may be (docs/dev/challenge-plan.md, "Difficulty").
 local boss = require((...):gsub("rs$", "Rows")).new()
 local team, extras, mon, H = boss.team, boss.addTo, boss.mon, boss.HARD
+local swap = boss.swap
 
 -- ROXANNE (0 badges)
 team({265}, {
-  mon("GEODUDE", { "ROCK_THROW", "ROCK_TOMB", "DEFENSE_CURL", "TACKLE" }),
+  mon("CORSOLA", { "WATER_PULSE", "ROCK_TOMB", "CALM_MIND", "TACKLE" }),
   mon("NOSEPASS", { "ROCK_TOMB", "MAGNITUDE", "ROCK_THROW", "HARDEN" }, { item = "ORAN_BERRY", ability = "STURDY" }),
 })
 extras({265}, {
@@ -25,12 +26,12 @@ extras({265}, {
 
 -- BRAWLY (1 badge)
 team({266}, {
-  mon("MACHOP", { "KARATE_CHOP", "LOW_KICK", "ROCK_TOMB", "BULK_UP" }),
+  mon("SABLEYE", { "ASTONISH", "RECOVER", "TOXIC", "AERIAL_ACE" }),
   mon("MAKUHITA", { "ARM_THRUST", "VITAL_THROW", "ROCK_TOMB", "BULK_UP" },
     { item = "SITRUS_BERRY", ability = "THICK_FAT" }),
 })
 extras({266}, {
-  mon("MEDITITE", { "CONFUSION", "FAKE_OUT", "ROCK_TOMB", "BULK_UP" }, H),
+  mon("SHROOMISH", { "STUN_SPORE", "LEECH_SEED", "GIGA_DRAIN", "TACKLE" }, H),
   mon("MACHOP", { "KARATE_CHOP", "LOW_KICK", "FOCUS_ENERGY", "ENCORE" }),
   mon("HERACROSS", { "ROCK_SMASH", "ROCK_TOMB", "ENDURE", "FLAIL" }),
   mon("MEDITITE", { "CONFUSION", "ROCK_TOMB", "LIGHT_SCREEN", "DETECT" }),
@@ -44,20 +45,20 @@ team({267}, {
 })
 extras({267}, {
   mon("ELECTRIKE", { "SPARK", "QUICK_ATTACK", "THUNDER_WAVE", "HOWL" }, H),
-  mon("PLUSLE", { "SPARK", "QUICK_ATTACK", "THUNDER_WAVE", "SUBSTITUTE" }, H),
-  mon("MINUN", { "SPARK", "QUICK_ATTACK", "THUNDER_WAVE", "WISH" }),
+  mon("PIKACHU", { "SHOCK_WAVE", "THUNDER_WAVE", "DIG", "DOUBLE_TEAM" }, H),
+  mon("CHINCHOU", { "WATER_PULSE", "SHOCK_WAVE", "THUNDER_WAVE", "SUPERSONIC" }),
 })
 
 -- FLANNERY (3 badges)
 team({268}, {
-  mon("SLUGMA", { "OVERHEAT", "ROCK_THROW", "YAWN", "LIGHT_SCREEN" }),
+  mon("SOLROCK", { "SUNNY_DAY", "OVERHEAT", "CONFUSION", "ROCK_THROW" }),
   mon("SLUGMA", { "FLAMETHROWER", "ROCK_SLIDE", "YAWN", "SUNNY_DAY" }),
   mon("TORKOAL", { "OVERHEAT", "BODY_SLAM", "SUNNY_DAY", "PROTECT" }, { item = "WHITE_HERB" }),
 })
 extras({268}, {
   mon("NUMEL", { "OVERHEAT", "MAGNITUDE", "ROCK_TOMB", "SUNNY_DAY" }, H),
   mon("VULPIX", { "OVERHEAT", "WILL_O_WISP", "CONFUSE_RAY", "QUICK_ATTACK" }, H),
-  mon("HOUNDOUR", { "OVERHEAT", "BITE", "ROAR", "HOWL" }, H),
+  mon("HOUNDOOM", { "EMBER", "BITE", "WILL_O_WISP", "PURSUIT" }, H),
 })
 
 -- NORMAN (4 badges)
@@ -94,10 +95,10 @@ extras({271}, {
 
 -- WALLACE, SOOTOPOLIS (7 badges)
 team({272}, {
-  mon("LUVDISC", { "WATER_PULSE", "ATTRACT", "SWEET_KISS", "FLAIL" }),
+  mon("LUDICOLO", { "WATER_PULSE", "GIGA_DRAIN", "LEECH_SEED", "RAIN_DANCE" }),
   mon("WHISCASH", { "EARTHQUAKE", "WATER_PULSE", "AMNESIA", "RAIN_DANCE" }),
   mon("SEALEO", { "AURORA_BEAM", "WATER_PULSE", "BODY_SLAM", "ENCORE" }),
-  mon("SEAKING", { "WATERFALL", "HORN_ATTACK", "RAIN_DANCE", "SUPERSONIC" }),
+  mon("LANTURN", { "WATER_PULSE", "SHOCK_WAVE", "THUNDER_WAVE", "CONFUSE_RAY" }),
   mon("MILOTIC", { "WATER_PULSE", "ICE_BEAM", "DRAGONBREATH", "RECOVER" }, { item = "SITRUS_BERRY" }),
 })
 extras({272}, { mon("STARMIE", { "BUBBLEBEAM", "SWIFT", "CONFUSE_RAY", "RECOVER" }, H) })
@@ -163,7 +164,7 @@ local poochyena20 = mon("POOCHYENA", { "BITE", "HOWL", "POISON_FANG", "SAND_ATTA
 local mightyena24 = mon("MIGHTYENA", { "BITE", "SAND_ATTACK", "POISON_FANG", "HOWL" })
 local golbat24 = mon("GOLBAT", { "WING_ATTACK", "BITE", "SUPERSONIC", "FAINT_ATTACK" })
 team({597}, {
-  mon("NUMEL", { "EMBER", "MAGNITUDE", "ROCK_TOMB", "DEFENSE_CURL" }), poochyena20,
+  mon("TORKOAL", { "EMBER", "SUNNY_DAY", "YAWN", "PROTECT" }), poochyena20,
   mon("NUMEL", { "EMBER", "MAGNITUDE", "TACKLE", "GROWL" }),
 })
 extras({597}, {
@@ -172,7 +173,7 @@ extras({597}, {
   mon("SLUGMA", { "EMBER", "ROCK_THROW", "YAWN", "SMOG" }, H),
 })
 team({31}, {
-  mon("CARVANHA", { "BITE", "WATER_PULSE", "SCARY_FACE", "FOCUS_ENERGY" }), poochyena20,
+  mon("CORPHISH", { "BUBBLEBEAM", "HARDEN", "ROCK_SMASH", "AERIAL_ACE" }), poochyena20,
   mon("CARVANHA", { "BITE", "WATER_PULSE", "TAUNT", "RAGE" }),
 })
 extras({31}, {
@@ -201,7 +202,7 @@ local mightyena28 = mon("MIGHTYENA", { "BITE", "POISON_FANG", "SWAGGER", "HOWL" 
 team({599}, { mon("NUMEL", { "EMBER", "MAGNITUDE", "ROCK_TOMB", "FOCUS_ENERGY" }), mightyena28 })
 extras({599}, {
   golbat28,
-  mon("HOUNDOUR", { "EMBER", "BITE", "ROAR", "HOWL" }, H),
+  mon("HOUNDOOM", { "EMBER", "BITE", "WILL_O_WISP", "PURSUIT" }, H),
   mon("KOFFING", { "SLUDGE", "SMOKESCREEN", "SHOCK_WAVE", "WILL_O_WISP" }, H),
   mon("SLUGMA", { "EMBER", "ROCK_THROW", "YAWN", "LIGHT_SCREEN" }, H),
 })
@@ -225,7 +226,7 @@ extras({596}, {
   golbat28,
 })
 team({30}, {
-  mon("CARVANHA", { "CRUNCH", "WATERFALL", "SCREECH", "SCARY_FACE" }), mightyena32,
+  mon("GYARADOS", { "WATERFALL", "BITE", "STRENGTH", "TAUNT" }), mightyena32,
   mon("SHARPEDO", { "CRUNCH", "WATERFALL", "SCREECH", "ROCK_TOMB" }, { item = "SITRUS_BERRY" }),
 })
 extras({30}, {
@@ -275,5 +276,36 @@ extras({262}, {
 })
 extras({263}, { mon("LAPRAS", { "ICE_BEAM", "SURF", "THUNDERBOLT", "CONFUSE_RAY" }, H) })
 extras({264}, { mon("KINGDRA", { "SURF", "ICE_BEAM", "DRAGONBREATH", "RAIN_DANCE" }, H) })
+
+-- What gpicart changed after (2026-12-24): of the game's own Pokemon and the
+-- ones above, those that should have evolved by then, second ones of a kind
+-- and very weak ones.
+swap({521, 530, 524, 527}, {  -- Rival
+  { "ZIGZAGOON", mon("ELECTRIKE", { "SHOCK_WAVE", "QUICK_ATTACK", "THUNDER_WAVE", "HOWL" }) },
+})
+swap({597, 31}, {  -- Matt, Tabitha
+  { "POOCHYENA", mon("MIGHTYENA", { "BITE", "POISON_FANG", "YAWN", "HOWL" }) },
+})
+swap({522, 661}, {  -- Rival
+  { "LINOONE", mon("MANECTRIC", { "SPARK", "CRUNCH", "THUNDER_WAVE", "HOWL" }) },
+})
+swap({525, 528, 662, 663}, {  -- Rival
+  { "SHROOMISH", mon("BRELOOM", { "STUN_SPORE", "LEECH_SEED", "BRICK_BREAK", "GIGA_DRAIN" }) },
+  { "LINOONE", mon("MANECTRIC", { "SPARK", "CRUNCH", "THUNDER_WAVE", "HOWL" }) },
+})
+swap({519}, {  -- Wally
+  { "DELCATTY", mon("AGGRON", { "ROCK_TOMB", "EARTHQUAKE", "HEADBUTT", "IRON_TAIL" }) },
+})
+swap({263}, {  -- Glacia
+  { "SEALEO", mon("STARMIE", { "SURF", "THUNDERBOLT", "ICE_BEAM", "RECOVER" }) },
+  { "SEALEO", mon("MILOTIC", { "SURF", "ICE_BEAM", "RECOVER", "CONFUSE_RAY" }) },
+})
+swap({264}, {  -- Drake
+  { "SHELGON", mon("GYARADOS", { "DRAGON_DANCE", "EARTHQUAKE", "WATERFALL", "STRENGTH" }) },
+  { "FLYGON", mon("DRAGONITE", { "DRAGON_DANCE", "EARTHQUAKE", "AERIAL_ACE", "DRAGON_CLAW" }) },
+})
+swap({657, 658, 659, 660}, {  -- Wally
+  { "DELCATTY", mon("AGGRON", { "ROCK_TOMB", "EARTHQUAKE", "DOUBLE_EDGE", "IRON_TAIL" }) },
+})
 
 return boss

@@ -18,6 +18,8 @@
 --   env.preEvolutions(species), env.machineMoves(species)
 --   env.move(move)            { type, power, accuracy, effect }
 --   env.types(species), env.base(species), env.categoryOf(move)
+local NewMoves = require((...):gsub("Sets$", "NewMoves"))
+
 local Sets = {}
 
 -- Badges from which a TM attack is in, and the most power it may have.
@@ -67,13 +69,13 @@ Sets.WEAK = set(18, 19, 20, 46, 47, 58, 59, 60, 86, 94, 100, 106, 113, 116, 143,
 Sets.STATUS = {
   "SPORE", "SLEEP_POWDER", "LOVELY_KISS", "HYPNOSIS", "SING", "GRASSWHISTLE",
   "THUNDER_WAVE", "GLARE", "STUN_SPORE", "WILL_O_WISP", "CONFUSE_RAY", "TOXIC", "LEECH_SEED",
-  "DRAGON_DANCE", "SWORDS_DANCE", "BULK_UP", "CALM_MIND", "TAIL_GLOW", "BELLY_DRUM", "CURSE", "AMNESIA",
-  "RECOVER", "SOFTBOILED", "MILK_DRINK", "SLACK_OFF", "MOONLIGHT", "MORNING_SUN", "SYNTHESIS",
+  "DRAGON_DANCE", "SWORDS_DANCE", "BULK_UP", "NASTY_PLOT", "CALM_MIND", "TAIL_GLOW", "BELLY_DRUM", "CURSE", "AMNESIA",
+  "RECOVER", "SOFTBOILED", "MILK_DRINK", "SLACK_OFF", "ROOST", "MOONLIGHT", "MORNING_SUN", "SYNTHESIS",
   "REFLECT", "LIGHT_SCREEN",
 }
 -- Set-up moves only for who attacks on that side.
 Sets.FOR_SIDE = { DRAGON_DANCE = "atk", SWORDS_DANCE = "atk", BULK_UP = "atk", BELLY_DRUM = "atk",
-  CURSE = "atk", CALM_MIND = "spa", TAIL_GLOW = "spa" }
+  CURSE = "atk", CALM_MIND = "spa", NASTY_PLOT = "spa", TAIL_GLOW = "spa" }
 
 local function has(list, value)
   for _, v in ipairs(list or {}) do
@@ -82,15 +84,19 @@ local function has(list, value)
   return false
 end
 
+-- A move no set takes, and one it takes only when nothing else is left.
+local function never(move, def) return Sets.NEVER[def.effect] or NewMoves.NEVER[move] end
+local function weak(move, def) return Sets.WEAK[def.effect] or NewMoves.WEAK[move] end
+
 -- What an attack is worth to the Pokemon; 0 for one it should not have.
 function Sets.worth(mon, move, env)
   local def = env.move(move)
-  if not def or Sets.NEVER[def.effect] then return 0 end
+  if not def or never(move, def) then return 0 end
   if Sets.BY_LEVEL[def.effect] then return mon.level * Sets.BY_LEVEL[def.effect] end
   if (def.power or 0) <= 1 then
     if not Sets.POWER[def.effect] then return 0 end
   end
-  local value = Sets.POWER[def.effect] or def.power * (Sets.FACTOR[def.effect] or 1)
+  local value = Sets.POWER[def.effect] or def.power * (NewMoves.FACTOR[move] or Sets.FACTOR[def.effect] or 1)
   if (def.accuracy or 0) > 0 then value = value * def.accuracy / 100 end
   if has(env.types(mon.species), def.type) then value = value * 1.5 end
   local base = env.base(mon.species) or {}
@@ -104,7 +110,7 @@ function Sets.candidates(mon, env)
   local out = {}
   local function add(move, how)
     local def = env.move(move)
-    if def and not out[move] and not Sets.NEVER[def.effect] then out[move] = how end
+    if def and not out[move] and not never(move, def) then out[move] = how end
   end
   for _, move in ipairs(env.moves(mon)) do add(move, "known") end
   local line = { mon.species }
@@ -119,7 +125,7 @@ function Sets.candidates(mon, env)
   for _, species in ipairs(line) do
     for move in pairs(env.machineMoves(species) or {}) do
       local power = (env.move(move) or {}).power or 0
-      if power > 1 and power <= cap then add(move, "machine") end
+      if power > 1 and NewMoves.capPower(move, power) <= cap then add(move, "machine") end
     end
   end
   return out
@@ -169,11 +175,11 @@ local function takeStatus(picked, side)
   end
 end
 
--- The moves it knows anyway: the ones that help little only with `weak`.
-local function takeKnown(picked, known, env, weak)
+-- The moves it knows anyway: the ones that help little only with `all`.
+local function takeKnown(picked, known, env, all)
   for _, move in ipairs(known) do
     local def = env.move(move)
-    if def and (weak or not Sets.WEAK[def.effect]) then picked.take(move, def.power > 1 and def.type or nil) end
+    if def and (all or not weak(move, def)) then picked.take(move, def.power > 1 and def.type or nil) end
   end
 end
 

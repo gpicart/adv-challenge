@@ -297,6 +297,24 @@ the teams there were; teams and lists approved as tables, 2026-12-24):
 - Items: the same rule; a species may name the item that suits it. With
   adv_moves the bosses use its items on REGIONAL too, from the third badge.
 
+New moves (adv_moves; Pokemon and moves approved by gpicart as tables,
+2026-12-24):
+
+- Swapped Pokemon: a table's `swap({trainers}, {{ "OLD", mon("NEW", {...}) }})`
+  puts another species in the slot of one the ROM's team has
+  (`Teams.swap`). A written set has only moves that are legal with adv_moves
+  and without it; `boss_report` checks each row.
+- The new moves are a rule (`src/Upgrade.lua`), not a table, so REGIONAL and
+  NATIONAL share it and a set without adv_moves stays as written. A new move
+  goes in as a status move for the species in `Upgrade.STATUS`, for an attack
+  of its type worth 1.15 times less, or, up to two a set, for a move that does
+  little or the weakest attack when it brings a type the set lacks.
+- `src/NewMoves.lua` has the moves by name and what each is worth: the engine
+  gives them all effect 0. `src/Known.lua` answers what a Pokemon may know:
+  its level, the TMs (items 751-799) and tutors (from 101) of adv_moves, none
+  of those with no badge, and the power cap (Dual Chop counts as 80, Triple
+  Axel 120, Acrobatics 110).
+
 Emerald's leader rematches keep their ROM teams on NORMAL and follow the
 same rules on HARD and ULTRA.
 
@@ -319,6 +337,7 @@ same rules on HARD and ULTRA.
 | 11a | Difficulty | TRAINER DEX: the NATIONAL teams and lists |
 | 11c | AI, Difficulty | Weather: Sunny Day fixed, SHARP's rule, Steven's sand team |
 | 11b | Difficulty | The bosses' bags (`src/BossBag.lua`) |
+| 11d | Difficulty | The bosses' new moves (`src/Upgrade.lua`) and swapped Pokemon |
 | 14 | all | Release, closing |
 | 12 | Level cap | LEVEL CAP row, ace tables for the three games, EXP and Rare Candy; the champion's ace for the whole League (the owner's pick); where: wraps of `Experience.apply` (only inside `Experience.awardFoe`) and `ItemUse.useRareCandy` |
 | 13 | Experience | EXP SHARE and EXP RATE rows, the award, the rest's line, driver, README |

@@ -29,39 +29,41 @@ Teams.TABLE_OF = {
 }
 Teams.SIX = 6
 
--- { [table] = { teams = { [trainer id] = rows }, extras = { [trainer id] = rows } } }
+-- { [table] = { teams = { [trainer id] = rows }, extras = { [trainer id] = rows },
+--             swaps = { [trainer id] = { { species, row }, ... } } } }
 Teams.TABLES = {}
 
 local function tableFor(name)
   local t = Teams.TABLES[name]
   if not t then
-    t = { teams = {}, extras = {} }
+    t = { teams = {}, extras = {}, swaps = {} }
     Teams.TABLES[name] = t
   end
   return t
 end
 
--- Adds a data file's rows: `data.teams` and `data.extras`, keyed by
+-- Adds a data file's rows: `data.teams`, `data.extras` and `data.swaps`, keyed by
 -- trainer id.  A later file wins for a trainer both name.
 function Teams.register(tableName, data)
   local t = tableFor(tableName)
-  for id, rows in pairs(type(data) == "table" and data.teams or {}) do t.teams[id] = rows end
-  for id, rows in pairs(type(data) == "table" and data.extras or {}) do t.extras[id] = rows end
+  for part, into in pairs(t) do
+    for id, rows in pairs(type(data) == "table" and data[part] or {}) do into[id] = rows end
+  end
 end
 
 function Teams.tableOf(gameId)
   return Teams.TABLE_OF[gameId]
 end
 
-function Teams.of(gameId, trainerId)
+local function rowsOf(part, gameId, trainerId)
   local t = Teams.TABLES[Teams.TABLE_OF[gameId] or ""]
-  return t and t.teams[tonumber(trainerId) or trainerId] or nil
+  return t and t[part][tonumber(trainerId) or trainerId] or nil
 end
 
-function Teams.extrasOf(gameId, trainerId)
-  local t = Teams.TABLES[Teams.TABLE_OF[gameId] or ""]
-  return t and t.extras[tonumber(trainerId) or trainerId] or nil
-end
+function Teams.of(gameId, trainerId) return rowsOf("teams", gameId, trainerId) end
+
+function Teams.extrasOf(gameId, trainerId) return rowsOf("extras", gameId, trainerId) end
+function Teams.swapsOf(gameId, trainerId) return rowsOf("swaps", gameId, trainerId) end
 
 -- Is `species` the same as `wanted` or an evolution of it?
 -- `evolutions(name)` lists the species names it evolves into.
@@ -134,6 +136,45 @@ function Teams.fill(trainerId, party, env, hardOnly)
   end
   party[#party + 1] = last
   return added
+end
+
+-- The slot of the first Pokemon of `species`, or of an evolution of it when
+-- LEVEL SCALING has raised them.
+local function slotFor(party, species, env)
+  for slot, mon in ipairs(party) do
+    if mon.species == species then return slot end
+  end
+  for slot, mon in ipairs(party) do
+    if evolvedFrom(env.evolutions, species, mon.species) then return slot end
+  end
+end
+
+-- What a species has become by `level`, by its evolutions' levels.
+local function grown(species, level, env)
+  for _, into in ipairs(env.evolutions(species) or {}) do
+    local at = env.evolvesAt(species, into)
+    if at and at > 0 and at <= level then return grown(into, level, env) end
+  end
+  return species
+end
+
+-- Puts the team's swaps in (in place), each at the level and in the slot of
+-- the Pokemon that goes.  `env.evolvesAt(from, into)`: the level a species
+-- evolves at.  Same `env` as Teams.apply.  Returns how many went in.
+function Teams.swap(trainerId, party, env)
+  local count = 0
+  for _, entry in ipairs(Teams.swapsOf(env.game, trainerId) or {}) do
+    local from, row = entry[1], entry[2]
+    local slot = slotFor(party, from, env)
+    local was = slot and party[slot]
+    if was then
+      local kept = evolvedFrom(env.evolutions, row.species, was.species)
+      local species = kept and was.species or grown(row.species, was.level, env)
+      party[slot] = build(env, row, species, was.level, was) or was
+      count = count + 1
+    end
+  end
+  return count
 end
 
 return Teams

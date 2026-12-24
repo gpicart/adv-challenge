@@ -9,6 +9,7 @@
 -- may be (docs/dev/challenge-plan.md, "Difficulty").
 local boss = require((...):gsub("frlg$", "Rows")).new()
 local team, extras, mon, H = boss.team, boss.addTo, boss.mon, boss.HARD
+local swap = boss.swap
 local ORAN, SITRUS = { item = "ORAN_BERRY" }, { item = "SITRUS_BERRY" }
 
 -- BROCK (0 badges)
@@ -30,7 +31,7 @@ team({415}, {
 })
 extras({415}, {
   mon("PSYDUCK", { "WATER_PULSE", "CONFUSION", "DISABLE", "TAIL_WHIP" }, H),
-  mon("GOLDEEN", { "WATER_PULSE", "HORN_ATTACK", "PECK", "SUPERSONIC" }),
+  mon("TENTACOOL", { "WATER_PULSE", "CONFUSE_RAY", "RAPID_SPIN", "TOXIC" }),
   mon("POLIWAG", { "WATER_PULSE", "BUBBLE", "HYPNOSIS", "RAIN_DANCE" }),
   mon("HORSEA", { "WATER_PULSE", "BUBBLE", "SMOKESCREEN", "DRAGONBREATH" }),
 })
@@ -61,9 +62,9 @@ extras({417}, {
 
 -- KOGA (4 badges)
 team({418}, {
-  mon("KOFFING", { "SLUDGE", "TOXIC", "SMOKESCREEN", "SELFDESTRUCT" }),
+  mon("ARBOK", { "POISON_STING", "DIG", "BITE", "GLARE" }),
   mon("MUK", { "SLUDGE", "TOXIC", "MINIMIZE", "SCREECH" }),
-  mon("KOFFING", { "SLUDGE", "SHOCK_WAVE", "WILL_O_WISP", "SELFDESTRUCT" }),
+  mon("TENTACRUEL", { "BUBBLEBEAM", "ACID", "CONFUSE_RAY", "TOXIC" }),
   mon("WEEZING", { "SLUDGE", "TOXIC", "SHOCK_WAVE", "PROTECT" }, SITRUS),
 })
 extras({418}, {
@@ -73,7 +74,7 @@ extras({418}, {
 
 -- SABRINA (5 badges)
 team({420}, {
-  mon("KADABRA", { "PSYCHIC", "CALM_MIND", "REFLECT", "RECOVER" }),
+  mon("SLOWBRO", { "WATER_PULSE", "CONFUSION", "THUNDER_WAVE", "CALM_MIND" }),
   mon("MR_MIME", { "PSYBEAM", "BARRIER", "CALM_MIND", "BATON_PASS" }),
   mon("VENOMOTH", { "PSYBEAM", "SILVER_WIND", "STUN_SPORE", "SUPERSONIC" }),
   mon("ALAKAZAM", { "PSYCHIC", "SHADOW_BALL", "CALM_MIND", "RECOVER" }, SITRUS),
@@ -85,8 +86,8 @@ extras({420}, {
 
 -- BLAINE (6 badges)
 team({419}, {
-  mon("GROWLITHE", { "FIRE_BLAST", "FLAME_WHEEL", "BITE", "ROAR" }),
-  mon("PONYTA", { "FIRE_BLAST", "BOUNCE", "STOMP", "AGILITY" }),
+  mon("CHARIZARD", { "FLAMETHROWER", "DRAGON_CLAW", "SMOKESCREEN", "BRICK_BREAK" }),
+  mon("FLAREON", { "FIRE_BLAST", "SHADOW_BALL", "QUICK_ATTACK", "SUNNY_DAY" }),
   mon("RAPIDASH", { "FIRE_BLAST", "BOUNCE", "STOMP", "SUNNY_DAY" }),
   mon("ARCANINE", { "FIRE_BLAST", "CRUNCH", "AERIAL_ACE", "ROAR" }, SITRUS),
 })
@@ -107,7 +108,7 @@ extras({348}, {
   mon("MEOWTH", { "BITE", "PAY_DAY", "SHOCK_WAVE", "HYPNOSIS" }, H),
 })
 team({349}, {
-  mon("NIDORINO", { "HORN_ATTACK", "DOUBLE_KICK", "SHOCK_WAVE", "FOCUS_ENERGY" }),
+  mon("NIDOKING", { "HORN_ATTACK", "POISON_STING", "SHOCK_WAVE", "THRASH" }),
   mon("KANGASKHAN", { "FAKE_OUT", "MEGA_PUNCH", "ROCK_SLIDE", "BITE" }),
   mon("RHYHORN", { "STOMP", "MAGNITUDE", "ROCK_SLIDE", "SCARY_FACE" }),
   mon("NIDOQUEEN", { "BODY_SLAM", "DOUBLE_KICK", "BITE", "SHOCK_WAVE" }, SITRUS),
@@ -117,11 +118,11 @@ extras({349}, {
   mon("DUGTRIO", { "MAGNITUDE", "SLASH", "ROCK_SLIDE", "SAND_ATTACK" }, H),
 })
 team({350}, {
-  mon("RHYHORN", { "EARTHQUAKE", "ROCK_SLIDE", "TAKE_DOWN", "SCARY_FACE" }),
+  mon("MAROWAK", { "EARTHQUAKE", "ROCK_SLIDE", "DOUBLE_EDGE", "SWORDS_DANCE" }),
   mon("DUGTRIO", { "EARTHQUAKE", "ROCK_SLIDE", "SLASH", "SAND_ATTACK" }),
   mon("NIDOQUEEN", { "EARTHQUAKE", "BODY_SLAM", "SHADOW_BALL", "DOUBLE_KICK" }),
   mon("NIDOKING", { "EARTHQUAKE", "MEGAHORN", "THRASH", "SHOCK_WAVE" }),
-  mon("RHYHORN", { "EARTHQUAKE", "ROCK_SLIDE", "TAKE_DOWN", "SCARY_FACE" }, { item = "SOFT_SAND" }),
+  mon("RHYDON", { "EARTHQUAKE", "ROCK_SLIDE", "STOMP", "BRICK_BREAK" }, { item = "SOFT_SAND" }),
 })
 extras({350}, { mon("GOLEM", { "EARTHQUAKE", "ROCK_SLIDE", "EXPLOSION", "DEFENSE_CURL" }, H) })
 
@@ -145,13 +146,13 @@ team({332}, {
   pidgeotto17,
   abra16,
   rattata15,
-  mon("SQUIRTLE", { "WATER_PULSE", "TACKLE", "WITHDRAW", "YAWN" }, ORAN),
+  mon("WARTORTLE", { "WATER_PULSE", "DIG", "YAWN", "TACKLE" }, ORAN),
 })
 team({333}, {
   pidgeotto17,
   abra16,
   rattata15,
-  mon("BULBASAUR", { "VINE_WHIP", "LEECH_SEED", "SLEEP_POWDER", "POISONPOWDER" }, ORAN),
+  mon("IVYSAUR", { "SLEEP_POWDER", "LEECH_SEED", "GIGA_DRAIN", "POISONPOWDER" }, ORAN),
 })
 team({334}, { pidgeotto17, abra16, rattata15, mon("CHARMANDER", { "EMBER", "METAL_CLAW", "BITE", "GROWL" }, ORAN) })
 local spearow = { "AERIAL_ACE", "PECK", "QUICK_ATTACK", "LEER" }
@@ -229,5 +230,60 @@ team({439}, { pidgeot59, alakazam47, rhydon59, gyarados59, arcanine59,
   mon("VENUSAUR", { "SOLARBEAM", "SUNNY_DAY", "SLUDGE_BOMB", "SYNTHESIS" }, SITRUS) })
 team({440}, { pidgeot59, alakazam47, rhydon59, exeggutor59, gyarados59,
   mon("CHARIZARD", { "FIRE_BLAST", "AERIAL_ACE", "DRAGON_CLAW", "EARTHQUAKE" }, SITRUS) })
+
+-- What gpicart changed after (2026-12-24): of the game's own Pokemon and the
+-- ones above, those that should have evolved by then, second ones of a kind
+-- and very weak ones.
+swap({332}, {  -- Rival
+  { "ABRA", mon("KADABRA", { "CONFUSION", "SHOCK_WAVE", "CALM_MIND", "THIEF" }) },
+})
+swap({333}, {  -- Rival
+  { "ABRA", mon("KADABRA", { "CONFUSION", "SHOCK_WAVE", "CALM_MIND", "THIEF" }) },
+  { "SPEAROW", mon("RHYHORN", { "MAGNITUDE", "ROCK_TOMB", "TAIL_WHIP", "CURSE" }) },
+})
+swap({334}, {  -- Rival
+  { "ABRA", mon("KADABRA", { "CONFUSION", "SHOCK_WAVE", "CALM_MIND", "THIEF" }) },
+  { "SPEAROW", mon("RHYHORN", { "MAGNITUDE", "ROCK_TOMB", "TAIL_WHIP", "CURSE" }) },
+  { "CHARMANDER", mon("CHARMELEON", { "EMBER", "METAL_CLAW", "AERIAL_ACE", "BITE" }) },
+})
+swap({427, 428}, {  -- Rival
+  { "SPEAROW", mon("RHYHORN", { "MAGNITUDE", "ROCK_TOMB", "TAIL_WHIP", "CURSE" }) },
+})
+swap({432}, {  -- Rival
+  { "GROWLITHE", mon("ARCANINE", { "FLAME_WHEEL", "TAKE_DOWN", "CRUNCH", "DIG" }) },
+  { "EXEGGCUTE", mon("EXEGGUTOR", { "HYPNOSIS", "CONFUSION", "GIGA_DRAIN", "LEECH_SEED" }) },
+})
+swap({433}, {  -- Rival
+  { "GROWLITHE", mon("ARCANINE", { "FLAME_WHEEL", "TAKE_DOWN", "CRUNCH", "DIG" }) },
+})
+swap({434}, {  -- Rival
+  { "EXEGGCUTE", mon("EXEGGUTOR", { "SLEEP_POWDER", "CONFUSION", "GIGA_DRAIN", "LEECH_SEED" }) },
+})
+swap({435}, {  -- Rival
+  { "RHYHORN", mon("RHYDON", { "EARTHQUAKE", "ROCK_SLIDE", "STOMP", "DOUBLE_EDGE" }) },
+  { "GROWLITHE", mon("ARCANINE", { "FLAMETHROWER", "BODY_SLAM", "CRUNCH", "IRON_TAIL" }) },
+  { "EXEGGCUTE", mon("EXEGGUTOR", { "SLEEP_POWDER", "PSYCHIC", "GIGA_DRAIN", "LEECH_SEED" }) },
+})
+swap({436}, {  -- Rival
+  { "RHYHORN", mon("RHYDON", { "EARTHQUAKE", "ROCK_SLIDE", "STOMP", "DOUBLE_EDGE" }) },
+  { "GROWLITHE", mon("ARCANINE", { "FLAMETHROWER", "BODY_SLAM", "CRUNCH", "IRON_TAIL" }) },
+})
+swap({437}, {  -- Rival
+  { "RHYHORN", mon("RHYDON", { "EARTHQUAKE", "ROCK_SLIDE", "STOMP", "DOUBLE_EDGE" }) },
+  { "EXEGGCUTE", mon("EXEGGUTOR", { "SLEEP_POWDER", "PSYCHIC", "GIGA_DRAIN", "LEECH_SEED" }) },
+})
+swap({411}, {  -- Bruno
+  { "ONIX", mon("PRIMEAPE", { "CROSS_CHOP", "ROCK_SLIDE", "EARTHQUAKE", "FACADE" }) },
+  { "ONIX", mon("GOLEM", { "EARTHQUAKE", "ROCK_SLIDE", "EXPLOSION", "DOUBLE_EDGE" }) },
+})
+swap({412}, {  -- Agatha
+  { "HAUNTER", mon("HYPNO", { "HYPNOSIS", "PSYCHIC", "DREAM_EATER", "CALM_MIND" }) },
+})
+swap({413}, {  -- Lance
+  { "DRAGONAIR", mon("DRAGONITE", { "DRAGON_DANCE", "EARTHQUAKE", "AERIAL_ACE", "DRAGON_CLAW" }) },
+})
+swap({736}, {  -- Bruno
+  { "STEELIX", mon("HERACROSS", { "MEGAHORN", "BRICK_BREAK", "ROCK_SLIDE", "SWORDS_DANCE" }) },
+})
 
 return boss

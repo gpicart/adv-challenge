@@ -16,6 +16,7 @@
 - On HARD and ULTRA the bosses carry healing items: one, two from the fifth badge, and one more on ULTRA, from Super Potion to Full Restore by the team's top level.
 - On HARD and ULTRA the other trainers are harder too, from the first badge: their Pokemon evolve when they are past the level, have better moves (one by TM at most, from the second badge), hold an item and have EVs; and where the trainers of a map have very few Pokemon, some of them bring one more.
 - TRAINER DEX: with NATIONAL, trainers on HARD and ULTRA have Pokemon of all three regions: a second team for every boss of the five games, each with a plan, and one in three of the other trainers' Pokemon changed for one that fits them. REGIONAL (the default) keeps the teams as they were.
+- With adv_moves installed and its NEW MOVES on, the bosses use the new moves on HARD and ULTRA, as their level, their badges and its TMs and tutors allow. Many of their REGIONAL teams also have more varied Pokemon, with adv_moves or without.
 - With adv_moves installed, the bosses' Pokemon also hold its items (Life Orb, Eviolite, Assault Vest...) from the third badge on HARD and ULTRA.
 - Fixed: a battle stopped with an error when a Pokemon held an item, since EXP SHARE went in.
 - WILD SCALING (ON) raises wild Pokemon so that each area tops at the player's level - 10, evolving rare ones on the way and common ones ten levels later; scripted wild battles go up to the same level, roamers and the Frontier stay as they are.

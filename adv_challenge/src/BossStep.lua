@@ -4,10 +4,12 @@
 -- and ULTRA
 --   1. takes its written rows, if its table has them (src/Teams.lua),
 --   2. gets its extras: on ULTRA up to six, on HARD the rows marked `hard`,
+--      then its swaps (one Pokemon for another),
 --   3. on NATIONAL, changes it for one of every region's Pokemon, as many
 --      and at the same levels (src/National.lua),
---   4. gets what it holds (src/BossItems.lua),
---   5. is trained: EVs, IVs and natures (src/Difficulty.lua).
+--   4. gets adv_moves' new moves, when it is installed (src/Upgrade.lua),
+--   5. gets what it holds (src/BossItems.lua),
+--   6. is trained: EVs, IVs and natures (src/Difficulty.lua).
 -- NORMAL, an ordinary trainer (src/OrdinaryStep.lua) and a battle the difficulty leaves alone
 -- (the rival's first, the Battle Frontier...) keep the team as it came.
 --
@@ -20,6 +22,7 @@ local Difficulty = require((...):gsub("BossStep$", "Difficulty"))
 local Teams = require((...):gsub("BossStep$", "Teams"))
 local BossItems = require((...):gsub("BossStep$", "BossItems"))
 local National = require((...):gsub("BossStep$", "National"))
+local Upgrade = require((...):gsub("BossStep$", "Upgrade"))
 local FoeParty = require((...):gsub("BossStep$", "FoeParty"))
 
 local BossStep = {}
@@ -27,14 +30,17 @@ local BossStep = {}
 -- The written team, and what it holds.
 local function writeTeam(trainerId, party, difficulty, ctx)
   local data = ctx.data
-  local env = { game = data.game(), evolutions = data.evolutions, build = data.build }
+  local env = { game = data.game(), evolutions = data.evolutions, evolvesAt = data.evolvesAt,
+    build = data.build }
   local own = ctx.national and National.own(party, data)
   Teams.apply(trainerId, party, env)
   Teams.fill(trainerId, party, env, difficulty ~= Difficulty.ULTRA)
+  Teams.swap(trainerId, party, env)
   if ctx.national then
     National.apply(trainerId, party, own,
       { game = data.game(), badges = data.badges(), data = data, tableOf = Teams.tableOf })
   end
+  Upgrade.team(party, { badges = data.badges(), data = data })
   BossItems.give(party, {
     share = Difficulty.share(difficulty, data.badges()),
     badges = data.badges(),
