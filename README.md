@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 A harder game for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen): a trainer AI that plays better, level scaling, and the Hard and Ultra difficulties.
 
-Work in progress: TRAINER AI, LEVEL SCALING, WILD SCALING, SCALE FROM and DIFFICULTY (on the bosses) work; the other options are in, nothing reads them yet. The plan is [docs/dev/challenge-plan.md](docs/dev/challenge-plan.md); how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
+Work in progress: TRAINER AI, LEVEL SCALING, WILD SCALING, SCALE FROM, LEVEL CAP and DIFFICULTY (on the bosses) work; the other options are in, nothing reads them yet. The plan is [docs/dev/challenge-plan.md](docs/dev/challenge-plan.md); how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Options
 
@@ -17,6 +17,7 @@ OPTIONS has a CHALLENGE page, right after BATTLE OPTIONS. Its values belong to t
 | LEVEL SCALING | OFF / BOSSES / ALL | OFF |
 | WILD SCALING | OFF / ON | OFF |
 | SCALE FROM | PARTY / PARTY+BOX | PARTY |
+| LEVEL CAP | OFF / ON | OFF |
 
 TRAINER AI turns on more of the game's own AI scripts for every trainer:
 
@@ -44,7 +45,28 @@ WILD SCALING raises wild Pokemon when the battle starts, from the same reference
 - A rare slot evolves as a trainer's Pokemon does; a common one evolves ten levels later, so first stages still turn up in the middle of the game.
 - A scripted wild battle (a legendary, Snorlax, Sudowoodo, the Electrode in item balls, Kecleon...) goes up to the reference - 10, never evolved. Roamers, the Battle Pyramid, the Battle Pike, the first battle and the catching tutorials are left alone.
 
-Other mods read them with `mod.find("adv_challenge").exports.option(key)` (`trainerAi`, `difficulty`, `levelScaling`, `wildScaling`, `scaleFrom`).
+Other mods read them with `mod.find("adv_challenge").exports.option(key)` (`trainerAi`, `difficulty`, `levelScaling`, `wildScaling`, `scaleFrom`, `levelCap`); `exports.levelCap()` answers the cap now (nil for none).
+
+## Level cap
+
+LEVEL CAP stops the party at the level of the next gym leader's ace, read from the game's own team (the page shows it: ON LV 15).
+
+- With no badge, Roxanne's ace (Brock's in FireRed and LeafGreen); with each badge, the next leader's in the game's order. With eight badges, the champion's ace, for the whole League. After the champion, no cap.
+- At the cap a battle pays no EXP (it stops at the cap's first point), and a Rare Candy has no effect. EVs are still earned; the Day-Care is not capped.
+
+| Badges | Emerald | Ruby, Sapphire | FireRed, LeafGreen |
+| --- | --- | --- | --- |
+| 0 | 15 | 15 | 14 |
+| 1 | 19 | 18 | 21 |
+| 2 | 24 | 23 | 24 |
+| 3 | 29 | 28 | 29 |
+| 4 | 31 | 31 | 43 |
+| 5 | 33 | 33 | 43 |
+| 6 | 42 | 42 | 47 |
+| 7 | 46 | 43 | 50 |
+| 8 (League) | 58 | 58 | 63 |
+
+Ruby and Sapphire's column comes from the decompilation, not checked against a ROM yet; the game reads its own teams either way.
 
 ## Difficulty
 

@@ -44,7 +44,7 @@ local rows = {
   { id = "buttonMode", label = "BUTTON MODE" },
 }
 OptionsPage.append(rows, Settings, store)
-check(#rows == 8, "five rows appended")
+check(#rows == 9, "six rows appended")
 local opened
 local view = Rows.group(rows, function(title, members) opened = { title = title, members = members } end)
 local ids = {}
@@ -55,10 +55,10 @@ check(list:find("adv_challenge.difficulty", 1, true) == nil, "no loose rows on t
 local page
 for _, row in ipairs(view) do if row.id == OptionsPage.GROUP_ID then page = row end end
 check(page and page.group == true, "CHALLENGE is a page row")
-check(page and page.value() == "5 OPTIONS", "CHALLENGE shows 5 OPTIONS")
+check(page and page.value() == "6 OPTIONS", "CHALLENGE shows 6 OPTIONS")
 if page then page.activate({}) end
 check(opened and opened.title == "CHALLENGE", "A opens the CHALLENGE page")
-check(opened and #opened.members == 5, "the page holds the five rows")
+check(opened and #opened.members == 6, "the page holds the six rows")
 
 -- A row of the page reads and steps the save bucket.
 local difficulty = opened and opened.members[2]
@@ -67,6 +67,15 @@ check(difficulty and difficulty.value() == "NORMAL", "DIFFICULTY shows NORMAL")
 if difficulty then difficulty.step(nil, 1) end
 check(difficulty and difficulty.value() == "HARD", "RIGHT shows HARD")
 check(store.data["option.difficulty"] == "hard", "and the save bucket holds hard")
+
+-- Text after a value: LEVEL CAP's "LV 15", only when answered.
+local capped = OptionsPage.append({}, Settings, store, { levelCap = function() return "LV 15" end })
+local capRow
+for _, row in ipairs(capped) do if row.id == OptionsPage.rowId("levelCap") then capRow = row end end
+check(capRow and capRow.value() == "OFF LV 15", "extra text after the value: " .. tostring(capRow and capRow.value()))
+capped = OptionsPage.append({}, Settings, store, { levelCap = function() return nil end })
+for _, row in ipairs(capped) do if row.id == OptionsPage.rowId("levelCap") then capRow = row end end
+check(capRow.value() == "OFF", "no extra text: the value alone")
 
 print(("%d/%d checks passed"):format(checks - failures, checks))
 os.exit(failures == 0 and 0 or 1)

@@ -1,8 +1,8 @@
 -- Advance Challenge: a better trainer AI, level scaling and the Hard and
 -- Ultra difficulties for the Gen 3 games (docs/dev/challenge-plan.md).
 --
---   * the five options (TRAINER AI, DIFFICULTY, LEVEL SCALING, WILD
---     SCALING, SCALE FROM) on a CHALLENGE page of the game's OPTIONS
+--   * the six options (TRAINER AI, DIFFICULTY, LEVEL SCALING, WILD
+--     SCALING, SCALE FROM, LEVEL CAP) on a CHALLENGE page of the game's OPTIONS
 --     screen (src/OptionsPage.lua), their values kept per save in the
 --     mod's save bucket (src/Settings.lua);
 --   * LEVEL SCALING raises a ROM trainer's team where the engine builds it
@@ -17,7 +17,9 @@
 --     (src/AiFlags.lua), and the port's first-turn count fixed so the
 --     scripts' first-turn rules fire (src/TurnCount.lua); on SHARP,
 --     switches under threat and a better pick after a knock-out
---     (src/Switches.lua).
+--     (src/Switches.lua);
+--   * LEVEL CAP stops battle EXP and Rare Candies at the next leader's
+--     ace (src/LevelCap.lua).
 -- Who is a boss: src/Bosses.lua.
 --
 -- Other mods read the options through
@@ -40,6 +42,7 @@ return function(mod)
   local TurnCount = require(src .. "TurnCount")
   local Switches = require(src .. "Switches")
   local function option(key) return Settings.get(mod.save, key) end
+  local LevelCap = require(src .. "LevelCap")
 
   -- The engine's page table: only there on a Gen 3 boot.
   local ok, Rows = pcall(require, "src.ui.game3.option_rows")
@@ -61,7 +64,12 @@ return function(mod)
   mod.hooks:wrap("ui.options.rows", function(next, game, rows)
     rows = next(game, rows)
     if type(rows) ~= "table" then return rows end
-    return OptionsPage.append(rows, Settings, mod.save)
+    return OptionsPage.append(rows, Settings, mod.save, {
+      levelCap = function()
+        local okC, cap = pcall(LevelCap.current, Settings.get(mod.save, "levelCap") == "on")
+        return okC and cap and ("LV " .. cap) or nil
+      end,
+    })
   end)
 
   -- The game's boss list, built once its constants are known.
@@ -122,6 +130,12 @@ return function(mod)
   local okB, BattleBridge = pcall(require, "src.core.game3.battle_bridge")
   if okB then WildLevels.install(BattleBridge, wildOptions) end
 
+  -- LEVEL CAP: battle EXP and Rare Candies stop at the next leader's ace
+  -- (src/LevelCap.lua wraps the engine's EXP and Rare Candy once).
+  if okB then
+    LevelCap.install(function() return Settings.get(mod.save, "levelCap") == "on" end)
+  end
+
   local exports = mod.exports or {}
   mod.exports = exports
   exports.Settings = Settings
@@ -144,4 +158,6 @@ return function(mod)
   -- SHARP's switch counters ({ threat, notouch, replaced, changed }).
   exports.switchStats = function() return Switches.stats end
   exports.resetSwitchStats = Switches.resetStats
+  exports.LevelCap = LevelCap
+  exports.levelCap = function() return LevelCap.current(Settings.get(mod.save, "levelCap") == "on") end
 end

@@ -22,7 +22,7 @@ end
 -- The five rows, in the page's order, with the plan's labels.
 local labels = {}
 for _, row in ipairs(Settings.ROWS) do labels[#labels + 1] = row.label end
-check(table.concat(labels, ",") == "TRAINER AI,DIFFICULTY,LEVEL SCALING,WILD SCALING,SCALE FROM",
+check(table.concat(labels, ",") == "TRAINER AI,DIFFICULTY,LEVEL SCALING,WILD SCALING,SCALE FROM,LEVEL CAP",
   "rows in order: " .. table.concat(labels, ","))
 
 -- Defaults: IMPROVED, and the rest as the ROM plays.
@@ -31,6 +31,7 @@ local all = Settings.all(s)
 check(all.trainerAi == "improved", "TRAINER AI defaults to IMPROVED")
 check(all.difficulty == "normal", "DIFFICULTY defaults to NORMAL")
 check(all.levelScaling == "off", "LEVEL SCALING defaults to OFF")
+check(all.levelCap == "off", "LEVEL CAP defaults to OFF")
 check(all.wildScaling == "off", "WILD SCALING defaults to OFF")
 check(all.scaleFrom == "party", "SCALE FROM defaults to PARTY")
 check(next(s.data) == nil, "reading never writes the save")
