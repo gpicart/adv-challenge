@@ -7,11 +7,12 @@
 --     Pokemon goes first, then the others in order;
 --   * before the third badge only berries and the items that raise a type;
 --     from it on the strong ones too (Leftovers, Choice Band...);
---   * an item once a team;
---   * a written item, or the ROM's, stays, unless a team mate has it or, from
---     the third badge on, it is a small berry (Oran, Sitrus, Cheri...).
+--   * an item that suits two Pokemon goes to both, not to a third; one that
+--     is only good on anyone is given once a team (gpicart's pick);
+--   * a written item, or the ROM's, stays, unless it is a small berry (Oran,
+--     Sitrus, Cheri...) from the third badge on.
 --
--- Two rounds, each Pokemon taking the first item nobody else has: first the
+-- Two rounds, each Pokemon taking the first item still free: first the
 -- ones its species, a move or the way it fights calls for, so that a bulky
 -- Pokemon gets the Leftovers before a frail one; then, for who has none, the
 -- items of its own types' attacks and what is good on anyone.
@@ -30,6 +31,9 @@ BossItems.OF_TYPE = {
   DARK = "BLACKGLASSES",
 }
 BossItems.OF_SPECIES = { PIKACHU = "LIGHT_BALL", CUBONE = "THICK_CLUB", MAROWAK = "THICK_CLUB" }
+
+-- How many of a team may hold an item that suits them.
+BossItems.SUITED = 2
 
 -- On anyone, the best first.
 BossItems.EARLY = { "SITRUS_BERRY", "ORAN_BERRY", "LUM_BERRY", "PERSIM_BERRY", "CHESTO_BERRY", "PECHA_BERRY" }
@@ -86,8 +90,8 @@ local function bulky(mon, env)
 end
 
 -- The items for its own types' attacks, by power.
-local function typeItems(mon, moves, env)
-  local own, attacks = {}, {}
+function BossItems.byType(mon, env)
+  local moves, own, attacks = env.moves(mon) or {}, {}, {}
   for _, t in ipairs(env.types(mon.species) or {}) do own[t] = BossItems.OF_TYPE[t] end
   for i, move in ipairs(moves) do
     local kind, power = env.moveType(move)
@@ -137,10 +141,9 @@ local function bySpeed(mon, env)
   return "QUICK_CLAW", "SALAC_BERRY"
 end
 
--- The second round: its attacks' types, then what is good on anyone.
+-- What is good on anyone.
 function BossItems.general(mon, env)
-  local out = typeItems(mon, env.moves(mon) or {}, env)
-  local rest = BossItems.EARLY
+  local out, rest = {}, BossItems.EARLY
   if isStrong(env) then
     rest = BossItems.STRONG
     local first, second = bySpeed(mon, env)
@@ -157,25 +160,25 @@ local function inOrder(party)
   return out
 end
 
--- An item of its own that stays: not a team mate's, nor a small berry once
--- the strong items are in (a REST's Chesto Berry comes back in the first
--- round).
+-- An item of its own stays, but for a small berry once the strong items are
+-- in (a REST's Chesto Berry comes back in the first round).
 local function keepOwn(mon, env, used)
   local item = mon.heldItem
   if not item then return end
-  if used[item] or (isStrong(env) and SMALL[item]) then
+  if isStrong(env) and SMALL[item] then
     mon.heldItem, mon.heldItemId = nil, nil
   else
-    used[item] = true
+    used[item] = (used[item] or 0) + 1
   end
 end
 
-local function choose(mon, items, used)
+-- The first of `items` that fewer than `most` of the team hold.
+local function choose(mon, items, used, most)
   for _, item in ipairs(items) do
     if mon.heldItem then return end
-    if not used[item] then
+    if (used[item] or 0) < most then
       mon.heldItem, mon.heldItemId = item, nil
-      used[item] = true
+      used[item] = (used[item] or 0) + 1
     end
   end
 end
@@ -189,8 +192,11 @@ end
 function BossItems.give(party, env)
   local used, list, most = {}, inOrder(party), BossItems.count(#party, env.share)
   for _, mon in ipairs(list) do keepOwn(mon, env, used) end
-  for i = 1, most do choose(list[i], BossItems.special(list[i], env), used) end
-  for i = 1, most do choose(list[i], BossItems.general(list[i], env), used) end
+  for i = 1, most do choose(list[i], BossItems.special(list[i], env), used, BossItems.SUITED) end
+  for i = 1, most do
+    choose(list[i], BossItems.byType(list[i], env), used, BossItems.SUITED)
+    choose(list[i], BossItems.general(list[i], env), used, 1)
+  end
 end
 
 return BossItems

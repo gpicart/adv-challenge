@@ -182,7 +182,8 @@ How the tables are written (approved by gpicart, 2026-12-24):
   moves the ROM gives that Pokemon and the leader's own gym TM.
 - Held items follow a rule, not the tables: as many as the EVs' share, the
   last Pokemon first; berries and type items before the third badge
-  (gpicart's pick), the strong ones from it on; none twice in a team.
+  (gpicart's pick), the strong ones from it on; an item that suits two of the
+  team goes to both, never to a third.
 - No extras for Wally in Mauville (his one Ralts) nor for Maxie and Tabitha
   in Mossdeep (a double battle takes three from each).
 

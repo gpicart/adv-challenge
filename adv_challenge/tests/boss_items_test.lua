@@ -49,10 +49,10 @@ end
 check(BossItems.count(3, 1) == 1 and BossItems.count(4, 1) == 2 and BossItems.count(6, 3) == 6
   and BossItems.count(6, 0) == 0, "count")
 check(given(rats(3), 1, 0) == "- - SILK_SCARF", "a third: the last one only")
-check(given(rats(3), 2, 2) == "SITRUS_BERRY - SILK_SCARF", "two thirds: the last, then the first")
-check(given(rats(6), 3, 0) == "SITRUS_BERRY ORAN_BERRY LUM_BERRY PERSIM_BERRY CHESTO_BERRY SILK_SCARF",
+check(given(rats(3), 2, 2) == "SILK_SCARF - SILK_SCARF", "two thirds: the last, then the first")
+check(given(rats(6), 3, 0) == "SILK_SCARF SITRUS_BERRY ORAN_BERRY LUM_BERRY PERSIM_BERRY SILK_SCARF",
   "before the third badge: berries and type items")
-check(given(rats(6), 3, 3) == "LUM_BERRY QUICK_CLAW SALAC_BERRY SCOPE_LENS BRIGHTPOWDER SILK_SCARF",
+check(given(rats(6), 3, 3) == "SILK_SCARF LUM_BERRY QUICK_CLAW SALAC_BERRY SCOPE_LENS SILK_SCARF",
   "from the third: the strong ones")
 
 -- What suits each.
@@ -68,15 +68,15 @@ check(given({ mon("RATTATA", { "SLASH", "GROWL" }) }, 3, 3) == "SCOPE_LENS", "Sl
 check(given({ mon("PIKACHU", { "TACKLE", "GROWL" }) }, 3, 3) == "LIGHT_BALL", "Pikachu: a Light Ball")
 
 check(given({ mon("PIKACHU", { "TACKLE" }), mon("PIKACHU", { "TACKLE" }), mon("PIKACHU", { "TACKLE" }),
-  mon("PIKACHU", { "TACKLE" }) }, 3, 3)
-  == "LUM_BERRY LIECHI_BERRY KINGS_ROCK LIGHT_BALL", "fast ones: Liechi, King's Rock")
+  mon("PIKACHU", { "TACKLE" }), mon("PIKACHU", { "TACKLE" }) }, 3, 3)
+  == "LIGHT_BALL LUM_BERRY LIECHI_BERRY KINGS_ROCK LIGHT_BALL", "fast ones: Liechi, King's Rock")
 
 -- Items of its own.
 check(given({ mon("RATTATA", { "TACKLE" }, "SITRUS_BERRY") }, 3, 2) == "SITRUS_BERRY", "a small berry stays early")
 check(given({ mon("RATTATA", { "TACKLE" }, "SITRUS_BERRY") }, 3, 3) == "SILK_SCARF", "and gives way later")
 check(given({ mon("RATTATA", { "TACKLE" }, "KINGS_ROCK") }, 3, 8) == "KINGS_ROCK", "a strong one stays")
 check(given({ mon("RATTATA", { "TACKLE" }, "WHITE_HERB"), mon("RATTATA", { "TACKLE" }, "WHITE_HERB") }, 3, 8)
-  == "SILK_SCARF WHITE_HERB", "none twice: the last keeps it")
+  == "WHITE_HERB WHITE_HERB", "the ROM's own stay, repeated or not")
 
 print(("%d/%d checks passed"):format(checks - failures, checks))
 os.exit(failures == 0 and 0 or 1)
