@@ -442,4 +442,135 @@ function Scaling.raiseTeam(party, env)
   return raise
 end
 
+-- ------------------------------------------------------------ wild (PR 6)
+--
+-- WILD SCALING, Crystal's rules for the Gen 3 tables:
+--   * An area (a map's grass or cave list, its water list, its Rock Smash
+--     list, or one rod's part of its fishing list) goes up so that its
+--     highest level is at reference - 10; every slot by the same amount, at
+--     most 100, never down; a slot already above the area's highest stops
+--     at reference - 10 (never down either).
+--   * A scripted wild battle (the legendaries, Snorlax, Sudowoodo, the
+--     Electrode and Voltorb in item balls, Kecleon...) goes up to
+--     reference - 10, never evolved.  Roamers, the Battle Pyramid's and
+--     Battle Pike's Pokemon, the first battle and the catching tutorials
+--     are left alone.
+--   * With a raise, a rare slot evolves as a trainer's Pokemon does
+--     (Scaling.evolve, a map's number for the fixed targets).  Rare: grass
+--     slots 7 to 12 (5, 5, 4, 4, 1, 1 percent), water and Rock Smash slots
+--     3 to 5 (5, 4, 1 percent), the last slot of each rod's part.  Every
+--     other slot evolves the same way but each evolution counts
+--     Scaling.COMMON_EVOLVE_DELAY levels later, so the first stages still
+--     turn up in the middle of the game.
+Scaling.WILD_MARGIN = -10
+Scaling.COMMON_EVOLVE_DELAY = 10
+
+-- The areas of a map's encounter table, in the order a roll is looked up,
+-- each split in groups of slots { first, last, rareFrom }.
+Scaling.AREAS = {
+  { key = "land", groups = { { 1, 12, 7 } } },
+  { key = "water", groups = { { 1, 5, 3 } } },
+  { key = "rocks", groups = { { 1, 5, 3 } } },
+  -- Old Rod 1-2, Good Rod 3-5, Super Rod 6-10 (pret's fishing slots).
+  { key = "fishing", groups = { { 1, 2, 2 }, { 3, 5, 5 }, { 6, 10, 10 } } },
+}
+
+local function slotRange(slot)
+  local lo = tonumber(slot.minLevel or slot.level or slot[2])
+  local hi = tonumber(slot.maxLevel or slot.level or slot[2]) or lo
+  if lo and hi and hi < lo then lo, hi = hi, lo end
+  return lo, hi
+end
+
+local function slotsOf(area)
+  if type(area) ~= "table" then return nil end
+  return area.slots or area.mons or (#area > 0 and area) or nil
+end
+
+-- The slot a roll came from in a map's table ({ land = { slots }, ... }):
+-- the first slot of the species whose range holds the level.  Answers
+-- { area, top (its group's highest level), rare } or nil.
+function Scaling.findSlot(areas, species, level)
+  if type(areas) ~= "table" then return nil end
+  species, level = tonumber(species), tonumber(level)
+  for _, def in ipairs(Scaling.AREAS) do
+    local slots = slotsOf(areas[def.key] or (def.key == "land" and areas.grass))
+    if slots then
+      for _, g in ipairs(def.groups) do
+        local found, top = nil, 0
+        for i = g[1], math.min(g[2], #slots) do
+          local slot = slots[i]
+          if type(slot) == "table" then
+            local lo, hi = slotRange(slot)
+            top = math.max(top, hi or 0)
+            if not found and tonumber(slot.species or slot[1]) == species
+              and lo and level and level >= lo and level <= hi then
+              found = i
+            end
+          end
+        end
+        if found then return { area = def.key, top = top, rare = found >= g[3] } end
+      end
+    end
+  end
+  return nil
+end
+
+-- A wild level with WILD SCALING on: the area's raise, at most
+-- reference - 10 (never down) and 100.
+function Scaling.wildLevel(level, top, reference)
+  level = tonumber(level)
+  if not level then return level end
+  local raise = Scaling.shift(reference, top, Scaling.WILD_MARGIN)
+  if raise <= 0 then return level end
+  local cap = (reference or 0) + Scaling.WILD_MARGIN
+  return math.min(Scaling.MAX_LEVEL, level + raise, math.max(level, cap))
+end
+
+-- A scripted wild Pokemon's level: up to reference - 10, never down.
+function Scaling.scriptedLevel(level, reference)
+  level = tonumber(level)
+  if not level then return level end
+  return math.min(Scaling.MAX_LEVEL, math.max(level, (reference or 0) + Scaling.WILD_MARGIN))
+end
+
+-- A map's number for the fixed targets: the same map, the same one.
+function Scaling.mapSeed(mapId)
+  local h = 0
+  for c in tostring(mapId or ""):gmatch(".") do h = (h * 31 + c:byte()) % 1000003 end
+  return h
+end
+
+-- A wild roll ({ species = <number>, level }) raised and evolved in place.
+--   env.areas       the map's encounter table
+--   env.scripted    a scripted battle (used when no slot matches)
+--   env.reference, env.data, env.mapId
+-- Returns true when the level changed.
+function Scaling.raiseWild(roll, env)
+  if type(roll) ~= "table" or not env.reference then return false end
+  local from = tonumber(roll.level)
+  if not from then return false end
+  local slot = Scaling.findSlot(env.areas, roll.species, from)
+  local to
+  if slot then
+    to = Scaling.wildLevel(from, slot.top, env.reference)
+  elseif env.scripted then
+    to = Scaling.scriptedLevel(from, env.reference)
+  else
+    return false
+  end
+  if not to or to == from then return false end
+  roll.level = to
+  roll.raisedFrom = from
+  if slot and env.data then
+    local at = slot.rare and to or (to - Scaling.COMMON_EVOLVE_DELAY)
+    local species = Scaling.evolve(env.data, roll.species, at, {
+      seed = Scaling.mapSeed(env.mapId),
+      personality = roll.personality or Scaling.mapSeed(env.mapId) * 65536,
+    })
+    if species ~= roll.species then roll.evolvedFrom, roll.species = roll.species, species end
+  end
+  return true
+end
+
 return Scaling

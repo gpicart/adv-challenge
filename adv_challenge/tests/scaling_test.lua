@@ -155,5 +155,60 @@ local same = { { species = ids.ZIGZAGOON, level = 50 } }
 check(Scaling.raiseTeam(same, { mode = Scaling.ALL, boss = true, reference = 40, data = data }) == 0
   and same[1].raisedFrom == nil, "a team above the reference is left alone")
 
+-- ------------------------------------------------------------ wild (PR 6)
+local function slot(name, lo, hi) return { species = ids[name], minLevel = lo, maxLevel = hi or lo } end
+local areas = {
+  land = { slot("ZIGZAGOON", 2, 3), slot("WURMPLE", 2, 3), slot("ZIGZAGOON", 3), slot("WURMPLE", 3),
+    slot("ZIGZAGOON", 2), slot("ZIGZAGOON", 4), slot("GEODUDE", 3), slot("GEODUDE", 3),
+    slot("ODDISH", 5), slot("ODDISH", 5), slot("ZUBAT", 4), slot("ZUBAT", 4) },
+  water = { slot("ZUBAT", 20, 30), slot("ZUBAT", 20, 30), slot("GEODUDE", 25, 30), slot("GEODUDE", 25, 30),
+    slot("GEODUDE", 25, 30) },
+  fishing = { slot("ZUBAT", 5, 10), slot("GEODUDE", 5, 10), slot("ZUBAT", 10, 30), slot("ZUBAT", 10, 30),
+    slot("GEODUDE", 10, 30), slot("ZUBAT", 30, 35), slot("ZUBAT", 30, 35), slot("ZUBAT", 30, 35),
+    slot("ZUBAT", 35, 40), slot("GEODUDE", 35, 45) },
+}
+local f = Scaling.findSlot(areas, ids.ZIGZAGOON, 3)
+check(f and f.area == "land" and f.top == 5 and not f.rare, "Zigzagoon 3: land, top 5, common")
+f = Scaling.findSlot(areas, ids.ODDISH, 5)
+check(f and f.rare, "Oddish 5 (slot 9): rare")
+f = Scaling.findSlot(areas, ids.GEODUDE, 28)
+check(f and f.area == "water" and f.top == 30 and f.rare, "Geodude 28: water slot 3, rare")
+f = Scaling.findSlot(areas, ids.ZUBAT, 7)
+check(f and f.area == "fishing" and f.top == 10 and not f.rare, "Old Rod Zubat: top 10, common")
+f = Scaling.findSlot(areas, ids.GEODUDE, 8)
+check(f and f.rare, "Old Rod Geodude (slot 2): rare")
+f = Scaling.findSlot(areas, ids.ZUBAT, 33)
+check(f and f.area == "fishing" and f.top == 45, "Super Rod Zubat 33: top 45")
+check(Scaling.findSlot(areas, ids.GOLEM, 30) == nil, "no slot: nil")
+check(Scaling.findSlot(nil, ids.ZUBAT, 4) == nil, "no table: nil")
+
+check(Scaling.wildLevel(3, 5, 40) == 28, "land 3 (top 5), ref 40 -> 28: " .. Scaling.wildLevel(3, 5, 40))
+check(Scaling.wildLevel(5, 5, 40) == 30, "top slot reaches ref - 10")
+check(Scaling.wildLevel(3, 5, 12) == 3, "ref 12: top 5 is above 2, no raise")
+check(Scaling.wildLevel(3, 5, 100) == 88, "ref 100: 3 -> 88")
+check(Scaling.wildLevel(5, 5, 200) == 100, "never above 100")
+check(Scaling.scriptedLevel(50, 40) == 50, "scripted above ref - 10: left")
+check(Scaling.scriptedLevel(30, 60) == 50, "scripted 30, ref 60 -> 50")
+check(Scaling.mapSeed(1) == Scaling.mapSeed(1) and Scaling.mapSeed(1) ~= Scaling.mapSeed(2), "map seed")
+
+local roll = { species = ids.ZIGZAGOON, level = 3 }
+check(Scaling.raiseWild(roll, { areas = areas, reference = 40, data = data, mapId = 1 }), "raised")
+check(roll.level == 28 and roll.species == ids.ZIGZAGOON, "common Zigzagoon 28 counts 18: no Linoone")
+roll = { species = ids.ZIGZAGOON, level = 3 }
+Scaling.raiseWild(roll, { areas = areas, reference = 45, data = data, mapId = 1 })
+check(roll.level == 33 and roll.species == ids.LINOONE and roll.evolvedFrom == ids.ZIGZAGOON,
+  "common Zigzagoon 33 counts 23: Linoone")
+roll = { species = ids.ODDISH, level = 5 }
+Scaling.raiseWild(roll, { areas = areas, reference = 31, data = data, mapId = 1 })
+check(roll.level == 21 and names[roll.species] == "GLOOM", "rare Oddish 21 -> Gloom")
+roll = { species = ids.ZUBAT, level = 4 }
+check(not Scaling.raiseWild(roll, { areas = areas, reference = 10, data = data }), "ref 10: no raise")
+roll = { species = ids.GOLEM, level = 30 }
+check(not Scaling.raiseWild(roll, { areas = areas, reference = 60, data = data }), "no slot, not scripted")
+check(Scaling.raiseWild(roll, { areas = areas, scripted = true, reference = 60, data = data })
+  and roll.level == 50 and roll.species == ids.GOLEM, "scripted: 50, same species")
+roll = { species = ids.GEODUDE, level = 30 }
+check(not Scaling.raiseWild(roll, { areas = areas, reference = nil, data = data }), "no reference")
+
 print(("%d/%d checks passed"):format(checks - failures, checks))
 os.exit(failures == 0 and 0 or 1)

@@ -1,20 +1,27 @@
 -- Advance Challenge: a better trainer AI, level scaling and the Hard and
 -- Ultra difficulties for the Gen 3 games (docs/dev/challenge-plan.md).
 --
---   * the five options (TRAINER AI, DIFFICULTY, LEVEL SCALING, WILD
---     SCALING, SCALE FROM) on a CHALLENGE page of the game's OPTIONS
+--   * the six options (TRAINER AI, DIFFICULTY, LEVEL SCALING, WILD
+--     SCALING, SCALE FROM, LEVEL CAP) on a CHALLENGE page of the game's OPTIONS
 --     screen (src/OptionsPage.lua), their values kept per save in the
 --     mod's save bucket (src/Settings.lua);
 --   * LEVEL SCALING raises a ROM trainer's team where the engine builds it
 --     and evolves it on the way (src/Scaling.lua, src/TrainerLevels.lua),
 --     before the difficulty works on it;
+--   * on HARD and ULTRA a boss's team then takes its written rows and
+--     extras (src/Teams.lua, src/teams/) and is trained (src/Difficulty.lua:
+--     EVs, IVs, natures) by src/BossStep.lua;
+--   * WILD SCALING raises wild Pokemon where the engine starts the battle
+--     (src/WildLevels.lua);
 --   * TRAINER AI: the game's own AI scripts raised per trainer
 --     (src/AiFlags.lua), and the port's script commands that read the
 --     battle wrong fixed so the scripts' own rules fire (src/TurnCount.lua,
 --     src/ScriptFixes.lua); on SHARP,
 --     switches under threat and a better pick after a knock-out
 --     (src/Switches.lua), no wasted heal (src/Heals.lua), and screens and
---     stat drops judged by the moves (src/Screens.lua).
+--     stat drops judged by the moves (src/Screens.lua);
+--   * LEVEL CAP stops battle EXP and Rare Candies at the next leader's
+--     ace (src/LevelCap.lua).
 -- Who is a boss: src/Bosses.lua.
 --
 -- Other mods read the options through
@@ -26,6 +33,13 @@ return function(mod)
   local Bosses = require(src .. "Bosses")
   local Scaling = require(src .. "Scaling")
   local TrainerLevels = require(src .. "TrainerLevels")
+  local BossStep = require(src .. "BossStep")
+  local Teams = require(src .. "Teams")
+  -- The bosses' written teams, one table for each (src/teams/).
+  for _, name in ipairs({ "emerald", "rs", "frlg" }) do
+    Teams.register(name, require(src .. "teams." .. name))
+  end
+  local WildLevels = require(src .. "WildLevels")
   local AiFlags = require(src .. "AiFlags")
   local TurnCount = require(src .. "TurnCount")
   local ScriptFixes = require(src .. "ScriptFixes")
@@ -34,6 +48,7 @@ return function(mod)
   local Screens = require(src .. "Screens")
   Switches.Heals = Heals
   local function option(key) return Settings.get(mod.save, key) end
+  local LevelCap = require(src .. "LevelCap")
 
   -- The engine's page table: only there on a Gen 3 boot.
   local ok, Rows = pcall(require, "src.ui.game3.option_rows")
@@ -85,7 +100,12 @@ return function(mod)
   mod.hooks:wrap("ui.options.rows", function(next, game, rows)
     rows = next(game, rows)
     if type(rows) ~= "table" then return rows end
-    return OptionsPage.append(rows, Settings, mod.save)
+    return OptionsPage.append(rows, Settings, mod.save, {
+      levelCap = function()
+        local okC, cap = pcall(LevelCap.current, Settings.get(mod.save, "levelCap") == "on")
+        return okC and cap and ("LV " .. cap) or nil
+      end,
+    })
   end)
 
   -- The game's boss list, built once its constants are known.
@@ -106,6 +126,12 @@ return function(mod)
   --       on the way);
   --   (2) the difficulty replaces or fills a boss's team at those levels
   --       and trains it.
+  local data
+  local function gameData()
+    if not data and ok then data = require(src .. "GameData").new(mod.find) end
+    return data
+  end
+
   local function buildTeam(foe)
     TrainerLevels.apply(foe, {
       mode = Settings.get(mod.save, "levelScaling"),
@@ -113,10 +139,38 @@ return function(mod)
       bosses = bosses(),
       Scaling = Scaling,
     })
-    -- (2) difficulty (PR 7) goes here
+    local b = bosses()
+    BossStep.onFoe(foe, foe.trainerId, {
+      difficulty = Settings.get(mod.save, "difficulty"),
+      isBoss = function(id, classId) return b:isBoss(id, classId) end,
+      untouched = function(id) return b:untouched(id) end,
+      data = gameData(),
+    }, require("src.mods.Gen3Compat"))
   end
   local okT, Trainers = pcall(require, "src.core.game3.scripting.trainers")
   if okT then TrainerLevels.install(Trainers, buildTeam) end
+
+  -- WILD SCALING: every wild battle, where the engine starts it
+  -- (BattleBridge.startWild, wrapped once by src/WildLevels.lua).
+  local wildData
+  local function wildOptions()
+    wildData = wildData or TrainerLevels.speciesData()
+    return {
+      on = Settings.get(mod.save, "wildScaling") == "on",
+      scaleFrom = Settings.get(mod.save, "scaleFrom"),
+      data = wildData,
+      Scaling = Scaling,
+      TrainerLevels = TrainerLevels,
+    }
+  end
+  local okB, BattleBridge = pcall(require, "src.core.game3.battle_bridge")
+  if okB then WildLevels.install(BattleBridge, wildOptions) end
+
+  -- LEVEL CAP: battle EXP and Rare Candies stop at the next leader's ace
+  -- (src/LevelCap.lua wraps the engine's EXP and Rare Candy once).
+  if okB then
+    LevelCap.install(function() return Settings.get(mod.save, "levelCap") == "on" end)
+  end
 
   local exports = mod.exports or {}
   mod.exports = exports
@@ -126,6 +180,13 @@ return function(mod)
   exports.setOption = function(key, value) Settings.set(mod.save, key, value) end
   exports.Scaling = Scaling
   exports.bosses = bosses
+  exports.Difficulty = require(src .. "Difficulty")
+  exports.Teams = Teams
+  exports.Legal = require(src .. "Legal")
+  -- The game's data as the difficulty reads it (nil off a Gen 3 boot).
+  exports.gameData = gameData
+  exports.WildLevels = WildLevels
+  exports.wildOptions = wildOptions
   -- The TRAINER AI level that plays (HARD and ULTRA play SHARP), and what
   -- the last trainer battle got: { level, rom, flags, trainerId }.
   exports.aiLevel = function() return AiFlags.level(option) end
@@ -140,4 +201,6 @@ return function(mod)
     Heals.resetStats()
     Screens.resetStats()
   end
+  exports.LevelCap = LevelCap
+  exports.levelCap = function() return LevelCap.current(Settings.get(mod.save, "levelCap") == "on") end
 end

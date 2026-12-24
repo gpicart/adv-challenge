@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 A harder game for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen): a trainer AI that plays better, level scaling, and the Hard and Ultra difficulties.
 
-Work in progress: TRAINER AI, LEVEL SCALING and SCALE FROM work; the other options are in, nothing reads them yet. The plan is [docs/dev/challenge-plan.md](docs/dev/challenge-plan.md); how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
+Work in progress: TRAINER AI, LEVEL SCALING, WILD SCALING, SCALE FROM, LEVEL CAP and DIFFICULTY (on the bosses) work; the other options are in, nothing reads them yet. The plan is [docs/dev/challenge-plan.md](docs/dev/challenge-plan.md); how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Options
 
@@ -17,6 +17,7 @@ OPTIONS has a CHALLENGE page, right after BATTLE OPTIONS. Its values belong to t
 | LEVEL SCALING | OFF / BOSSES / ALL | OFF |
 | WILD SCALING | OFF / ON | OFF |
 | SCALE FROM | PARTY / PARTY+BOX | PARTY |
+| LEVEL CAP | OFF / ON | OFF |
 
 TRAINER AI turns on more of the game's own AI scripts for every trainer:
 
@@ -40,7 +41,46 @@ LEVEL SCALING raises a trainer's team when the battle starts, from the player's 
 - Never raised: the first rival battle (Route 103, Oak's lab), the Battle Frontier, the Battle Tents, the Trainer Hill and the Trainer Tower.
 - Nothing is stored: changing the option changes the next battle.
 
-Other mods read them with `mod.find("adv_challenge").exports.option(key)` (`trainerAi`, `difficulty`, `levelScaling`, `wildScaling`, `scaleFrom`).
+WILD SCALING raises wild Pokemon when the battle starts, from the same reference:
+
+- An area (a map's grass or cave, its water, its Rock Smash rocks, or each rod's part of its fishing) goes up so that its highest level is the reference - 10. Every Pokemon of the area goes up by the same amount, at most to 100; levels never go down.
+- A rare slot evolves as a trainer's Pokemon does; a common one evolves ten levels later, so first stages still turn up in the middle of the game.
+- A scripted wild battle (a legendary, Snorlax, Sudowoodo, the Electrode in item balls, Kecleon...) goes up to the reference - 10, never evolved. Roamers, the Battle Pyramid, the Battle Pike, the first battle and the catching tutorials are left alone.
+
+Other mods read them with `mod.find("adv_challenge").exports.option(key)` (`trainerAi`, `difficulty`, `levelScaling`, `wildScaling`, `scaleFrom`, `levelCap`); `exports.levelCap()` answers the cap now (nil for none).
+
+## Level cap
+
+LEVEL CAP stops the party at the level of the next gym leader's ace, read from the game's own team (the page shows it: ON LV 15).
+
+- With no badge, Roxanne's ace (Brock's in FireRed and LeafGreen); with each badge, the next leader's in the game's order. With eight badges, the champion's ace, for the whole League. After the champion, no cap.
+- At the cap a battle pays no EXP (it stops at the cap's first point), and a Rare Candy has no effect. EVs are still earned; the Day-Care is not capped.
+
+| Badges | Emerald | Ruby, Sapphire | FireRed, LeafGreen |
+| --- | --- | --- | --- |
+| 0 | 15 | 15 | 14 |
+| 1 | 19 | 18 | 21 |
+| 2 | 24 | 23 | 24 |
+| 3 | 29 | 28 | 29 |
+| 4 | 31 | 31 | 43 |
+| 5 | 33 | 33 | 43 |
+| 6 | 42 | 42 | 47 |
+| 7 | 46 | 43 | 50 |
+| 8 (League) | 58 | 58 | 63 |
+
+Ruby and Sapphire's column comes from the decompilation, not checked against a ROM yet; the game reads its own teams either way.
+
+## Difficulty
+
+DIFFICULTY changes the bosses: gym leaders, the Elite Four, the champion, the rival, the evil team's leaders and admins (and Wally and Steven in Hoenn).
+
+- NORMAL: the game's teams.
+- HARD: a boss's Pokemon get EVs that grow with your badges (a third of a full spread with none or one, two thirds with two, all of it from three on), IVs raised towards 31 by the same share, and a nature that fits how they fight.
+- ULTRA: a full spread, IVs 31 and a fitting nature from the first boss.
+
+A full spread is always legal: 510 EVs, at most 252 in a stat. A Pokemon gets 252 in the attack it uses (by its moves), and 252 in Speed when it is fast or in HP when it is not; a slow wall gets HP and its better defence. The nature follows: Jolly or Timid when it is fast, Adamant or Modest when it is not, a defensive one for a wall. Gender and ability stay the game's.
+
+The rival's first battle is never changed. The bosses' own teams for each game (bigger teams, held items, better moves) come in the next versions.
 
 ## What the license does not cover
 
