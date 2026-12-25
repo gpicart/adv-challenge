@@ -5,7 +5,8 @@
 -- Marks trainers as beaten and talks to them with A, as a player: a single
 -- trainer (OFF: only their line; NO: no battle; YES: a battle at the
 -- reference - 5 with their last beaten team, paid, and the question again
--- after it), one not beaten yet, a pair (with one and with two Pokemon), and a leader, who never
+-- after it), the game's own rematch when it is ready (Hoenn), one not beaten
+-- yet, a pair (with one Pokemon and with three), and a leader, who never
 -- asks.  Prints PASS/FAIL lines and quits with the count.
 local VERSION = os.getenv("ADV_DRIVER_VERSION") or "?"
 local SHOTS = os.getenv("POKEPORT_SHOT_DIR") or "/tmp"
@@ -134,13 +135,16 @@ return function(game)
       return top
     end
     -- One step of a battle: any hit knocks the foe out and the player's
-    -- Pokemon stay healthy, so it ends soon.
+    -- Pokemon stay healthy and with PP, so it ends soon.
     local function step()
       local st = Battle.getState()
       for _, mon in ipairs(st and st.foeParty or {}) do
         if (tonumber(mon.hp) or 0) > 1 then mon.hp = 1 end
       end
-      for _, mon in ipairs(st and st.playerParty or {}) do mon.hp = mon.maxHp or mon.hp end
+      for _, mon in ipairs(st and st.playerParty or {}) do
+        mon.hp = mon.maxHp or mon.hp
+        if mon.pp then mon.pp[1] = 15 end
+      end
       U.tap(game, (Choice.isOpen() or SHIFT[Battle._phase]) and "b" or "a")
       U.wait(4)
       return not Battle.isActive()
@@ -190,7 +194,22 @@ return function(game)
       end
     end
 
+    -- The game's own rematch, when it is ready, goes first (Hoenn).
+    if CASE == HOENN then
+      party(3)
+      local Native = g3(VERSION == "emerald" and "rse.rematch" or "rs.rematch")
+      Native.set(session, Native.firstBattleTableId(single.id), 1)
+      check(asked() == nil, "the game's own rematch: no question")
+      check(untilTrue(function() return Battle.isActive() end), "the game's own rematch: its battle")
+      check(exports.RematchTalk.fighting(Battle.getState().trainerId) == false, "not taken for the mod's")
+      untilTrue(step, 1500)
+      untilTrue(function() return not Space.getVm():isRunning() end, 900)
+      U.wait(60)
+      check(not Choice.isOpen() and not g3("field").isLocked(), "no question after it")
+    end
+
     -- Not beaten: the first battle, no question.
+    party(3)
     beat(single.id, false)
     check(asked() == nil and not exports.RematchTalk.fighting(single.id), "not beaten: no question")
     if check(untilTrue(function() return Battle.isActive() end), "not beaten: the first battle") then
