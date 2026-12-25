@@ -67,6 +67,7 @@ return function(game)
     end
     -- The first person with a battle `wanted(row, id)` says yes to, and the
     -- free cell next to them.
+    local DELTA = { up = { 0, -1 }, down = { 0, 1 }, left = { -1, 0 }, right = { 1, 0 } }
     local SIDES = { { 0, 1, "up" }, { 0, -1, "down" }, { 1, 0, "left" }, { -1, 0, "right" } }
     local function find(wanted, only)
       local maps = {}
@@ -86,6 +87,13 @@ return function(game)
       U.wait(60)
       Player.facing = side[3]
     end
+    local near, goto_ -- who the player stands next to
+    -- Some trainers walk about: back to their side when they left.
+    local function follow()
+      local d = DELTA[Player.facing]
+      local eo = g3("objects").at(Player.cellX + d[1], Player.cellY + d[2])
+      if near and not (eo and eo.def.scriptKey == near.person.scriptKey) then goto_(near) end
+    end
     local function talking() return Space.getVm():isRunning() end
     -- A until the person speaks, then through their lines: does the question
     -- come?  Answers true, false (only lines) or nil (nobody spoke, or a
@@ -93,6 +101,7 @@ return function(game)
     local function asked()
       local spoke = false
       for _ = 1, 10 do
+        follow()
         U.tap(game, "a")
         spoke = untilTrue(talking, 30)
         if spoke then break end
@@ -119,7 +128,8 @@ return function(game)
         if eo and eo.def and eo.def.scriptKey == target.person.scriptKey then return eo end
       end
     end
-    local function goto_(target)
+    function goto_(target)
+      near = target
       for _, side in ipairs(SIDES) do
         stand(target, side)
         local eo = living(target)
@@ -134,12 +144,14 @@ return function(game)
       for _, mon in ipairs(Battle.getState().foeParty) do top = math.max(top, mon.level) end
       return top
     end
-    -- One step of a battle: any hit knocks the foe out and the player's
-    -- Pokemon stay healthy and with PP, so it ends soon.
+    -- One step of a battle: any hit knocks the foe out, which only
+    -- splashes, and the player's Pokemon stay healthy and with PP, so it ends
+    -- soon.
     local function step()
       local st = Battle.getState()
       for _, mon in ipairs(st and st.foeParty or {}) do
         if (tonumber(mon.hp) or 0) > 1 then mon.hp = 1 end
+        for i in ipairs(mon.moves or {}) do mon.moves[i] = 150 end -- Splash
       end
       for _, mon in ipairs(st and st.playerParty or {}) do
         mon.hp = mon.maxHp or mon.hp
