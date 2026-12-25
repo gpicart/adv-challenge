@@ -14,7 +14,7 @@
 --   * a written item, or the ROM's, stays, unless it is a small berry (Oran,
 --     Sitrus, Cheri...) from the third badge on.
 --
---   * with adv_moves on, the items Gen 3 lacks are in too (Life Orb,
+--   * with Advance Items, the items Gen 3 lacks are in too (Life Orb,
 --     Eviolite, Assault Vest...), one a team but for the Life Orb.
 --
 -- Two rounds, each Pokemon taking the first item still free: first the
@@ -130,7 +130,7 @@ local function countAttacks(moves, env)
   return n
 end
 
--- adv_moves' items for who lives by its damage: three attacks, or two with
+-- Advance Items' for who lives by its damage: three attacks, or two with
 -- a set-up or the Speed for them; a bulky one only with four.
 local function hitterItems(mon, moves, attacks, env)
   local base, setsUp = env.base(mon.species) or {}, anyOf(moves, SETS_UP)
@@ -145,7 +145,7 @@ local function hitterItems(mon, moves, attacks, env)
   return out
 end
 
--- adv_moves' items, the best first; none without it.
+-- Advance Items', the best first; none without it.
 function BossItems.modern(mon, env)
   local out = {}
   if not (env.itemExists and env.itemExists("LIFE_ORB")) then return out end

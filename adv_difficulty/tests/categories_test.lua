@@ -2,6 +2,8 @@
 -- repository's root with luajit adv_difficulty/tests/categories_test.lua.
 package.path = "./?.lua;" .. package.path
 local Categories = require("adv_difficulty.src.Categories")
+local SplitMod = require("shared.SplitMod")
+local function categories(find) return Categories.new(SplitMod.new(find)) end
 
 local failures, checks = 0, 0
 local function check(cond, msg)
@@ -18,27 +20,37 @@ local MOVES = {
 package.loaded["src.core.game3.battle.moves"] = { get = function(num) return MOVES[num] or error("no move") end }
 package.loaded["src.core.game3.battle.types"] = { isPhysical = function(t) return t < 9 end }
 
-local function findOf(exports)
-  return function(id) return id == "adv_moves" and { exports = exports } or nil end
+local function findOf(exports, mod)
+  return function(id) return id == (mod or "adv_split") and { exports = exports } or nil end
 end
 
-local alone = Categories.new(function() return nil end)
+local alone = categories(function() return nil end)
 check(alone.of(1) == "physical", "by type: physical")
 check(alone.of(2) == "special", "by type: special")
 check(alone.of(3) == "status", "no power: status")
 check(alone.of(99) == "status", "an unknown move: status")
-check(alone.splitOn() == false, "no Advance Moves: no split")
-check(Categories.new(nil).of(1) == "physical", "no mod.find: by type")
+check(alone.splitOn() == false, "no Advance Split: no split")
+check(categories(nil).of(1) == "physical", "no mod.find: by type")
 
-local on = Categories.new(findOf({
+local on = categories(findOf({
   enabled = function() return true end,
   category = function(num) if num == 99 then error("unknown") end return num == 1 and "special" or nil end,
 }))
-check(on.splitOn() == true, "Advance Moves' split on")
-check(on.of(1) == "special", "Advance Moves' answer wins")
+check(on.splitOn() == true, "Advance Split on")
+check(on.of(1) == "special", "Advance Split's answer wins")
 check(on.of(2) == "special", "no answer from it: by type")
 check(on.of(99) == "status", "an error in it: by type")
-check(Categories.new(findOf({ enabled = function() return false end })).splitOn() == false, "split off")
+local off = categories(findOf({ category = function() end, enabled = function() return false end }))
+check(off.splitOn() == false, "split off")
+
+local function says(category) return { category = function() return category end } end
+local old = categories(findOf(says("special"), "adv_moves"))
+check(old.of(1) == "special", "an Advance Moves of one mod answers too")
+local both = { adv_split = { exports = says("special") }, adv_moves = { exports = says("status") } }
+check(categories(function(id) return both[id] end).of(1) == "special", "Advance Split goes first")
+both.adv_split = nil
+both.adv_moves.exports = {}
+check(categories(function(id) return both[id] end).of(1) == "physical", "the pack, with nothing in it: by type")
 
 print(("%d/%d checks passed"):format(checks - failures, checks))
 os.exit(failures == 0 and 0 or 1)

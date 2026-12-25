@@ -17,7 +17,7 @@ end
 GameData.EVOLUTION_KINDS = { "friendship", "friendship", "friendship", [5] = "trade", [6] = "trade",
   [7] = "stone", [15] = "beauty" }
 
--- adv_moves' own: its TMs' item numbers (700 + the TM's number, TM51 to
+-- Advance Movesets' own: its TMs' item numbers (700 + the TM's number, TM51 to
 -- TM99) and its tutors' (from 101).  Without it the engine answers that
 -- nobody learns them.
 GameData.NEW_TMS = { 751, 799 }
@@ -63,21 +63,17 @@ local function addLookups(data, eng)
   function data.itemExists(item) return data.itemId(item) ~= nil end
 end
 
-local function addCategories(data, eng, find)
+local function addCategories(data, eng, split)
   local G3, Pokemon, Types = eng.G3, eng.Pokemon, eng.Types
 
-  -- "physical", "special" or "status": adv_moves' when it is installed
+  -- "physical", "special" or "status": Advance Split's when it is installed
   -- (its own answer follows its SPLIT option), else by the move's type as
   -- Gen 3 has it.
   function data.categoryOf(move)
     local id = G3.moveId(move)
     if not id then return nil end
-    local moves = find and find("adv_moves")
-    local ex = moves and moves.exports
-    if ex and ex.category then
-      local cat = ex.category(id)
-      if cat then return cat end
-    end
+    local category = split.category(id)
+    if category then return category end
     local def = Pokemon.battleMove(id)
     if not def or (tonumber(def.power) or 0) <= 1 then return "status" end
     return Types.isPhysical(def.type) and "physical" or "special"
@@ -90,7 +86,7 @@ local function addTypes(data, eng)
   for name, id in pairs(eng.Types.ID) do names[id] = name end
 
   -- A species' types ("GROUND", "ROCK"), and a move's type and power.
-  -- A type the games do not have (adv_moves' Fairy) goes by its number.
+  -- A type the games do not have (Advance Fairy's) goes by its number.
   local function typeName(id) return names[tonumber(id)] or ("TYPE_" .. tostring(id)) end
 
   function data.types(species)
@@ -299,12 +295,12 @@ local function engineModules()
   }
 end
 
--- `find(id)`: the mod API's mod.find, for adv_moves' categories.
-function GameData.new(find)
+-- `split`: src/shared/SplitMod.lua's, for the moves' categories.
+function GameData.new(split)
   local data, eng = {}, engineModules()
   addGame(data, eng)
   addLookups(data, eng)
-  addCategories(data, eng, find)
+  addCategories(data, eng, split)
   addTypes(data, eng)
   addLevelMoves(data, eng)
   addEvolutions(data, eng)
