@@ -1,9 +1,9 @@
 -- EXP SHARE's and EXP RATE's rules (src/ExpShare.lua, src/ExpRate.lua,
 -- their pure part): run from the repository's root with
--- luajit adv_challenge/tests/exp_test.lua.
+-- luajit adv_exp/tests/exp_test.lua.
 package.path = "./?.lua;" .. package.path
-local ExpShare = require("adv_challenge.src.ExpShare")
-local ExpRate = require("adv_challenge.src.ExpRate")
+local ExpShare = require("adv_exp.src.ExpShare")
+local ExpRate = require("adv_exp.src.ExpRate")
 
 local failures, checks = 0, 0
 local function check(cond, msg)

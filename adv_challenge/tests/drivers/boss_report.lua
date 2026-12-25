@@ -58,7 +58,7 @@ return function(game)
       "field reached") then return end
     U.wait(60)
 
-    local ex = game.mods and game.mods.exports and game.mods.exports.adv_challenge
+    local ex = dofile(os.getenv("ADV_MODS_ROOT") .. "/shared/tests/pack.lua")(game)
     if not check(ex and ex.gameData and ex.setOption, "adv_challenge exports") then return end
     local data = ex.gameData()
     local D, Teams, Legal, Bosses = ex.Difficulty, ex.Teams, ex.Legal, ex.bosses()

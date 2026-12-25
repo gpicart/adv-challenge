@@ -502,7 +502,7 @@ local function newRun(game)
   local eng, config = engineModules(), readConfig()
   return {
     eng = eng, R = newReader(eng), config = config, session = session,
-    challenge = game.mods and game.mods.exports and game.mods.exports.adv_challenge,
+    challenge = dofile(os.getenv("ADV_MODS_ROOT") .. "/shared/tests/pack.lua")(game),
     trainers = tonumber(eng.Trainers.pack().trainerCount) or 0,
     counts = { battles = 0, stalled = 0, errors = 0, double = 0, empty = 0 },
   }

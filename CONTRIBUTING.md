@@ -9,6 +9,7 @@ Advance Challenge is developed here, in the open: every change is a pull request
 - **No ROM and nothing extracted from one**: no ROM, save, state, cache or game data. The player supplies their own ROM. Facts the mod needs about the games are typed by hand.
 - **Never touch the engine.** Public hooks first; patches (permission `engine_internals`) only where no hook exists.
 - **No file over 1 MiB**, and no screenshots or mock-ups in the repository.
+- **Short functions**: up to about 40 lines, one job each.
 - **One squashed commit per pull request.**
 - **A feature starts with a plan** in `docs/dev/`. Bug fixes and very small changes skip this.
 - **What the player sees is written down.** A change the player can notice adds its line to `CHANGELOG.md` and updates the README in the same pull request.
@@ -16,6 +17,8 @@ Advance Challenge is developed here, in the open: every change is a pull request
 ## Layout
 
 - `adv_challenge/`: the mod (`manifest.json`, `main.lua`, `src/`, `tests/`). Its tests are `adv_challenge/tests/*_test.lua`; they run on LuaJIT from the repository's root, with gen1recomp's modules taken from `.upstream/`.
+- `adv_exp/`: the part that is already a mod of its own, laid out the same way ([the plan](docs/dev/split-plan.md)). adv_challenge depends on it.
+- `shared/`: what the mods have in common. Each mod carries its own copy in `src/shared/`: change the file in `shared/`, run `tools/sync_shared.sh`, commit both. A test fails when a copy differs.
 - `tools/`: the engine pin (`upstream.sh`), the game driver (`driver.sh`), the public and identity checks. `upstream.sh` and `driver.sh` are shared as they are with gpicart/adv-moves: a change to one goes to both.
 - `docs/dev/`: plans.
 
@@ -31,11 +34,11 @@ It merges `origin/main` into the branch, then runs `luacheck .`, every suite (`s
 A driver plays the real game headless with the mod installed. It needs the player's own ROMs:
 
     tools/upstream.sh
-    EMERALD_ROM=<path> tools/driver.sh adv_challenge/tests/drivers/options.lua
-    VERSION=firered FIRERED_ROM=<path> tools/driver.sh adv_challenge/tests/drivers/options.lua
-    VERSION=leafgreen LEAFGREEN_ROM=<path> tools/driver.sh adv_challenge/tests/drivers/options.lua
-    VERSION=ruby RUBY_ROM=<path> tools/driver.sh adv_challenge/tests/drivers/options.lua
-    VERSION=sapphire SAPPHIRE_ROM=<path> tools/driver.sh adv_challenge/tests/drivers/options.lua
+    EMERALD_ROM=<path> tools/driver.sh shared/tests/drivers/options.lua
+    VERSION=firered FIRERED_ROM=<path> tools/driver.sh shared/tests/drivers/options.lua
+    VERSION=leafgreen LEAFGREEN_ROM=<path> tools/driver.sh shared/tests/drivers/options.lua
+    VERSION=ruby RUBY_ROM=<path> tools/driver.sh shared/tests/drivers/options.lua
+    VERSION=sapphire SAPPHIRE_ROM=<path> tools/driver.sh shared/tests/drivers/options.lua
 
 Each game is imported once into the LOVE identity `adv-mods-drivers` and reused after that. LOVE 11.5 and xvfb are needed (`apt-get install love luajit xvfb`).
 

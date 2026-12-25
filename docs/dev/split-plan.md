@@ -4,7 +4,7 @@ Today adv_challenge is one mod. This plan splits it into three that install, swi
 
 It is done before 1.0.0, while there are no saves of other people to look after.
 
-Status: waiting for approval. Merging this plan is the go-ahead for the code.
+Status: approved 2026-12-25. PR 2 is done.
 
 ## The mods
 

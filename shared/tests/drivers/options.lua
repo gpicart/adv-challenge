@@ -1,8 +1,8 @@
 -- Driver: the CHALLENGE page in the real OPTIONS screen, and its values
 -- kept in the save (tools/driver.sh).  Two runs, a fresh process each:
 --
---   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_challenge/tests/drivers/options.lua
---   ADV_PHASE=2 VERSION=... tools/driver.sh adv_challenge/tests/drivers/options.lua
+--   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh shared/tests/drivers/options.lua
+--   ADV_PHASE=2 VERSION=... tools/driver.sh shared/tests/drivers/options.lua
 --
 -- Phase 1 starts a new game, opens OPTIONS, finds the CHALLENGE row after
 -- BATTLE OPTIONS, opens its page, checks the ten rows and their defaults,
@@ -47,8 +47,7 @@ return function(game)
     local Runtime = require("src.core.game3.runtime")
     if not check(untilTrue(function() return game.phase == "boot" and game.boot end), "boot reached") then return end
 
-    local mods = game.mods
-    local exports = mods and mods.exports and mods.exports.adv_challenge
+    local exports = dofile(os.getenv("ADV_MODS_ROOT") .. "/shared/tests/pack.lua")(game)
     if not check(exports ~= nil and exports.option ~= nil, "adv_challenge loaded, exports reachable") then return end
 
     if PHASE == "2" then

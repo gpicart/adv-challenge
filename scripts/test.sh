@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the mod's tests (adv_challenge/tests/*_test.lua) on LuaJIT, from the
+# Runs the mods' tests (*/tests/*_test.lua) on LuaJIT, from the
 # repository's root.  They need no ROM; a suite that reads the engine takes
 # gen1recomp's modules from the pinned, unmodified checkout in .upstream/
 # (tools/upstream.sh).
