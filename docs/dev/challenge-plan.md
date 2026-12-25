@@ -74,6 +74,7 @@ Agreed with the `adv_moves` thread (repository `gpicart/adv-moves`):
 | Difficulty | DIFFICULTY: NORMAL / HARD / ULTRA (Hard and Ultra force SHARP), TRAINER DEX: REGIONAL / NATIONAL | NORMAL, REGIONAL |
 | Level cap | LEVEL CAP: OFF / ON | OFF |
 | Experience | EXP SHARE: GAME / GEN 6 / REDUCED, EXP RATE: 100% / 75% / 50% / 25% | GAME, 100% |
+| Rematches | REMATCH: OFF / TRAINERS / ALL | OFF |
 
 Each part works alone; with every row at its first value the game plays as
 the ROM. Optional dependency: `adv_moves`.
@@ -350,6 +351,71 @@ New moves (adv_moves; Pokemon and moves approved by gpicart as tables,
 Emerald's leader rematches keep their ROM teams on NORMAL and follow the
 same rules on HARD and ULTRA.
 
+## Rematches
+
+Asked by gpicart (2026-12-25), as Crystal's `gleaming_rematch`. One row,
+last on the CHALLENGE page:
+
+| REMATCH | What it does |
+| --- | --- |
+| OFF (default) | the games' own rematches only |
+| TRAINERS | ordinary trainers already beaten fight again when talked to |
+| ALL | and the gym leaders, once a day, after the champion |
+
+OFF by default, unlike Crystal: rematches with no limit are free money and
+EXP, so the player asks for them.
+
+Ordinary trainers:
+
+- They say their usual line, then "Battle again?" with YES and NO. No limit;
+  the money and the EXP are those of any trainer battle.
+- The team is the last of that trainer's the player has beaten (Emerald's
+  Calvin has five), raised by LEVEL SCALING's rule for an ordinary trainer
+  (its highest to the reference - 5) whatever that row says, then the
+  difficulty's step as in any battle.
+- The game's own rematches go first and stay as they are: a trainer that the
+  Vs. Seeker, the Match Call or the Trainer's Eyes has ready fights that
+  battle, with no question after it.
+- A pair, or a trainer with a double battle, asks only when the player has two
+  Pokemon that can fight.
+- Not offered: the bosses (`src/Bosses.lua`), the battles in `UNTOUCHED`, the
+  Frontier, the Tents, the Trainer Hill and the Trainer Tower.
+
+Leaders (ALL):
+
+- Open once the champion is beaten (`FLAG_SYS_GAME_CLEAR`), each in their own
+  gym, once a day by the computer's date (FireRed and LeafGreen have no
+  clock). The day each was last beaten is kept in the mod's save. Losing does
+  not use the day up. No badge or TM again.
+- Emerald: the ROM's four rematch teams, one further each time one is beaten,
+  then the last again. The Match Call's own rematches go on beside it.
+- Ruby, Sapphire, FireRed and LeafGreen have no rematch teams for the leaders:
+  one is written for each, six Pokemon around the champion's levels, with no
+  power cap, sent to gpicart as tables before they are coded. NORMAL plays
+  them as written; HARD and ULTRA add EVs, IVs, natures, items and the bag.
+  TRAINER DEX on NATIONAL uses the leader's NATIONAL six.
+- LEVEL SCALING raises them as bosses when its row says so.
+- Kanto's eighth leader, Giovanni, leaves his gym when beaten: he has no
+  rematch.
+
+Not covered: the Elite Four and the champion (the League can be played again),
+the rival, and the teams' leaders and admins.
+
+Seams (tried with a throwaway mod on Emerald, FireRed and Ruby v0.4.20: line,
+question, battle and money, on a single trainer):
+
+- The `world.talk` hook marks a talk to a beaten trainer
+  (`TrainerSight.getTrainerId`, `isDefeated`); when that script ends
+  (`script.ended`) with no battle fought, the mod starts its own script on
+  the next frame, from `Game3.update`. Trainers that move or give something
+  after their battle keep their whole script.
+- The question is an engine script (`message`, `yesnobox`), and the battle a
+  `trainerbattle` row of type 3, the one that does not look at the beaten
+  flag. `Trainers.foeFromId` builds the team, so scaling and difficulty apply
+  without a second path.
+- `src/Rematch.lua` (who, which team, the day; pure, with unit tests) and
+  `src/RematchTalk.lua` (the hook and the script).
+
 ## Pull requests
 
 | # | Part | What |
@@ -373,12 +439,14 @@ same rules on HARD and ULTRA.
 | 14 | all | Release, closing |
 | 12 | Level cap | LEVEL CAP row, ace tables for the three games, EXP and Rare Candy; the champion's ace for the whole League (the owner's pick); where: wraps of `Experience.apply` (only inside `Experience.awardFoe`) and `ItemUse.useRareCandy` |
 | 13 | Experience | EXP SHARE and EXP RATE rows, the award, the rest's line, driver, README |
+| 15 | Rematches | REMATCH row, the ordinary trainers, driver on the five games |
+| 16 | Rematches | The leaders: the day, Emerald's teams, the written ones for the other four games (tables to gpicart first) |
 
 ## Order
 
 PR 1 first (after adv-moves's PR 1 has the harness). Then 2, 5 and 7 in
 parallel; 3 and 4 after 2; 6 after 5; 8, 9 and 10 in parallel after 7;
-12 after 5; 13 after 12; 11 and 11b last.
+12 after 5; 13 after 12; 11 and 11b last. 15 and then 16 before 14, the release.
 
 ## Tests
 
