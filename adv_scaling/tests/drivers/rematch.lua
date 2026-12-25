@@ -1,6 +1,6 @@
 -- Driver: REMATCH on the real game (tools/driver.sh):
 --
---   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_challenge/tests/drivers/rematch.lua
+--   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_scaling/tests/drivers/rematch.lua
 --
 -- Marks trainers as beaten and talks to them with A, as a player: a single
 -- trainer (OFF: only their line; NO: no battle; YES: a battle at the
@@ -70,6 +70,8 @@ local function first(D, single)
   if check(D.untilTrue(function() return D.g3("battle").isActive() end), "not beaten: the first battle") then
     finish(D)
     check(not D.Choice.isOpen(), "no question straight after a first win")
+    check(D.asked(), "beaten: the next talk asks")
+    D.no()
   end
 end
 
@@ -88,7 +90,7 @@ local function thePair(D)
 end
 
 return function(game)
-  local D = dofile(os.getenv("ADV_MODS_ROOT") .. "/adv_challenge/tests/drivers/rematch_lib.lua")(game)
+  local D = dofile(os.getenv("ADV_MODS_ROOT") .. "/adv_scaling/tests/drivers/rematch_lib.lua")(game)
   D.main(function()
     if not D.start() then return end
     for i = 1, 900 do D.beat(i) end

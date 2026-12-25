@@ -12,8 +12,8 @@
 --
 -- Pure Lua: no engine module.  `store` is mod.save or anything with its
 -- `get(self, key, default)` and `set(self, key, value)`.
-local Difficulty = require((...):gsub("LeaderRematch$", "Difficulty"))
-local Teams = require((...):gsub("LeaderRematch$", "Teams"))
+local GameTable = require((...):gsub("LeaderRematch$", "shared.GameTable"))
+local Personality = require((...):gsub("LeaderRematch$", "shared.Personality"))
 local Rematch = require((...):gsub("LeaderRematch$", "Rematch"))
 local Written = require((...):gsub("LeaderRematch$", "teams.leaders"))
 
@@ -21,10 +21,10 @@ local LeaderRematch = {}
 
 LeaderRematch.PREFIX = "rematch.day."
 
--- The leader's written team in the game (ids of src/Teams.lua's tables) and
+-- The leader's written team in the game (an id of src/shared/GameTable.lua) and
 -- its levels, or nil.
 function LeaderRematch.written(game, id)
-  local data = Written[Teams.tableOf(game) or ""]
+  local data = Written[GameTable.of(game) or ""]
   if not data or not data[id] then return nil end
   return data[id], data.levels
 end
@@ -60,14 +60,14 @@ local function build(data, row, level, template)
   local mon = data.build(row, row.species, level, template)
   if not mon then return nil end
   local p = data.random32()
-  mon.personality = Difficulty.personalityFor(p, p % 25,
+  mon.personality = Personality.withNature(p, p % 25,
     function(q) return data.shiny(mon, q) end,
     row.ability and data.abilitySlot(row.species, row.ability))
   return mon
 end
 
 -- Puts the written team in (in place) for the game's; false when there is
--- none.  `data` is src/GameData.lua's table (or a test's).  The IVs are those
+-- none.  `data` is src/shared/GameData.lua's table (or a test's).  The IVs are those
 -- of the game's ace.
 function LeaderRematch.write(party, id, data)
   local rows, levels = LeaderRematch.written(data.game(), id)

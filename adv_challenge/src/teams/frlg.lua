@@ -3,11 +3,11 @@
 -- (both rounds), the rival and Giovanni (PR 10).
 -- gpicart approved every team as a table (2026-12-24).
 --
--- Rows are written with src/teams/Rows.lua: team(ids, rows) replaces the
+-- Rows are written with src/shared/Rows.lua: team(ids, rows) replaces the
 -- ROM's team, extras(ids, rows) adds to it.  The comment over a boss says how
 -- many badges the player has at that fight: it sets how strong a taught move
 -- may be (docs/dev/challenge-plan.md, "Difficulty").
-local boss = require((...):gsub("frlg$", "Rows")).new()
+local boss = require((...):gsub("teams%.frlg$", "shared.Rows")).new()
 local team, extras, mon, H = boss.team, boss.addTo, boss.mon, boss.HARD
 local swap = boss.swap
 local ORAN, SITRUS = { item = "ORAN_BERRY" }, { item = "SITRUS_BERRY" }

@@ -11,12 +11,12 @@
 --   6. EVs, a share by the badges; their IVs and nature stay the ROM's.
 --
 -- Pure Lua: everything comes in `ctx`:
---   ctx.difficulty, ctx.data (src/GameData.lua's), ctx.isBoss(id, classId),
+--   ctx.difficulty, ctx.data (src/shared/GameData.lua's), ctx.isBoss(id, classId),
 --   ctx.untouched(id), ctx.zones (src/Zones.lua's), ctx.seed(classId, id),
 --   ctx.national (is TRAINER DEX on NATIONAL?)
 local Difficulty = require((...):gsub("OrdinaryStep$", "Difficulty"))
 local Extras = require((...):gsub("OrdinaryStep$", "Extras"))
-local FoeParty = require((...):gsub("OrdinaryStep$", "FoeParty"))
+local FoeParty = require((...):gsub("OrdinaryStep$", "shared.FoeParty"))
 local Foreign = require((...):gsub("OrdinaryStep$", "Foreign"))
 local OrdinaryItems = require((...):gsub("OrdinaryStep$", "OrdinaryItems"))
 local Sets = require((...):gsub("OrdinaryStep$", "Sets"))

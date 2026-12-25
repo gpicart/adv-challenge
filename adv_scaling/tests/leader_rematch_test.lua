@@ -1,9 +1,9 @@
 -- The gym leaders' rematches (src/LeaderRematch.lua, src/teams/leaders.lua):
 -- run from the repository's root with
--- luajit adv_challenge/tests/leader_rematch_test.lua.
+-- luajit adv_scaling/tests/leader_rematch_test.lua.
 package.path = "./?.lua;" .. package.path
-local Leaders = require("adv_challenge.src.LeaderRematch")
-local Written = require("adv_challenge.src.teams.leaders")
+local Leaders = require("adv_scaling.src.LeaderRematch")
+local Written = require("adv_scaling.src.teams.leaders")
 
 local failures, checks = 0, 0
 local function check(cond, msg)

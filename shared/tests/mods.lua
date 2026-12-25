@@ -2,7 +2,7 @@
 local Mods = {}
 
 -- Not in the page's order.
-Mods.IDS = { "adv_exp", "adv_challenge" }
+Mods.IDS = { "adv_exp", "adv_scaling", "adv_challenge" }
 
 function Mods.settings(id) return require("shared.Settings").new(require(id .. ".src.Options")) end
 

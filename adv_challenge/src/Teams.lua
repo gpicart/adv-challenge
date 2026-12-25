@@ -19,14 +19,10 @@
 -- species keeps its own.
 --
 -- Pure Lua: no engine module.  Everything the game knows comes in `env`.
+local GameTable = require((...):gsub("Teams$", "shared.GameTable"))
+
 local Teams = {}
 
--- The three tables (gpicart, 2026-12-24) and the games that read each.
-Teams.TABLE_OF = {
-  emerald = "emerald",
-  ruby = "rs", sapphire = "rs",
-  firered = "frlg", leafgreen = "frlg",
-}
 Teams.SIX = 6
 
 -- { [table] = { teams = { [trainer id] = rows }, extras = { [trainer id] = rows },
@@ -51,12 +47,10 @@ function Teams.register(tableName, data)
   end
 end
 
-function Teams.tableOf(gameId)
-  return Teams.TABLE_OF[gameId]
-end
+Teams.tableOf = GameTable.of
 
 local function rowsOf(part, gameId, trainerId)
-  local t = Teams.TABLES[Teams.TABLE_OF[gameId] or ""]
+  local t = Teams.TABLES[GameTable.of(gameId) or ""]
   return t and t[part][tonumber(trainerId) or trainerId] or nil
 end
 

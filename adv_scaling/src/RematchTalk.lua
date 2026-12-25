@@ -15,9 +15,9 @@
 -- them until the game is closed; nothing is saved.
 local RematchTalk = {}
 
-RematchTalk.ASK = "adv_challenge:rematch"
-RematchTalk.NO = "adv_challenge:rematch_no"
-RematchTalk.TEXT = "adv_challenge:rematch_text"
+RematchTalk.ASK = "adv_scaling:rematch"
+RematchTalk.NO = "adv_scaling:rematch_no"
+RematchTalk.TEXT = "adv_scaling:rematch_text"
 RematchTalk.QUESTION = "Battle again?"
 
 local NO_INTRO = 3
@@ -25,8 +25,9 @@ local VAR_RESULT = 0x800D
 local EQUAL = 1
 
 -- What is going on: `pending` the trainer talked to ({ id, kind, eo, map,
--- over }), `current` the rematch being fought ({ team, id, kind }).
-local pending, current
+-- over }), `current` the rematch being fought ({ team, id, kind }), `opening`
+-- whether the engine is starting the talk's own script.
+local pending, current, opening
 
 local function engine(name) return require("src.core.game3." .. name) end
 
@@ -145,6 +146,8 @@ end
 local function listen(events, env)
   events:on("script.ended", function(event)
     if event.key == RematchTalk.ASK or event.key == RematchTalk.NO then current = nil end
+    -- Opening their talk drops what an earlier battle left halfway.
+    if opening and not event.completed then return end
     if pending and event.completed then pending.over = true else pending = nil end
   end)
   events:on("battle.started", function() pending = nil end)
@@ -154,13 +157,19 @@ local function listen(events, env)
 end
 
 local function wrapUpdate(Game3, env)
-  local update = Game3._advChallengeUpdate or Game3.update
-  Game3._advChallengeUpdate = update
+  local update = Game3._advScalingUpdate or Game3.update
+  Game3._advScalingUpdate = update
   Game3.update = function(...)
     local out = update(...)
     tick(env)
     return out
   end
+end
+
+-- The talk's own script has started.
+local function opened(...)
+  opening = false
+  return ...
 end
 
 -- env = { value() (REMATCH's), bosses() (the game's resolver), Rematch,
@@ -171,9 +180,10 @@ function RematchTalk.install(mod, Game3, env)
     pending = nil
     if env.value() ~= "off" then
       local ok, talk = pcall(trainerOf, eo, env)
-      if ok then pending = talk else print("[adv_challenge] no rematch asked: " .. tostring(talk)) end
+      if ok then pending = talk else print("[adv_scaling] no rematch asked: " .. tostring(talk)) end
     end
-    return next(game, eo)
+    opening = true
+    return opened(next(game, eo))
   end)
   listen(mod.events, env)
   wrapUpdate(Game3, env)

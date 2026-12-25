@@ -18,14 +18,14 @@
 --   ctx.isBoss(trainerId, classId), ctx.untouched(trainerId, classId)
 --   ctx.national              is TRAINER DEX on NATIONAL?
 --   ctx.written               a leader's rematch: its team is written already
---                             (src/LeaderRematch.lua), so 1 and 2 are skipped
---   ctx.data                  src/GameData.lua's table (or a test's)
+--                             (Advance Scaling's), so 1 and 2 are skipped
+--   ctx.data                  src/shared/GameData.lua's table (or a test's)
 local Difficulty = require((...):gsub("BossStep$", "Difficulty"))
 local Teams = require((...):gsub("BossStep$", "Teams"))
 local BossItems = require((...):gsub("BossStep$", "BossItems"))
 local National = require((...):gsub("BossStep$", "National"))
 local Upgrade = require((...):gsub("BossStep$", "Upgrade"))
-local FoeParty = require((...):gsub("BossStep$", "FoeParty"))
+local FoeParty = require((...):gsub("BossStep$", "shared.FoeParty"))
 
 local BossStep = {}
 

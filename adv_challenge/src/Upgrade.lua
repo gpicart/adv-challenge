@@ -8,7 +8,7 @@
 --      a type the set has none of.
 -- Without adv_moves nothing changes.
 --
--- Pure Lua: `env.data` is src/GameData.lua's table (or a test's),
+-- Pure Lua: `env.data` is src/shared/GameData.lua's table (or a test's),
 -- `env.badges` the player's badges.
 local Known = require((...):gsub("Upgrade$", "Known"))
 local NewMoves = require((...):gsub("Upgrade$", "NewMoves"))

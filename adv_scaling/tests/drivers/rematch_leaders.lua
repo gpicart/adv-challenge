@@ -2,13 +2,14 @@
 -- (tools/driver.sh):
 --
 --   VERSION=emerald|ruby|sapphire|firered|leafgreen \
---     tools/driver.sh adv_challenge/tests/drivers/rematch_leaders.lua
+--     tools/driver.sh adv_scaling/tests/drivers/rematch_leaders.lua
 --
 -- Talks to the leaders in their gyms with A, as a player.  The first one:
 -- no question before the champion, nor on TRAINERS; NO; a lost battle, which
 -- does not use the day up; a won one, which does; another day.  Then every
 -- leader fights once with the team they should bring, on NORMAL, HARD and
--- ULTRA in turn, the last one with TRAINER DEX on NATIONAL.  Prints PASS/FAIL lines and quits with the count.
+-- ULTRA in turn, the last one with TRAINER DEX on NATIONAL (all on NORMAL
+-- without that option's mod).  Prints PASS/FAIL lines and quits with the count.
 local HOENN = { "RUSTBORO_CITY_GYM", "DEWFORD_TOWN_GYM", "MAUVILLE_CITY_GYM", "LAVARIDGE_TOWN_GYM_1F",
   "PETALBURG_CITY_GYM", "FORTREE_CITY_GYM", "MOSSDEEP_CITY_GYM", "SOOTOPOLIS_CITY_GYM_1F" }
 local KANTO = { "PEWTER_CITY_GYM", "CERULEAN_CITY_GYM", "VERMILION_CITY_GYM", "CELADON_CITY_GYM",
@@ -138,15 +139,21 @@ local function checkTeam(D, name, leader, seen, difficulty)
   end
 end
 
+local function setDifficulty(D, difficulty, national)
+  if not D.exports.has("difficulty") then return end
+  D.exports.setOption("difficulty", national and "ultra" or difficulty)
+  D.exports.setOption("trainerDex", national and "national" or "regional")
+end
+
 local function everyLeader(D, gyms)
+  local hard = D.exports.has("difficulty")
   for i, gym in ipairs(gyms) do
     local leader = leaderOf(D, gym)
-    local national = i == #gyms
-    local difficulty = DIFFICULTIES[(i - 1) % 3 + 1]
+    local national = hard and i == #gyms
+    local difficulty = hard and DIFFICULTIES[(i - 1) % 3 + 1] or "normal"
     if D.check(visit(D, leader), "next to the leader of " .. gym) then
       settle(D)
-      D.exports.setOption("difficulty", national and "ultra" or difficulty)
-      D.exports.setOption("trainerDex", national and "national" or "regional")
+      setDifficulty(D, difficulty, national)
       if D.check(D.asked(), gym .. ": the question") then
         local seen = D.fight()
         D.check(seen and seen.over, gym .. ": the battle ends")
@@ -161,7 +168,7 @@ local function everyLeader(D, gyms)
 end
 
 return function(game)
-  local D = dofile(os.getenv("ADV_MODS_ROOT") .. "/adv_challenge/tests/drivers/rematch_lib.lua")(game)
+  local D = dofile(os.getenv("ADV_MODS_ROOT") .. "/adv_scaling/tests/drivers/rematch_lib.lua")(game)
   D.main(function()
     if not D.start() then return end
     for id = 1, 900 do D.beat(id) end

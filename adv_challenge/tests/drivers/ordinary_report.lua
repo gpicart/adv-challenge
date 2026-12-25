@@ -21,7 +21,6 @@
 local VERSION = os.getenv("ADV_DRIVER_VERSION") or "?"
 local SHOTS = os.getenv("POKEPORT_SHOT_DIR") or "/tmp"
 local LUCK = { QUICK_CLAW = true, KINGS_ROCK = true, BRIGHTPOWDER = true, FOCUS_BAND = true, SCOPE_LENS = true }
-local BADGE_FLAG = 0x820
 
 local fails, checks, bad = 0, 0, {}
 local function check(cond, msg)
@@ -56,10 +55,10 @@ local function boot(game, U, Runtime)
   return dofile(os.getenv("ADV_MODS_ROOT") .. "/shared/tests/pack.lua")(game)
 end
 
-local function setBadges(n, Runtime)
+local function setBadges(n)
   local store = require("src.core.game3.scripting.space").getStore()
-  local flags = store and store.flags or Runtime.getSession().flags
-  for i = 1, 8 do flags[BADGE_FLAG + i - 1] = (i <= n) and true or nil end
+  local Flags = require("src.core.game3.scripting.flags")
+  for i = 1, 8 do Flags.setBadge(store, i, i <= n) end
 end
 
 -- The ordinary trainers' ids, in order.
@@ -166,7 +165,7 @@ end
 -- The teams of one difficulty with so many badges.
 local function reportState(run, difficulty, badges)
   local ex, state, sizes = run.ex, { difficulty = difficulty, badges = badges, changed = 0 }, {}
-  setBadges(badges, run.Runtime)
+  setBadges(badges)
   for _, id in ipairs(run.ids) do
     local party, was = run.team(id), run.rom[id]
     local more = #party - #was

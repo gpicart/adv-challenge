@@ -2,7 +2,7 @@
 -- the species' it evolved from) up to its level, and by TM, HM, tutor and
 -- egg up to the power the badges allow (src/Sets.lua's cap).
 --
--- Pure Lua: `env.data` is src/GameData.lua's table (or a test's),
+-- Pure Lua: `env.data` is src/shared/GameData.lua's table (or a test's),
 -- `env.badges` the player's badges.
 local NewMoves = require((...):gsub("Known$", "NewMoves"))
 local Sets = require((...):gsub("Known$", "Sets"))

@@ -84,11 +84,11 @@ end
 -- WildLevels.apply for the battle being started.
 function WildLevels.install(BattleBridge, options)
   if type(BattleBridge) ~= "table" or type(BattleBridge.startWild) ~= "function" then return false end
-  local original = BattleBridge._advChallengeStartWild or BattleBridge.startWild
-  BattleBridge._advChallengeStartWild = original
+  local original = BattleBridge._advScalingStartWild or BattleBridge.startWild
+  BattleBridge._advScalingStartWild = original
   BattleBridge.startWild = function(mod, game, encounter, battleOpts, ...)
     local ok, err = pcall(WildLevels.apply, encounter, battleOpts, options())
-    if not ok then print("[adv_challenge] wild level left as rolled: " .. tostring(err)) end
+    if not ok then print("[adv_scaling] wild level left as rolled: " .. tostring(err)) end
     return original(mod, game, encounter, battleOpts, ...)
   end
   return true

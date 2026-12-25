@@ -17,7 +17,7 @@ Advance Challenge is developed here, in the open: every change is a pull request
 ## Layout
 
 - `adv_challenge/`: the mod (`manifest.json`, `main.lua`, `src/`, `tests/`). Its tests are `adv_challenge/tests/*_test.lua`; they run on LuaJIT from the repository's root, with gen1recomp's modules taken from `.upstream/`.
-- `adv_exp/`: the part that is already a mod of its own, laid out the same way ([the plan](docs/dev/split-plan.md)). adv_challenge depends on it.
+- `adv_scaling/` and `adv_exp/`: the parts that are already mods of their own, laid out the same way ([the plan](docs/dev/split-plan.md)). adv_challenge depends on them.
 - `shared/`: what the mods have in common. Each mod carries its own copy in `src/shared/`: change the file in `shared/`, run `tools/sync_shared.sh`, commit both. A test fails when a copy differs.
 - `tools/`: the engine pin (`upstream.sh`), the game driver (`driver.sh`), the public and identity checks. `upstream.sh` and `driver.sh` are shared as they are with gpicart/adv-moves: a change to one goes to both.
 - `docs/dev/`: plans.

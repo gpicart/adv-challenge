@@ -1,6 +1,6 @@
 -- What the REMATCH drivers share (rematch.lua, rematch_leaders.lua): a new
 -- game, going next to a person, talking to them and fighting as a player.
---   local D = dofile(os.getenv("ADV_MODS_ROOT") .. "/adv_challenge/tests/drivers/rematch_lib.lua")(game)
+--   local D = dofile(os.getenv("ADV_MODS_ROOT") .. "/adv_scaling/tests/drivers/rematch_lib.lua")(game)
 local U = require("tests.drivers.util")
 local Choice = require("src.ui.game3.choice")
 local function g3(name) return require("src.core.game3." .. name) end
@@ -203,11 +203,10 @@ function D.free()
   end, 900)
 end
 
--- YES to the question and the battle to its end with `step` (D.step), or
--- nil when no battle comes.
-function D.fight(step)
+-- The battle that is coming, to its end with `step` (D.step), or nil when
+-- none comes.
+function D.battle(step)
   local Battle = g3("battle")
-  U.tap(D.game, "a")
   if not D.untilTrue(function() return Battle.isActive() and Battle.getState() end, 3000) then return nil end
   U.wait(120)
   local seen = lookAt(Battle.getState())
@@ -218,6 +217,12 @@ function D.fight(step)
   end
   D.free()
   return seen
+end
+
+-- YES to the question, and the battle.
+function D.fight(step)
+  U.tap(D.game, "a")
+  return D.battle(step)
 end
 
 -- Runs the driver's body and quits with the count.

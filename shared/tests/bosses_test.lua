@@ -1,9 +1,9 @@
--- Who is a boss (src/Bosses.lua), against the engine's own constant tables
+-- Who is a boss (shared/Bosses.lua), against the engine's own constant tables
 -- of the three games (.upstream, ENGINE): run from the repository's root
--- with luajit adv_challenge/tests/bosses_test.lua.
+-- with luajit shared/tests/bosses_test.lua.
 local ENGINE = os.getenv("ENGINE") or ".upstream"
 package.path = "./?.lua;" .. ENGINE .. "/?.lua;" .. ENGINE .. "/?/init.lua;" .. package.path
-local Bosses = require("adv_challenge.src.Bosses")
+local Bosses = require("shared.Bosses")
 
 local failures, checks = 0, 0
 local function check(cond, msg)

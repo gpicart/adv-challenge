@@ -1,9 +1,9 @@
 -- Who fights again and with which team (src/Rematch.lua), and the question's
 -- script (src/RematchTalk.lua): run from the repository's root with
--- luajit adv_challenge/tests/rematch_test.lua.
+-- luajit adv_scaling/tests/rematch_test.lua.
 package.path = "./?.lua;" .. package.path
-local Rematch = require("adv_challenge.src.Rematch")
-local RematchTalk = require("adv_challenge.src.RematchTalk")
+local Rematch = require("adv_scaling.src.Rematch")
+local RematchTalk = require("adv_scaling.src.RematchTalk")
 
 local failures, checks = 0, 0
 local function check(cond, msg)
