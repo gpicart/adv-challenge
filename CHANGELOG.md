@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Advance Challenge comes in parts: LEVEL CAP, EXP SHARE and EXP RATE are Advance Exp, which works alone and which Advance Challenge asks for. Their options stay on the CHALLENGE page. In a save of an earlier test build those three go back to their defaults.
+- Advance Challenge comes in parts: LEVEL SCALING, WILD SCALING, SCALE FROM and REMATCH are Advance Scaling, and LEVEL CAP, EXP SHARE and EXP RATE are Advance Exp. Each works alone, and Advance Challenge asks for both. Their options stay on the CHALLENGE page. In a save of an earlier test build those seven go back to their defaults, and a leader already beaten today can be fought again.
 - OPTIONS has a CHALLENGE page (TRAINER AI, DIFFICULTY, TRAINER DEX, LEVEL SCALING, WILD SCALING, SCALE FROM, LEVEL CAP, EXP SHARE, EXP RATE, REMATCH), kept per save.
 - TRAINER AI works: IMPROVED (the default) gives every trainer the AI scripts the game keeps for its leaders (avoid useless moves, go for the knock-out, weigh what a move does); SHARP adds set-up on the first turn; HARD and ULTRA play SHARP. Wild battles, the Battle Frontier, the Trainer Hill and Tower, link battles and tutorials keep the game's AI.
 - SHARP switches like a player: out of a Pokemon the player's faster Pokemon is about to knock out, or one whose attacks barely scratch it, into a bench Pokemon that takes the hit well; and after a knock-out it sends the Pokemon with the best trade (damage dealt against damage taken), not only the best type match.
@@ -31,4 +31,6 @@
 - EXP SHARE pays the whole party: with GEN 6 those that fought get all of a battle's EXP each and the rest half, with REDUCED the rest get a quarter; one line speaks for the rest, and the held Exp. Share does nothing. GAME (the default) is the game's own.
 - EXP RATE (100%, 75%, 50%, 25%) pays that share of a battle's EXP.
 - REMATCH (TRAINERS) lets you fight trainers you have already beaten: talk to one, hear their line, and answer "Battle again?". As often as you like, for the usual money and EXP, with their last team you beat raised towards your level. OFF by default; the League, the rival and the evil teams' bosses are not included.
+- Fixed: in Emerald, Ruby and Sapphire HARD and ULTRA counted no badge, so the bosses stayed as with none (EVs, Pokemon, items, moves, bag) and the other trainers never changed.
+- Fixed: in Ruby, Sapphire, FireRed and LeafGreen a trainer just beaten for the first time did not ask "Battle again?" the next time you talked to them, only from the one after.
 - REMATCH on ALL adds the gym leaders: once you have beaten the champion, each fights again in their gym once a day. Emerald's bring the game's rematch teams; in the other games each has a new team of six.

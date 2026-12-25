@@ -20,42 +20,13 @@
 -- Pokemon a trainer is given no moves for keep none here: the battle
 -- builds the moves of the new species at the new level
 -- (src/core/game3/battle/init.lua `foe_mon_from`).
+local Evolution = require((...):gsub("TrainerLevels$", "shared.Evolution"))
+local SpeciesData = require((...):gsub("TrainerLevels$", "shared.SpeciesData"))
+
 local TrainerLevels = {}
 
 local function engine(name)
   return require("src.core.game3." .. name)
-end
-
--- The game's species, as Scaling reads them (built once per session of
--- data: the species tables do not change while the game runs).
-function TrainerLevels.speciesData()
-  local Pokemon = engine("pokemon")
-  local list
-  return {
-    evolutions = function(species)
-      local out = {}
-      for _, evo in ipairs(Pokemon.evolutions(species) or {}) do
-        out[#out + 1] = {
-          method = tonumber(evo.method or evo[1]) or 0,
-          param = tonumber(evo.param or evo[2]) or 0,
-          into = tonumber(evo.target or evo[3]) or 0,
-        }
-      end
-      return out
-    end,
-    name = function(species) return Pokemon.keyName(species) end,
-    id = function(name) return Pokemon.speciesFromName(name) end,
-    species = function()
-      if not list then
-        list = {}
-        for sp = 1, 1023 do
-          local ok, key = pcall(Pokemon.keyName, sp)
-          if ok and key then list[#list + 1] = sp end
-        end
-      end
-      return list
-    end,
-  }
 end
 
 local function learnset(species)
@@ -65,15 +36,6 @@ end
 local function power(move)
   local row = engine("pokemon").battleMove(move)
   return row and tonumber(row.power) or 0
-end
-
--- Tyrogue's stats at a level, with the row's own IVs and personality.
-function TrainerLevels.stats(species, level, row)
-  local Pokemon = engine("pokemon")
-  if not Pokemon.calcStats then return nil end
-  local ok, s = pcall(Pokemon.calcStats, species, level, row.ivs, row.evs, row.personality)
-  if not ok or type(s) ~= "table" then return nil end
-  return { attack = s.attack or s.atk, defense = s.defense or s.def }
 end
 
 -- The player's reference level now.
@@ -130,8 +92,8 @@ function TrainerLevels.apply(foe, opts)
     mode = opts.mode,
     boss = opts.bosses:isBoss(trainerId, classId),
     reference = TrainerLevels.reference(opts.scaleFrom, Scaling),
-    seed = Scaling.trainerSeed(classId, trainerId),
-    data = TrainerLevels.speciesData(), learnset = learnset, power = power, stats = TrainerLevels.stats,
+    seed = Evolution.trainerSeed(classId, trainerId),
+    data = SpeciesData.new(), learnset = learnset, power = power, stats = SpeciesData.stats,
   })
   local raised = 0
   for _, row in ipairs(rows) do
@@ -148,25 +110,6 @@ function TrainerLevels.apply(foe, opts)
     for _, key in ipairs(LEAD_FIELDS) do foe[key] = foe.party[1][key] end
   end
   return raised
-end
-
--- Wraps Trainers.foeFromId once: `build(foe)` gets every team the engine
--- builds, before anything else sees it (main.lua runs the scaling, then
--- the difficulty, there).  An error in `build` is printed and the team
--- goes to the battle as it stands.
-function TrainerLevels.install(Trainers, build)
-  if type(Trainers) ~= "table" or type(Trainers.foeFromId) ~= "function" then return false end
-  local original = Trainers._advChallengeFoeFromId or Trainers.foeFromId
-  Trainers._advChallengeFoeFromId = original
-  Trainers.foeFromId = function(trainerId, ...)
-    local foe = original(trainerId, ...)
-    if foe then
-      local ok, err = pcall(build, foe)
-      if not ok then print("[adv_challenge] trainer team left as built: " .. tostring(err)) end
-    end
-    return foe
-  end
-  return true
 end
 
 -- Held items by pret name (ORAN_BERRY) and back, from the game's own

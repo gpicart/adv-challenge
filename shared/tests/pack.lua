@@ -3,19 +3,20 @@
 -- answers it.
 --
 --   local exports = dofile(os.getenv("ADV_MODS_ROOT") .. "/shared/tests/pack.lua")(game)
-local IDS = { "adv_exp", "adv_challenge" }
+local IDS = { "adv_exp", "adv_scaling", "adv_challenge" }
 
 return function(game)
   local there = {}
   for _, id in ipairs(IDS) do there[#there + 1] = game.mods and game.mods.exports and game.mods.exports[id] end
   if #there == 0 then return nil end
-  local function ownerOf(key)
+  local function find(key)
     for _, exports in ipairs(there) do
       if exports.Settings and exports.Settings.byKey[key] then return exports end
     end
-    error("no installed mod has the option " .. key, 3)
   end
+  local function ownerOf(key) return find(key) or error("no installed mod has the option " .. key, 3) end
   local pack = {
+    has = function(key) return find(key) ~= nil end,
     option = function(key) return ownerOf(key).option(key) end,
     setOption = function(key, value) return ownerOf(key).setOption(key, value) end,
   }

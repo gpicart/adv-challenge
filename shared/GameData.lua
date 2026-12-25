@@ -13,10 +13,6 @@ local function canonical(display)
   return s
 end
 
--- The badge flags, FLAG_BADGE01_GET..FLAG_BADGE08_GET, in every Gen 3 game
--- (the engine's battle_bridge.lua count_badges).
-GameData.BADGE_FLAGS = { 0x820, 0x821, 0x822, 0x823, 0x824, 0x825, 0x826, 0x827 }
-
 -- The evolutions that are not by level (pret's EVO_* numbers).
 GameData.EVOLUTION_KINDS = { "friendship", "friendship", "friendship", [5] = "trade", [6] = "trade",
   [7] = "stone", [15] = "beauty" }
@@ -36,21 +32,10 @@ local function addGame(data, eng)
     return ok and row and row.id or nil
   end
 
+  -- The engine counts them: each game's badge flags have their own numbers.
   function data.badges()
-    local Space = package.loaded["src.core.game3.scripting.space"]
-    local store = Space and Space.getStore and Space.getStore()
-    local flags = store and store.flags
-    if not flags then
-      local Runtime = package.loaded["src.core.game3.runtime"]
-      local session = Runtime and Runtime.getSession and Runtime.getSession()
-      flags = session and session.flags
-    end
-    if type(flags) ~= "table" then return 0 end
-    local n = 0
-    for _, id in ipairs(GameData.BADGE_FLAGS) do
-      if flags[id] or flags[tostring(id)] then n = n + 1 end
-    end
-    return n
+    local store = eng.Space.getStore()
+    return store and eng.Flags.countBadges(store) or 0
   end
 
   function data.random32() return eng.Rng.Random32() end
@@ -308,6 +293,8 @@ local function engineModules()
     MoveLearn = require("src.core.game3.move_learn"),
     Profile = require("src.core.game3.profile"),
     Rng = require("src.core.game3.rng"),
+    Space = require("src.core.game3.scripting.space"),
+    Flags = require("src.core.game3.scripting.flags"),
     sid = function(species) return G3.speciesId(species) end,
   }
 end

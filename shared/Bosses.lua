@@ -77,6 +77,19 @@ local function matchesAny(name, patterns)
   return false
 end
 
+-- A function that answers the list of the game being played, each built once,
+-- when it is first asked (the game's constants are known by then).
+function Bosses.finder()
+  local bossesOf = {}
+  return function()
+    local Constants = require("src.core.game3.constants")
+    local session = require("src.core.game3.runtime").getSession()
+    local key = Constants.gameKey(Constants.versionOf(session))
+    bossesOf[key] = bossesOf[key] or Bosses.new(Constants.of(key))
+    return bossesOf[key]
+  end
+end
+
 local Resolver = {}
 Resolver.__index = Resolver
 

@@ -5,7 +5,7 @@
 -- line's first species.  Its ability must be one of the species' two, its
 -- nature a nature, its spread legal (src/Difficulty.lua).
 --
--- Pure Lua: what the game knows comes in `data` (src/GameData.lua on a
+-- Pure Lua: what the game knows comes in `data` (src/shared/GameData.lua on a
 -- real boot, a hand-made table in the tests):
 --   data.exists(species)          is it one of the game's species?
 --   data.levelMoves(species)      { { level, move }, ... }

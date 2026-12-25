@@ -4,7 +4,7 @@ Today adv_challenge is one mod. This plan splits it into three that install, swi
 
 It is done before 1.0.0, while there are no saves of other people to look after.
 
-Status: approved 2026-12-25. PR 2 is done.
+Status: approved 2026-12-25. PRs 2 and 3 are done.
 
 ## The mods
 
@@ -37,10 +37,10 @@ No member needs another. They find each other with `mod.find` when they need an 
 
 ## The order in a battle
 
-Today one wrap of the engine's `Trainers.foeFromId` builds every trainer's team, in this order: a leader's written rematch, the levels, the difficulty. It becomes two wraps, one in Advance Scaling (the first two steps) and one in Advance Difficulty.
+Today one wrap of the engine's `Trainers.foeFromId` builds every trainer's team, in this order: a leader's written rematch, the levels, the difficulty. The first two steps are Advance Scaling's, the third Advance Difficulty's.
 
-- Advance Difficulty has to be the outer one, so it loads after Advance Scaling. With the difficulty first, moves, items and training would be chosen for levels and species that then change.
-- Both wraps cannot keep the engine's own function in the same field, as `TrainerLevels.install` does now (`Trainers._advChallengeFoeFromId`): the second would drop the first. Each gets its own field, and a test installs the two, in both orders and twice.
+- The difficulty goes last: before the levels, moves, items and training would be chosen for levels and species that then change.
+- Two wraps would run in the order the mods load, and one installed again could drop the other. So there is still one (`shared/FoeSteps.lua`): the first mod to load makes it, each leaves its step beside it, and the steps run in that file's order whichever loads first. A test installs the two, in both orders and twice.
 - A leader whose rematch team is already written must not get the first battle's written team over it. Advance Scaling answers that in its exports, and Advance Difficulty asks.
 
 ## The options page
@@ -56,7 +56,8 @@ Their source is `shared/`, at the root. `tools/sync_shared.sh` copies to each mo
 | Settings, the options page | all |
 | How a species evolves at a level, a trainer's seed (from `Scaling.lua` and `TrainerLevels.lua`) | Scaling; Difficulty, for the ordinary trainers |
 | Who is a boss (`Bosses.lua`) | Scaling, Difficulty |
-| The game's data and the foe's rows (`GameData.lua`, `FoeParty.lua`, `teams/Rows.lua`), which game's table to read (from `Teams.lua`), the search for a personality (from `Difficulty.lua`) | Difficulty; Scaling, for the leaders' written rematches |
+| The wrap that builds a trainer's team (`FoeSteps.lua`) | Scaling, Difficulty |
+| The game's data and the foe's rows (`GameData.lua`, `FoeParty.lua`, `Rows.lua`), which game's table to read (from `Teams.lua`), the search for a personality (from `Difficulty.lua`) | Difficulty; Scaling, for the leaders' written rematches |
 
 The files that mix both (`Scaling.lua`, `TrainerLevels.lua`, `Teams.lua`, `Difficulty.lua`) are cut so that only the shared part is copied. The written teams, by far the biggest part of the code, are not shared: the bosses' go to Advance Difficulty and the leaders' rematches to Advance Scaling.
 

@@ -28,6 +28,8 @@
 -- Pure Lua: no engine module.  Everything the game knows comes in `env`.
 -- Nothing is stored: every number is worked out when the team is built,
 -- so the option can change in the middle of a game.
+local Personality = require((...):gsub("Difficulty$", "shared.Personality"))
+
 local Difficulty = {}
 
 Difficulty.NORMAL, Difficulty.HARD, Difficulty.ULTRA = "normal", "hard", "ultra"
@@ -249,25 +251,6 @@ function Difficulty.natureFor(side, spread)
   return Difficulty.natureId(side, down)
 end
 
-local TWO32 = 4294967296
-
--- A personality with the nature `nature` that keeps `personality`'s low
--- byte (gender, ability slot).  Adding 256 moves the nature by 6 (mod 25),
--- so one of the next 25 steps has it; `avoid(p)` (a shiny check) skips a
--- step.  `slot` (0 or 1, optional) first sets the low bit, the ability
--- slot, moving the low byte by one at most.
-function Difficulty.personalityFor(personality, nature, avoid, slot)
-  personality = math.floor(tonumber(personality) or 0) % TWO32
-  if (slot == 0 or slot == 1) and personality % 2 ~= slot then
-    personality = personality + ((personality % 2 == 0) and 1 or -1)
-  end
-  for k = 0, 24 + 25 * 4 do
-    local p = (personality + 256 * k) % TWO32
-    if p % 25 == nature and not (avoid and avoid(p)) then return p end
-  end
-  return personality
-end
-
 -- ------------------------------------------------------------ the team
 
 -- Trains a boss's team (party rows with names, as Gen3Compat.partyNames
@@ -307,7 +290,7 @@ function Difficulty.trainTeam(party, env)
       -- Emerald's single battles leave it to the battle (a random one):
       -- rolled here instead, so the nature can be set.
       if mon.personality == nil and env.random32 then mon.personality = env.random32() end
-      mon.personality = Difficulty.personalityFor(mon.personality, nature,
+      mon.personality = Personality.withNature(mon.personality, nature,
         env.shiny and function(p) return env.shiny(mon, p) end,
         env.abilitySlot and env.abilitySlot(mon))
       mon.nature = nil

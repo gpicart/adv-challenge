@@ -3,7 +3,7 @@
 --
 --   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_challenge/tests/drivers/boss_report.lua
 --
--- For each boss of the game (src/Bosses.lua) at NORMAL, and at HARD and
+-- For each boss of the game (src/shared/Bosses.lua) at NORMAL, and at HARD and
 -- ULTRA with 0, 2 and 8 badges, the team goes through the real `trainer.party`
 -- hook and is written to SHOT_DIR/boss_report-<game>.tsv: species, level,
 -- nature, ability, item, IVs, EVs, moves and the stats it ends with.
@@ -71,11 +71,8 @@ return function(game)
     local Space = require("src.core.game3.scripting.space")
 
     local function setBadges(n)
-      local store = Space.getStore and Space.getStore()
-      local flags = store and store.flags or Runtime.getSession().flags
-      for i, id in ipairs({ 0x820, 0x821, 0x822, 0x823, 0x824, 0x825, 0x826, 0x827 }) do
-        flags[id] = (i <= n) and true or nil
-      end
+      local Flags = require("src.core.game3.scripting.flags")
+      for i = 1, 8 do Flags.setBadge(Space.getStore(), i, i <= n) end
       return data.badges() == n
     end
     ex.setOption("trainerDex", DEX)

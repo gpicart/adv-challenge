@@ -380,7 +380,7 @@ Ordinary trainers:
   battle, with no question after it.
 - A pair, or a trainer with a double battle, asks only when the player has two
   Pokemon that can fight.
-- Not offered: the bosses (`src/Bosses.lua`), the battles in `UNTOUCHED`, the
+- Not offered: the bosses (`shared/Bosses.lua`), the battles in `UNTOUCHED`, the
   Frontier, the Tents, the Trainer Hill and the Trainer Tower.
 
 Leaders (ALL):
@@ -397,8 +397,8 @@ Leaders (ALL):
   them as written; HARD and ULTRA add EVs, IVs, natures, items and the bag.
   TRAINER DEX on NATIONAL uses the leader's NATIONAL six.
 - LEVEL SCALING raises them as bosses when its row says so.
-- The teams are in `src/teams/leaders.lua`; the rules in
-  `src/LeaderRematch.lua`. Norman's battle is not in his own script but in
+- The teams are in `adv_scaling/src/teams/leaders.lua`; the rules in
+  `adv_scaling/src/LeaderRematch.lua`. Norman's battle is not in his own script but in
   one it jumps to, so a leader's is looked for through the jumps. Emerald's
   rematch teams fight double battles.
 - Kanto's eighth leader, Giovanni, leaves his gym when beaten: he has no
@@ -419,8 +419,8 @@ question, battle and money, on a single trainer):
   `trainerbattle` row of type 3, the one that does not look at the beaten
   flag. `Trainers.foeFromId` builds the team, so scaling and difficulty apply
   without a second path.
-- `src/Rematch.lua` (who, which team, the day; pure, with unit tests) and
-  `src/RematchTalk.lua` (the hook and the script).
+- `adv_scaling/src/Rematch.lua` (who, which team, the day; pure, with unit tests) and
+  `adv_scaling/src/RematchTalk.lua` (the hook and the script).
 
 ## Pull requests
 

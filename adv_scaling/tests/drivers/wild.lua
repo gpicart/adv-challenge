@@ -1,7 +1,7 @@
 -- Driver: WILD SCALING on the real game's encounter tables
 -- (tools/driver.sh):
 --
---   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_challenge/tests/drivers/wild.lua
+--   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_scaling/tests/drivers/wild.lua
 --
 -- Starts a new game, gives the player three Pokemon at level 40 (reference
 -- 40, so an area tops at 30), then raises rolls taken from the ROM's
@@ -69,7 +69,7 @@ return function(game)
     local Runtime = require("src.core.game3.runtime")
     if not check(untilTrue(function() return game.phase == "boot" and game.boot end), "boot reached") then return end
     local exports = dofile(os.getenv("ADV_MODS_ROOT") .. "/shared/tests/pack.lua")(game)
-    if not check(exports ~= nil and exports.WildLevels ~= nil, "adv_challenge loaded") then return end
+    if not check(exports ~= nil and exports.WildLevels ~= nil, "adv_scaling loaded") then return end
     game:_handleBootAction({ action = "new_game", name = "MAY", gender = 1 })
     if not check(untilTrue(function() return Runtime.getSession() and game.phase == "field" end),
       "field reached") then return end

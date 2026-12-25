@@ -124,7 +124,7 @@ local function addUsed(zones, env, trainers)
   end
 end
 
--- Species, by number, as src/Scaling.lua reads them, without the evolutions
+-- Species, by number, as src/shared/Evolution.lua reads them, without the evolutions
 -- out of the game's own dex.
 local function regionalSpecies(all, inRegional)
   local out = {}
@@ -140,10 +140,10 @@ local function regionalSpecies(all, inRegional)
 end
 
 local function addLines(zones, env)
-  local G3, levels = env.G3, env.TrainerLevels
+  local G3, SpeciesData = env.G3, env.SpeciesData
   local Dex, PokedexData, Profile = engine("dex"), engine("pokedex_data"), engine("profile")
   local function inRegional(id) return Dex.inRegional(id, Profile.active().id) end
-  local all = levels.speciesData()
+  local all = SpeciesData.new()
   local regional = regionalSpecies(all, inRegional)
 
   function zones.baseOf(name)
@@ -162,18 +162,18 @@ local function addLines(zones, env)
   -- NATIONAL (`anyDex`) by all its evolutions.
   function zones.grow(name, level, mon, seed, anyDex)
     local species = (anyDex or PokedexData.isNationalUnlocked()) and all or regional
-    local id = env.Scaling.evolve(species, G3.speciesId(name), level, {
+    local id = env.Evolution.evolve(species, G3.speciesId(name), level, {
       everstone = mon.heldItem == "EVERSTONE", personality = mon.personality, seed = seed,
-      stats = function(sp) return levels.stats(sp, level, mon) end,
+      stats = function(sp) return SpeciesData.stats(sp, level, mon) end,
     })
     return G3.speciesName(id)
   end
 end
 
---   env.data                    src/GameData.lua's table
+--   env.data                    src/shared/GameData.lua's table
 --   env.ordinary(id, row)       is this trainer neither a boss nor untouched?
---   env.seed(a, b)              Scaling.trainerSeed
---   env.G3, env.Extras, env.Scaling, env.TrainerLevels
+--   env.seed(a, b)              Evolution.trainerSeed
+--   env.G3, env.Extras, env.Evolution, env.SpeciesData
 function Zones.new(env)
   local zones, pack = {}, engine("scripting.trainers").pack()
   env.classNames = pack.classNames

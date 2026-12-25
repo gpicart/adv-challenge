@@ -1,9 +1,10 @@
 -- LEVEL SCALING's rules (src/Scaling.lua) on a small made-up species
 -- table: run from the repository's root with
--- luajit adv_challenge/tests/scaling_test.lua.
+-- luajit adv_scaling/tests/scaling_test.lua.
 package.path = "./?.lua;" .. package.path
-local Scaling = require("adv_challenge.src.Scaling")
-local EVO = Scaling.EVO
+local Scaling = require("adv_scaling.src.Scaling")
+local Evolution = require("adv_scaling.src.shared.Evolution")
+local EVO = Evolution.EVO
 
 local failures, checks = 0, 0
 local function check(cond, msg)
@@ -56,7 +57,7 @@ local data = {
   id = function(name) return ids[name] end,
   species = function() return all end,
 }
-local function evolve(name, to, opts) return names[Scaling.evolve(data, ids[name], to, opts)] end
+local function evolve(name, to, opts) return names[Evolution.evolve(data, ids[name], to, opts)] end
 
 -- The reference: the three highest, eggs out, floor of the mean.
 check(Scaling.referenceOf({ { level = 10 }, { level = 50 }, { level = 41 }, { level = 30 } }) == 40,
@@ -109,8 +110,8 @@ check(evolve("TYROGUE", 20, { stats = statsOf(25, 25) }) == "HITMONTOP", "equal:
 -- Eevee: one of five by the trainer, the same every time.
 local seen = {}
 for t = 1, 40 do
-  local a = evolve("EEVEE", 40, { seed = Scaling.trainerSeed(5, t) })
-  local b = evolve("EEVEE", 40, { seed = Scaling.trainerSeed(5, t) })
+  local a = evolve("EEVEE", 40, { seed = Evolution.trainerSeed(5, t) })
+  local b = evolve("EEVEE", 40, { seed = Evolution.trainerSeed(5, t) })
   check(a == b, "the same trainer, the same Eevee")
   seen[a] = true
 end

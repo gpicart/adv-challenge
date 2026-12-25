@@ -1,0 +1,18 @@
+{
+  "id": "adv_scaling",
+  "name": "Advance Scaling",
+  "version": "0.2.0",
+  "github": "gpicart/adv-challenge",
+  "api": 3,
+  "game_version": ">=0.4.20",
+  "entry": "main.lua",
+  "profile": "content",
+  "category": "GAMEPLAY",
+  "games": ["gen3"],
+  "priority": 100,
+  "dependencies": [],
+  "optional_dependencies": ["adv_moves"],
+  "conflicts": ["adv_challenge@<0.2.0"],
+  "permissions": ["engine_internals"],
+  "description": "Trainers and wild Pokemon that keep up with your levels, and trainers and gym leaders who fight you again, for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen). Set per save on the CHALLENGE page of OPTIONS. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+}

@@ -1,9 +1,9 @@
 -- The gym leaders' rematch teams (REMATCH on ALL) where the ROM has none:
 -- Ruby and Sapphire (`rs`), FireRed and LeafGreen (`frlg`).  Emerald brings
--- its own.  Written with src/teams/Rows.lua, by the leader's trainer id, in
+-- its own.  Written with src/shared/Rows.lua, by the leader's trainer id, in
 -- slot order; each slot's level is `levels`'.
 -- gpicart approved every team as a table (2026-12-25).
-local mon = require((...):gsub("leaders$", "Rows")).mon
+local mon = require((...):gsub("teams%.leaders$", "shared.Rows")).mon
 
 local rs = {
   levels = { 55, 55, 56, 56, 57, 58 },

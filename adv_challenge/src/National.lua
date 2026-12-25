@@ -14,7 +14,7 @@
 --
 -- Pure Lua: no engine module.  Everything the game knows comes in `env`:
 --   env.game, env.badges
---   env.data                   src/GameData.lua's table (or a test's)
+--   env.data                   src/shared/GameData.lua's table (or a test's)
 --   env.tableOf(game)          the game's table (src/Teams.lua)
 local Bosses = require((...):gsub("National$", "national.Bosses"))
 local Ladders = require((...):gsub("National$", "national.Sets"))
