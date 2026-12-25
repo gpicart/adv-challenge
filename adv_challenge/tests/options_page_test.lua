@@ -35,7 +35,7 @@ end
 check(battle ~= nil and ours == battle + 1, "CHALLENGE right after BATTLE OPTIONS")
 check(OptionsPage.install({}, Settings) == false, "no engine table: nothing installed")
 
--- The engine groups a row list the way both screens do: the nine rows go
+-- The engine groups a row list the way both screens do: the ten rows go
 -- under one CHALLENGE row that opens their page.
 local store = bucket()
 local rows = {
@@ -44,7 +44,7 @@ local rows = {
   { id = "buttonMode", label = "BUTTON MODE" },
 }
 OptionsPage.append(rows, Settings, store)
-check(#rows == 12, "nine rows appended")
+check(#rows == 13, "ten rows appended")
 local opened
 local view = Rows.group(rows, function(title, members) opened = { title = title, members = members } end)
 local ids = {}
@@ -55,10 +55,10 @@ check(list:find("adv_challenge.difficulty", 1, true) == nil, "no loose rows on t
 local page
 for _, row in ipairs(view) do if row.id == OptionsPage.GROUP_ID then page = row end end
 check(page and page.group == true, "CHALLENGE is a page row")
-check(page and page.value() == "9 OPTIONS", "CHALLENGE shows 9 OPTIONS")
+check(page and page.value() == "10 OPTIONS", "CHALLENGE shows 10 OPTIONS")
 if page then page.activate({}) end
 check(opened and opened.title == "CHALLENGE", "A opens the CHALLENGE page")
-check(opened and #opened.members == 9, "the page holds the nine rows")
+check(opened and #opened.members == 10, "the page holds the ten rows")
 
 -- A row of the page reads and steps the save bucket.
 local difficulty = opened and opened.members[2]

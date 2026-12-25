@@ -1,8 +1,8 @@
 -- Advance Challenge: a better trainer AI, level scaling and the Hard and
 -- Ultra difficulties for the Gen 3 games (docs/dev/challenge-plan.md).
 --
---   * the nine options (TRAINER AI, DIFFICULTY, TRAINER DEX, LEVEL SCALING, WILD
---     SCALING, SCALE FROM, LEVEL CAP, EXP SHARE, EXP RATE) on a CHALLENGE
+--   * the ten options (TRAINER AI, DIFFICULTY, TRAINER DEX, LEVEL SCALING, WILD
+--     SCALING, SCALE FROM, LEVEL CAP, EXP SHARE, EXP RATE, REMATCH) on a CHALLENGE
 --     page of the game's OPTIONS screen (src/OptionsPage.lua), their values kept per save in the
 --     mod's save bucket (src/Settings.lua);
 --   * LEVEL SCALING raises a ROM trainer's team where the engine builds it
@@ -30,7 +30,9 @@
 --   * LEVEL CAP stops battle EXP and Rare Candies at the next leader's
 --     ace (src/LevelCap.lua);
 --   * EXP SHARE pays the whole party (src/ExpShare.lua) and EXP RATE a
---     share of what a battle gives (src/ExpRate.lua).
+--     share of what a battle gives (src/ExpRate.lua);
+--   * REMATCH lets trainers already beaten fight again when talked to
+--     (src/Rematch.lua, src/RematchTalk.lua).
 -- Who is a boss: src/Bosses.lua.  A move's category: src/Categories.lua.
 --
 -- Other mods read the options through
@@ -43,6 +45,7 @@ local MODULES = {
   "Screens", "Weather", "Spent", "NewMovesAi", "Finish", "Categories", "LevelCap", "ExpShare",
   "ExpRate",
   "FoeParty", "Sets", "Extras", "OrdinaryItems", "OrdinaryStep", "Zones", "National", "Foreign",
+  "Rematch", "RematchTalk",
 }
 -- The bosses' written teams, one table for each (src/teams/).
 local TEAM_TABLES = { "emerald", "rs", "frlg" }
@@ -165,14 +168,15 @@ end
 -- `trainer.party` records take no new move, EV, IV or personality on
 -- Gen 3, the engine's own rows do.  In this order:
 --   (1) LEVEL SCALING raises the ROM's team (levels, evolutions, moves
---       on the way);
+--       on the way); a rematch's whatever the row says;
 --   (2) the difficulty replaces or fills a boss's team at those levels
 --       and trains it, and fills the boss's bag by its top level;
 --   (3) and works on an ordinary trainer's, from the first badge.
 local function buildTeam(app, foe)
   local m, bosses = app.m, app.bosses()
+  local rematch = m.RematchTalk.fighting(foe.trainerId)
   m.TrainerLevels.apply(foe, {
-    mode = app.option("levelScaling"),
+    mode = rematch and m.Scaling.ALL or app.option("levelScaling"),
     scaleFrom = app.option("scaleFrom"),
     bosses = bosses,
     Scaling = m.Scaling,
@@ -236,6 +240,17 @@ local function installExp(app)
   end)
 end
 
+-- REMATCH: a beaten trainer's talk ends in "Battle again?".
+local function installRematch(app)
+  local Game3 = app.optionRows and engine("core.Game3")
+  if not Game3 then return end
+  app.m.RematchTalk.install(app.mod, Game3, {
+    on = function() return app.option("rematch") ~= "off" end,
+    bosses = app.bosses,
+    Rematch = app.m.Rematch,
+  })
+end
+
 local function exportOptions(exports, app)
   local mod, Settings = app.mod, app.m.Settings
   exports.Settings = Settings
@@ -260,6 +275,8 @@ local function exportTeams(exports, app)
   exports.NewMoves = m.NewMoves
   exports.Known = m.Known
   exports.National = m.National
+  exports.Rematch = m.Rematch
+  exports.RematchTalk = m.RematchTalk
   exports.WildLevels = m.WildLevels
   exports.wildOptions = app.wildOptions
   exports.LevelCap = m.LevelCap
@@ -302,6 +319,7 @@ return function(mod)
   installTeams(app)
   installWildAndCap(app)
   installExp(app)
+  installRematch(app)
   mod.exports = mod.exports or {}
   exportOptions(mod.exports, app)
   exportTeams(mod.exports, app)

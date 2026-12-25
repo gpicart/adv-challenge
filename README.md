@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 A harder game for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen): a trainer AI that plays better, level scaling, and the Hard and Ultra difficulties.
 
-Work in progress: TRAINER AI, LEVEL SCALING, WILD SCALING, SCALE FROM, LEVEL CAP, EXP SHARE, EXP RATE DIFFICULTY and TRAINER DEX work. The plan is [docs/dev/challenge-plan.md](docs/dev/challenge-plan.md); how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
+Work in progress: TRAINER AI, LEVEL SCALING, WILD SCALING, SCALE FROM, LEVEL CAP, EXP SHARE, EXP RATE, DIFFICULTY, TRAINER DEX and REMATCH work. The plan is [docs/dev/challenge-plan.md](docs/dev/challenge-plan.md); how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Options
 
@@ -21,6 +21,7 @@ OPTIONS has a CHALLENGE page, right after BATTLE OPTIONS. Its values belong to t
 | LEVEL CAP | OFF / ON | OFF |
 | EXP SHARE | GAME / GEN 6 / REDUCED | GAME |
 | EXP RATE | 100% / 75% / 50% / 25% | 100% |
+| REMATCH | OFF / TRAINERS | OFF |
 
 TRAINER AI turns on more of the game's own AI scripts for every trainer:
 
@@ -50,7 +51,7 @@ WILD SCALING raises wild Pokemon when the battle starts, from the same reference
 - A rare slot evolves as a trainer's Pokemon does; a common one evolves ten levels later, so first stages still turn up in the middle of the game.
 - A scripted wild battle (a legendary, Snorlax, Sudowoodo, the Electrode in item balls, Kecleon...) goes up to the reference - 10, never evolved. Roamers, the Battle Pyramid, the Battle Pike, the first battle and the catching tutorials are left alone.
 
-Other mods read them with `mod.find("adv_challenge").exports.option(key)` (`trainerAi`, `difficulty`, `levelScaling`, `wildScaling`, `scaleFrom`, `levelCap`, `expShare`, `expRate`); `exports.levelCap()` answers the cap now (nil for none).
+Other mods read them with `mod.find("adv_challenge").exports.option(key)` (`trainerAi`, `difficulty`, `levelScaling`, `wildScaling`, `scaleFrom`, `levelCap`, `expShare`, `expRate`, `rematch`); `exports.levelCap()` answers the cap now (nil for none).
 
 ## Level cap
 
@@ -95,6 +96,17 @@ A whole party earns much more than one fighter. With one fighter and a party of 
 | REDUCED | 2.25 | 1.69 | 1.13 | 0.56 |
 
 LEVEL SCALING follows the party up, so a lower EXP RATE or LEVEL CAP keeps the levels from running away. No option turns another on.
+
+## Rematches
+
+REMATCH on TRAINERS lets you fight the trainers you have already beaten again:
+
+- Talk to one: they say their usual line, then "Battle again?". YES starts the battle; there is no limit and nothing to wait for.
+- They bring the last of their teams that you have beaten, raised so that its highest level is the reference - 5 (see Level scaling) whatever LEVEL SCALING says. DIFFICULTY works on it as on any battle.
+- The money and the EXP are the usual ones. EXP RATE and LEVEL CAP hold them back if you want that.
+- When the game's own rematch is ready (the Vs. Seeker, the Match Call, the Trainer's Eyes), that one is fought and no question follows.
+- Two trainers who fight together ask only when you have two Pokemon that can fight.
+- Not included: the bosses (see Difficulty), the Battle Frontier, the Battle Tents, the Trainer Hill and the Trainer Tower.
 
 ## Difficulty
 

@@ -1,4 +1,4 @@
--- The nine Challenge options (docs/dev/challenge-plan.md, "The mod").
+-- The ten Challenge options (docs/dev/challenge-plan.md, "The mod").
 --
 -- Each one is kept per save, in the mod's save bucket (`mod.save`), so every
 -- playthrough has its own difficulty.  The values are plain strings; an
@@ -31,6 +31,8 @@ Settings.ROWS = {
     values = { { "game", "GAME" }, { "gen6", "GEN 6" }, { "reduced", "REDUCED" } } },
   { key = "expRate", label = "EXP RATE",
     values = { { "100", "100%" }, { "75", "75%" }, { "50", "50%" }, { "25", "25%" } } },
+  { key = "rematch", label = "REMATCH",
+    values = { { "off", "OFF" }, { "trainers", "TRAINERS" } } },
 }
 
 -- The save bucket's keys are prefixed, so later parts of the mod can keep
