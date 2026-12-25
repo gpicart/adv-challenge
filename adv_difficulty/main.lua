@@ -1,0 +1,223 @@
+-- Advance Difficulty: a better trainer AI and the Hard and Ultra
+-- difficulties for the Gen 3 games.  One of the mods of the Advance Challenge
+-- pack (docs/dev/split-plan.md); it needs none of the others.
+--
+--   * its options (src/Options.lua) on the CHALLENGE page of the game's
+--     OPTIONS screen (src/shared/OptionsPage.lua), their values kept per
+--     save in the mod's save bucket (src/shared/Settings.lua);
+--   * on HARD and ULTRA a boss's team takes its written rows and
+--     extras (src/Teams.lua, src/teams/) and is trained (src/Difficulty.lua:
+--     EVs, IVs, natures) by src/BossStep.lua, and its bag gets healing items
+--     (src/BossBag.lua); the other trainers', from the
+--     first badge, by src/OrdinaryStep.lua (evolutions, one more where a map
+--     has little, moves, items, EVs).  TRAINER DEX on NATIONAL gives both
+--     Pokemon of every region (src/National.lua, src/Foreign.lua);
+--   * TRAINER AI: the game's own AI scripts raised per trainer
+--     (src/AiFlags.lua), and the port's script commands that read the
+--     battle wrong fixed so the scripts' own rules fire (src/TurnCount.lua,
+--     src/ScriptFixes.lua); on IMPROVED and SHARP, no move that would do
+--     nothing now (src/Spent.lua) and the knock-out first
+--     (src/Finish.lua), and adv_moves' new moves judged
+--     (src/NewMovesAi.lua); on SHARP,
+--     switches under threat and a better pick after a knock-out
+--     (src/Switches.lua), no wasted heal (src/Heals.lua), and screens and
+--     stat drops judged by the moves (src/Screens.lua).
+-- Who is a boss: src/shared/Bosses.lua.  A move's category: src/Categories.lua.
+-- With Advance Scaling the teams are worked on at the levels it gives
+-- (src/shared/FoeSteps.lua).
+--
+-- Other mods read the options through
+-- `mod.find("adv_difficulty").exports.option(key)`.
+
+local MODULES = {
+  "BossStep", "Difficulty", "BossItems", "BossBag",
+  "Teams", "NewMoves", "Known", "Upgrade",
+  "Legal", "AiFlags", "TurnCount", "ScriptFixes", "Field", "Switches", "Heals",
+  "Screens", "Weather", "Spent", "NewMovesAi", "Finish", "Categories",
+  "Sets", "Extras", "OrdinaryItems", "OrdinaryStep", "Zones", "National", "Foreign",
+}
+local SHARED = { "Engine", "OptionsPage", "Bosses", "Evolution", "SpeciesData", "GameData", "FoeSteps" }
+-- The bosses' written teams, one table for each (src/teams/).
+local TEAM_TABLES = { "emerald", "rs", "frlg" }
+
+-- The mod's own modules by name; `src` is the folder as `require` takes it.
+local function loadModules(src)
+  local m = {}
+  for _, name in ipairs(MODULES) do m[name] = require(src .. name) end
+  m.Settings = require(src .. "shared.Settings").new(require(src .. "Options"))
+  for _, name in ipairs(SHARED) do m[name] = require(src .. "shared." .. name) end
+  for _, name in ipairs(TEAM_TABLES) do m.Teams.register(name, require(src .. "teams." .. name)) end
+  m.Switches.Heals, m.Switches.Field = m.Heals, m.Field
+  return m
+end
+
+-- One of the engine's modules, nil when it is not there (off a Gen 3 boot).
+local engine
+
+-- What the steps below share: `mod`, the modules `m`, the engine's OPTIONS
+-- page table `optionRows` (only there on a Gen 3 boot) and `option(key)`.
+local function newApp(mod)
+  local m = loadModules(mod.path:gsub("[/\\]", ".") .. ".src.")
+  engine = m.Engine.module
+  local app = { mod = mod, m = m, optionRows = engine("ui.game3.option_rows") }
+  function app.option(key) return m.Settings.get(mod.save, key) end
+  return app
+end
+
+-- TRAINER AI: the scripts' flags and fixes at every level, the moves that
+-- would do nothing and the knock-out on IMPROVED and SHARP, SHARP's switches,
+-- heals, screens and weather.
+local function installAi(app)
+  local mod, m = app.mod, app.m
+  local Ai, BattleProfile = engine("core.game3.battle.ai"), engine("core.game3.battle.profile")
+  if Ai and BattleProfile then m.AiFlags.install(Ai, BattleProfile, app.option) end
+  local AiCmds = engine("core.game3.battle.ai_cmds")
+  if AiCmds then
+    m.TurnCount.install(AiCmds)
+    m.ScriptFixes.install(AiCmds)
+  end
+  local function sharpFor(st)
+    return m.AiFlags.level(app.option) == "sharp" and m.AiFlags.eligible(st)
+  end
+  local function raisedFor(st)
+    return m.AiFlags.level(app.option) ~= "game" and m.AiFlags.eligible(st)
+  end
+  local Engine = engine("core.game3.battle.engine")
+  if Engine and Ai then m.Switches.install(mod.hooks, Engine, sharpFor) end
+  local ModBattle = engine("core.game3.battle.mod_registries")
+  if ModBattle then
+    m.Spent.install(ModBattle, raisedFor, m.Spent.env(m.Switches.note, m.Switches.shownMoves))
+    local categories = m.Categories.new(mod.find)
+    m.Screens.install(ModBattle, sharpFor,
+      m.Screens.env(categories.of, categories.splitOn, m.Switches.threatMoves))
+    local weatherEnv = m.Weather.env(m.Switches)
+    m.Weather.install(ModBattle, sharpFor, weatherEnv)
+    local newMovesEnv = m.NewMovesAi.env(weatherEnv)
+    m.NewMovesAi.install(ModBattle, raisedFor, newMovesEnv)
+    m.Finish.install(ModBattle, raisedFor, m.Finish.env(newMovesEnv, m.NewMovesAi)) -- the last word
+  end
+end
+
+-- app.zones(): where the trainers stand and what they use
+-- (src/Zones.lua), built once, the first time HARD or ULTRA needs it.
+local function addZones(app)
+  local m, zones = app.m, nil
+  function app.zones()
+    if zones or not m.Difficulty.raised(app.option("difficulty")) then return zones end
+    local bosses = app.bosses()
+    zones = m.Zones.new({
+      data = app.gameData(), G3 = require("src.mods.Gen3Compat"),
+      Extras = m.Extras, Evolution = m.Evolution, SpeciesData = m.SpeciesData,
+      seed = m.Evolution.trainerSeed,
+      ordinary = function(id, row) return not bosses:isBoss(id, row.class) and not bosses:untouched(id) end,
+    })
+    return zones
+  end
+end
+
+-- app.bosses(): the game's boss list (src/shared/Bosses.lua).
+-- app.gameData(): the game's data as the difficulty reads it, built once
+-- (nil off a Gen 3 boot).
+local function addGameLookups(app)
+  local m, data = app.m, nil
+  app.bosses = m.Bosses.finder()
+  function app.gameData()
+    if not data and app.optionRows then data = m.GameData.new(app.mod.find) end
+    return data
+  end
+  addZones(app)
+end
+
+-- Is this the rematch of a leader whose team Advance Scaling wrote?  Then
+-- the table's first battle does not go over it.
+local function writtenRematch(app, trainerId)
+  local scaling = app.mod.find("adv_scaling")
+  local exports = scaling and scaling.exports
+  return exports and exports.writtenRematch and exports.writtenRematch(trainerId) or false
+end
+
+-- The difficulty's step on a ROM trainer's team (src/shared/FoeSteps.lua),
+-- at the levels Advance Scaling gave: it replaces or fills a boss's team,
+-- trains it, and fills the boss's bag by its top level; and works on an
+-- ordinary trainer's, from the first badge.
+local function buildTeam(app, foe)
+  local m, bosses = app.m, app.bosses()
+  local G3 = require("src.mods.Gen3Compat")
+  local ctx = {
+    written = writtenRematch(app, foe.trainerId),
+    difficulty = app.option("difficulty"),
+    national = app.option("trainerDex") == "national",
+    isBoss = function(id, classId) return bosses:isBoss(id, classId) end,
+    untouched = function(id) return bosses:untouched(id) end,
+    keepsBag = function(id) return bosses:keepsBag(id) end,
+    data = app.gameData(),
+    zones = app.zones(),
+    seed = m.Evolution.trainerSeed,
+  }
+  m.BossStep.onFoe(foe, foe.trainerId, ctx, G3)
+  m.BossBag.onFoe(foe, foe.trainerId, ctx)
+  m.OrdinaryStep.onFoe(foe, foe.trainerId, ctx, G3)
+end
+
+local function installTeams(app)
+  app.m.FoeSteps.install(engine("core.game3.scripting.trainers"), "difficulty",
+    function(foe) buildTeam(app, foe) end)
+  app.m.BossBag.install(engine("core.game3.battle"))
+end
+
+local function exportTeams(exports, app)
+  local m = app.m
+  exports.bosses = app.bosses
+  exports.Difficulty = m.Difficulty
+  exports.Teams = m.Teams
+  exports.BossItems = m.BossItems
+  exports.BossBag = m.BossBag
+  exports.Legal = m.Legal
+  exports.gameData = app.gameData
+  exports.zones = app.zones
+  exports.Extras = m.Extras
+  exports.Sets = m.Sets
+  exports.NewMoves = m.NewMoves
+  exports.Known = m.Known
+  exports.National = m.National
+end
+
+local function exportAi(exports, app)
+  local AiFlags, Switches, Heals, Screens = app.m.AiFlags, app.m.Switches, app.m.Heals, app.m.Screens
+  local Weather = app.m.Weather
+  -- The TRAINER AI level that plays (HARD and ULTRA play SHARP), and what
+  -- the last trainer battle got: { level, rom, flags, trainerId }.
+  exports.aiLevel = function() return AiFlags.level(app.option) end
+  exports.lastAiFlags = function() return AiFlags.last end
+  -- SHARP's switch counters ({ threat, notouch, stuck, replaced,
+  -- changed }).
+  exports.switchStats = function() return Switches.stats end
+  exports.resetSwitchStats = Switches.resetStats
+  exports.healStats = function() return Heals.stats end
+  exports.screenStats = function() return Screens.stats end
+  exports.spentStats = function() return app.m.Spent.stats end
+  exports.newMovesStats = function() return app.m.NewMovesAi.stats end
+  exports.finishStats = function() return app.m.Finish.stats end
+  exports.weatherStats = function() return Weather.stats end
+  exports.resetAiStats = function()
+    Switches.resetStats()
+    Heals.resetStats()
+    Screens.resetStats()
+    Weather.resetStats()
+    app.m.Spent.resetStats()
+    app.m.Finish.resetStats()
+    app.m.NewMovesAi.resetStats()
+  end
+end
+
+return function(mod)
+  local app = newApp(mod)
+  addGameLookups(app)
+  app.m.OptionsPage.add(mod, app.optionRows, app.m.Settings)
+  installAi(app)
+  installTeams(app)
+  mod.exports = mod.exports or {}
+  app.m.Settings.export(mod.exports, mod.save)
+  exportTeams(mod.exports, app)
+  exportAi(mod.exports, app)
+end

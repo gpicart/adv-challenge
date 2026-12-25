@@ -1,8 +1,8 @@
 -- What the damage number leaves out (src/Field.lua): run from the
--- repository's root with luajit adv_challenge/tests/field_test.lua.
+-- repository's root with luajit adv_difficulty/tests/field_test.lua.
 package.path = "./?.lua;" .. package.path
-local Switches = require("adv_challenge.src.Switches")
-Switches.Field = require("adv_challenge.src.Field")
+local Switches = require("adv_difficulty.src.Switches")
+Switches.Field = require("adv_difficulty.src.Field")
 
 local failures, checks = 0, 0
 local function check(cond, msg)

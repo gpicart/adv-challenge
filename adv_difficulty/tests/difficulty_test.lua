@@ -1,7 +1,7 @@
 -- The difficulty's rules (src/Difficulty.lua): run from the repository's
--- root with luajit adv_challenge/tests/difficulty_test.lua.
+-- root with luajit adv_difficulty/tests/difficulty_test.lua.
 package.path = "./?.lua;" .. package.path
-local D = require("adv_challenge.src.Difficulty")
+local D = require("adv_difficulty.src.Difficulty")
 
 local failures, checks = 0, 0
 local function check(cond, msg)

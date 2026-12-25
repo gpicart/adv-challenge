@@ -1,12 +1,12 @@
 -- The ordinary trainers on HARD and ULTRA (src/Extras.lua, src/Sets.lua,
 -- src/OrdinaryItems.lua, src/OrdinaryStep.lua): run from the repository's
--- root with luajit adv_challenge/tests/ordinary_test.lua.
+-- root with luajit adv_difficulty/tests/ordinary_test.lua.
 package.path = "./?.lua;" .. package.path
-local Extras = require("adv_challenge.src.Extras")
-local Sets = require("adv_challenge.src.Sets")
-local OrdinaryItems = require("adv_challenge.src.OrdinaryItems")
-local OrdinaryStep = require("adv_challenge.src.OrdinaryStep")
-local Difficulty = require("adv_challenge.src.Difficulty")
+local Extras = require("adv_difficulty.src.Extras")
+local Sets = require("adv_difficulty.src.Sets")
+local OrdinaryItems = require("adv_difficulty.src.OrdinaryItems")
+local OrdinaryStep = require("adv_difficulty.src.OrdinaryStep")
+local Difficulty = require("adv_difficulty.src.Difficulty")
 
 local failures, checks = 0, 0
 local function check(cond, msg)

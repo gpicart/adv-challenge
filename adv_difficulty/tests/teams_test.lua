@@ -1,10 +1,10 @@
 -- The written boss teams (src/Teams.lua), the legality check (src/Legal.lua)
 -- and the hook's step (src/BossStep.lua): run from the repository's root
--- with luajit adv_challenge/tests/teams_test.lua.
+-- with luajit adv_difficulty/tests/teams_test.lua.
 package.path = "./?.lua;" .. package.path
-local Teams = require("adv_challenge.src.Teams")
-local Legal = require("adv_challenge.src.Legal")
-local BossStep = require("adv_challenge.src.BossStep")
+local Teams = require("adv_difficulty.src.Teams")
+local Legal = require("adv_difficulty.src.Legal")
+local BossStep = require("adv_difficulty.src.BossStep")
 
 local failures, checks = 0, 0
 local function check(cond, msg)
@@ -27,7 +27,7 @@ end
 
 -- The data files load and have the format.
 for _, name in ipairs({ "emerald", "rs", "frlg" }) do
-  local data = require("adv_challenge.src.teams." .. name)
+  local data = require("adv_difficulty.src.teams." .. name)
   check(next(data.teams) and next(data.extras), name .. ".lua has teams and extras")
   for id, rows in pairs(data.teams) do checkRows(name .. " " .. id, rows, 6) end
   check(next(data.swaps), name .. ".lua has swaps")

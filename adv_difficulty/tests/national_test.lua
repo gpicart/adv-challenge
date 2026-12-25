@@ -1,12 +1,12 @@
 -- The NATIONAL option's teams (src/National.lua, src/Foreign.lua and their
 -- data in src/national/): run from the repository's root with
--- luajit adv_challenge/tests/national_test.lua.
+-- luajit adv_difficulty/tests/national_test.lua.
 package.path = "./?.lua;" .. package.path
-local National = require("adv_challenge.src.National")
-local Foreign = require("adv_challenge.src.Foreign")
-local Bosses = require("adv_challenge.src.national.Bosses")
-local Ladders = require("adv_challenge.src.national.Sets")
-local Classes = require("adv_challenge.src.national.Classes")
+local National = require("adv_difficulty.src.National")
+local Foreign = require("adv_difficulty.src.Foreign")
+local Bosses = require("adv_difficulty.src.national.Bosses")
+local Ladders = require("adv_difficulty.src.national.Sets")
+local Classes = require("adv_difficulty.src.national.Classes")
 
 local failures, checks = 0, 0
 local function check(cond, msg)

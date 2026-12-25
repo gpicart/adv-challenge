@@ -1,7 +1,7 @@
 -- Driver: every boss's team as the battle gets it, by difficulty and
 -- badges, on a real boot (tools/driver.sh):
 --
---   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_challenge/tests/drivers/boss_report.lua
+--   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_difficulty/tests/drivers/boss_report.lua
 --
 -- For each boss of the game (src/shared/Bosses.lua) at NORMAL, and at HARD and
 -- ULTRA with 0, 2 and 8 badges, the team goes through the real `trainer.party`
@@ -59,7 +59,7 @@ return function(game)
     U.wait(60)
 
     local ex = dofile(os.getenv("ADV_MODS_ROOT") .. "/shared/tests/pack.lua")(game)
-    if not check(ex and ex.gameData and ex.setOption, "adv_challenge exports") then return end
+    if not check(ex and ex.gameData and ex.setOption, "adv_difficulty exports") then return end
     local data = ex.gameData()
     local D, Teams, Legal, Bosses = ex.Difficulty, ex.Teams, ex.Legal, ex.bosses()
     check(data.game() == VERSION, "game id " .. tostring(data.game()))

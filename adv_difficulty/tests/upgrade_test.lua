@@ -1,11 +1,11 @@
 -- adv_moves' new moves in the bosses' sets (src/Upgrade.lua, src/Known.lua,
 -- src/NewMoves.lua) and in the other trainers' (src/Sets.lua): run from the
--- repository's root with luajit adv_challenge/tests/upgrade_test.lua.
+-- repository's root with luajit adv_difficulty/tests/upgrade_test.lua.
 package.path = "./?.lua;" .. package.path
-local Known = require("adv_challenge.src.Known")
-local NewMoves = require("adv_challenge.src.NewMoves")
-local Sets = require("adv_challenge.src.Sets")
-local Upgrade = require("adv_challenge.src.Upgrade")
+local Known = require("adv_difficulty.src.Known")
+local NewMoves = require("adv_difficulty.src.NewMoves")
+local Sets = require("adv_difficulty.src.Sets")
+local Upgrade = require("adv_difficulty.src.Upgrade")
 
 local failures, checks = 0, 0
 local function check(cond, msg)

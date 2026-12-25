@@ -1,7 +1,7 @@
 -- SHARP's weather rule (src/Weather.lua): run from the repository's root
--- with luajit adv_challenge/tests/weather_test.lua.
+-- with luajit adv_difficulty/tests/weather_test.lua.
 package.path = "./?.lua;" .. package.path
-local Weather = require("adv_challenge.src.Weather")
+local Weather = require("adv_difficulty.src.Weather")
 
 local failures, checks = 0, 0
 local function check(cond, msg)

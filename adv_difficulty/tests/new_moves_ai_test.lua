@@ -1,8 +1,8 @@
 -- The AI and adv_moves' new moves (src/NewMovesAi.lua): run from the
--- repository's root with luajit adv_challenge/tests/new_moves_ai_test.lua.
+-- repository's root with luajit adv_difficulty/tests/new_moves_ai_test.lua.
 package.path = "./?.lua;" .. package.path
-local NewMovesAi = require("adv_challenge.src.NewMovesAi")
-local Switches = require("adv_challenge.src.Switches")
+local NewMovesAi = require("adv_difficulty.src.NewMovesAi")
+local Switches = require("adv_difficulty.src.Switches")
 
 local failures, checks = 0, 0
 local function check(cond, msg)

@@ -1,4 +1,4 @@
--- What adv_challenge has to know of adv_moves' new moves, by the engine's
+-- What adv_difficulty has to know of adv_moves' new moves, by the engine's
 -- names.  The engine gives all of them battle effect 0, so whatever
 -- src/Sets.lua reads from an effect's number is written here instead.
 -- Without adv_moves (or with its NEW MOVES off) no Pokemon knows any of

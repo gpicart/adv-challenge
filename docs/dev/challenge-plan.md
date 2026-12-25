@@ -52,7 +52,9 @@ KO and never weigh what a move does. That is the cheapest and biggest gain.
 - Boss teams for all five games: three tables (Emerald, Ruby/Sapphire,
   FireRed/LeafGreen).
 - One mod, `adv_challenge`, not three plus a pack (gpicart), in its own
-  repository; it claims `"games": ["gen3"]`.
+  repository; it claims `"games": ["gen3"]`. Split into three
+  and a pack since 2026-12-25 ([split-plan.md](split-plan.md)): a `src/` file
+  named below is in the mod that has the feature, or in `shared/`.
 
 ## Shared with the split mod
 

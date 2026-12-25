@@ -1,7 +1,7 @@
 -- The knock-out first (src/Finish.lua): run from the repository's root with
--- luajit adv_challenge/tests/finish_test.lua.
+-- luajit adv_difficulty/tests/finish_test.lua.
 package.path = "./?.lua;" .. package.path
-local Finish = require("adv_challenge.src.Finish")
+local Finish = require("adv_difficulty.src.Finish")
 
 local failures, checks = 0, 0
 local function check(cond, msg)

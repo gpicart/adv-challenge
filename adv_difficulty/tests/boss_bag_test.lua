@@ -1,7 +1,7 @@
 -- The bosses' bags (src/BossBag.lua): run from the repository's root with
--- luajit adv_challenge/tests/boss_bag_test.lua.
+-- luajit adv_difficulty/tests/boss_bag_test.lua.
 package.path = "./?.lua;" .. package.path
-local BossBag = require("adv_challenge.src.BossBag")
+local BossBag = require("adv_difficulty.src.BossBag")
 
 local failures, checks = 0, 0
 local function check(cond, msg)
