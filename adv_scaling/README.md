@@ -37,7 +37,7 @@ REMATCH on TRAINERS lets you fight the trainers you have already beaten again:
 
 - Talk to one: they say their usual line, then "Battle again?". YES starts the battle; there is no limit and nothing to wait for.
 - They bring the last of their teams that you have beaten, raised so that its highest level is the reference - 5 (see Level scaling) whatever LEVEL SCALING says. With Advance Challenge, DIFFICULTY works on it as on any battle.
-- The money and the EXP are the usual ones. EXP RATE and LEVEL CAP ([Advance Exp](../adv_exp/README.md)) hold them back if you want that.
+- The money and the EXP are the usual ones. EXP RATE and LEVEL CAP ([Advance Exp](https://github.com/gpicart/adv-challenge/blob/main/adv_exp/README.md)) hold them back if you want that.
 - When the game's own rematch is ready (the Vs. Seeker, the Match Call, the Trainer's Eyes), that one is fought and no question follows.
 - Two trainers who fight together ask only when you have two Pokemon that can fight.
 
@@ -54,3 +54,11 @@ Not included: the other bosses, the Battle Frontier, the Battle Tents, the Train
 With [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea), where Kanto and Hoenn are one game, all of this works in both. Each region's leaders fight again once you have beaten that region's champion: Hoenn's with Emerald's teams, Kanto's with the ones written for FireRed and LeafGreen.
 
 Other mods read them with `mod.find("adv_scaling").exports.option(key)` (`levelScaling`, `wildScaling`, `scaleFrom`, `rematch`).
+
+## Credits
+
+Made by [gpicart](https://github.com/gpicart), with Claude (Anthropic) as co-author.
+
+## License
+
+GPLv3 with gen1recomp's Additional Terms; see LICENSE.md. The Pokemon games, and the names, text, graphics and music read from them at runtime, belong to their owners and are not part of this mod.

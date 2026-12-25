@@ -63,3 +63,11 @@ A whole party earns much more than one fighter. With one fighter and a party of 
 With Advance Challenge, LEVEL SCALING follows the party up, so a lower EXP RATE or LEVEL CAP keeps the levels from running away. No option turns another on.
 
 Other mods read them with `mod.find("adv_exp").exports.option(key)` (`levelCap`, `expShare`, `expRate`); `exports.levelCap()` answers the cap now (nil for none).
+
+## Credits
+
+Made by [gpicart](https://github.com/gpicart), with Claude (Anthropic) as co-author.
+
+## License
+
+GPLv3 with gen1recomp's Additional Terms; see LICENSE.md. The Pokemon games, and the names, text, graphics and music read from them at runtime, belong to their owners and are not part of this mod.
