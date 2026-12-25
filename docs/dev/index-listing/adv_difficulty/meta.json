@@ -1,0 +1,13 @@
+{
+  "id": "adv_difficulty",
+  "title": "Advance Difficulty",
+  "author": "gpicart",
+  "summary": "Trainers who play better, and Hard and Ultra difficulties for Gen 3: trained bosses with teams of their own, better moves, items and, if you want, Pokemon of every region. Set per save.",
+  "categories": ["GAMEPLAY", "BALANCE"],
+  "tags": ["gen3", "difficulty", "hard mode", "trainer ai", "boss teams"],
+  "repo": "https://github.com/gpicart/adv-challenge",
+  "github": "gpicart/adv-challenge",
+  "automatic_version_check": true,
+  "games": ["gen3"],
+  "license": "GPL-3.0-only with Section 7 terms"
+}

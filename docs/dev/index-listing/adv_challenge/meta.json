@@ -1,0 +1,13 @@
+{
+  "id": "adv_challenge",
+  "title": "Advance Challenge",
+  "author": "gpicart",
+  "summary": "A harder game for Gen 3: a trainer AI that plays better, Hard and Ultra bosses with teams of their own, levels that follow yours, rematches, and EXP options with a level cap. Set per save.",
+  "categories": ["GAMEPLAY", "BALANCE"],
+  "tags": ["gen3", "difficulty", "hard mode", "trainer ai", "level scaling", "rematch", "level cap", "exp share"],
+  "repo": "https://github.com/gpicart/adv-challenge",
+  "github": "gpicart/adv-challenge",
+  "automatic_version_check": true,
+  "games": ["gen3"],
+  "license": "GPL-3.0-only with Section 7 terms"
+}

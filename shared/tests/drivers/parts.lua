@@ -1,5 +1,6 @@
 -- Driver: each part of the pack with and without the others, on the real
--- game (tools/driver.sh).  DRIVER_MODS says which are installed:
+-- game (tools/driver.sh).  DRIVER_MODS says which are installed (ADV_PARTS
+-- when they come from the built zips, as extra folders):
 --
 --   DRIVER_MODS="adv_scaling adv_exp" VERSION=emerald tools/driver.sh shared/tests/drivers/parts.lua
 --
@@ -21,7 +22,8 @@ local ORDINARY = { [0] = true, [1] = true, [2] = true }
 local LEVEL = 60
 
 local installed = {}
-for id in (os.getenv("DRIVER_MODS") or ""):gmatch("%S+") do installed[id] = PARTS[id] ~= nil end
+local names = os.getenv("ADV_PARTS") or os.getenv("DRIVER_MODS") or ""
+for id in names:gmatch("%S+") do installed[id] = PARTS[id] ~= nil end
 
 local function wantedRows()
   local there, rows = {}, {}

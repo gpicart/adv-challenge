@@ -2,9 +2,9 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-A harder game for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen): a trainer AI that plays better, level scaling, and the Hard and Ultra difficulties.
+A harder game for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen): a trainer AI that plays better, the Hard and Ultra difficulties, level scaling, rematches, and a level cap.
 
-The work that is left is in [the plan of the parts](docs/dev/split-plan.md); the plan of the features is [docs/dev/challenge-plan.md](docs/dev/challenge-plan.md); how to work on it, [CONTRIBUTING.md](CONTRIBUTING.md).
+The plans: [the features](docs/dev/challenge-plan.md) and [the parts](docs/dev/split-plan.md). How to work on it: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## The parts
 
@@ -16,7 +16,7 @@ Advance Challenge is a pack: it brings three mods, and each also works alone.
 | [Advance Scaling](adv_scaling/README.md) | Trainers and wild Pokemon that keep up with your levels, and trainers and gym leaders who fight you again |
 | [Advance Exp](adv_exp/README.md) | Who a battle's experience goes to and how much of it, and a level cap at the next gym leader's ace |
 
-Install the pack and its three parts for the whole of it, or only the parts you want.
+For the whole of it, install the pack, press "Check dependencies" in the launcher and then "Pull All Available". Or install only the parts you want.
 
 ## Options
 

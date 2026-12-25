@@ -1,0 +1,13 @@
+{
+  "id": "adv_scaling",
+  "title": "Advance Scaling",
+  "author": "gpicart",
+  "summary": "Trainers and wild Pokemon that keep up with your levels, and trainers and gym leaders who fight you again, for Gen 3. Set per save.",
+  "categories": ["GAMEPLAY", "BALANCE"],
+  "tags": ["gen3", "level scaling", "rematch", "gym leaders", "wild pokemon"],
+  "repo": "https://github.com/gpicart/adv-challenge",
+  "github": "gpicart/adv-challenge",
+  "automatic_version_check": true,
+  "games": ["gen3"],
+  "license": "GPL-3.0-only with Section 7 terms"
+}
