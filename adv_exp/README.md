@@ -31,6 +31,12 @@ LEVEL CAP stops the party at the level of the next gym leader's ace, read from t
 | 7 | 46 | 43 | 50 |
 | 8 (League) | 58 | 58 | 63 |
 
+With [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea), where Kanto and Hoenn are one game, the badges of both count:
+
+- Up to eight badges, and before any champion, the cap is the table's for that many badges, of the region you are in or have badges of, whichever is higher.
+- From there it starts at the champion's level and goes up in even steps to 100, one for each badge past the eighth and one for the first champion. Arriving in Kanto after Hoenn's League it is LV 67; with all of Kanto's badges, LV 100.
+- After both champions, no cap.
+
 The levels are the ones in the ROMs; the game reads its own teams either way.
 
 ## Experience

@@ -449,6 +449,7 @@ question, battle and money, on a single trainer):
 | 13 | Experience | EXP SHARE and EXP RATE rows, the award, the rest's line, driver, README |
 | 15 | Rematches | REMATCH row, the ordinary trainers, driver on the five games |
 | 16 | Rematches | The leaders: the day, Emerald's teams, the written ones for the other four games (tables to gpicart first) |
+| 17 | Two regions | With A Tale Across the Sea: `shared/Regions.lua` asks it whose a trainer is; `Bosses.join`, one `Zones` per region, `src/Late.lua` for a boss raised 20 levels or more, LEVEL CAP over 16 badges (`LevelCap.capOver`), REMATCH by region; driver `shared/tests/drivers/regions.lua` |
 
 ## Order
 

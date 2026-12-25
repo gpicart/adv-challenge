@@ -34,9 +34,10 @@ local MODULES = {
   "Teams", "NewMoves", "Known", "Upgrade",
   "Legal", "AiFlags", "TurnCount", "ScriptFixes", "Field", "Switches", "Heals",
   "Screens", "Weather", "Spent", "NewMovesAi", "Finish", "Categories",
-  "Sets", "Extras", "OrdinaryItems", "OrdinaryStep", "Zones", "National", "Foreign",
+  "Sets", "Extras", "OrdinaryItems", "OrdinaryStep", "Zones", "National", "Foreign", "Late",
 }
-local SHARED = { "Engine", "OptionsPage", "Bosses", "Evolution", "SpeciesData", "GameData", "SplitMod", "FoeSteps" }
+local SHARED = { "Engine", "OptionsPage", "Bosses", "Evolution", "SpeciesData", "GameData", "SplitMod", "FoeSteps",
+  "Regions" }
 -- The bosses' written teams, one table for each (src/teams/).
 local TEAM_TABLES = { "emerald", "rs", "frlg" }
 
@@ -98,20 +99,28 @@ local function installAi(app)
   end
 end
 
--- app.zones(): where the trainers stand and what they use
--- (src/Zones.lua), built once, the first time HARD or ULTRA needs it.
+-- app.zones(region): where the trainers of a region (a row of
+-- src/shared/Regions.lua, nil without any) stand and what they use
+-- (src/Zones.lua), built once each, the first time HARD or ULTRA needs it.
 local function addZones(app)
-  local m, zones = app.m, nil
-  function app.zones()
-    if zones or not m.Difficulty.raised(app.option("difficulty")) then return zones end
+  local m, zonesOf = app.m, {}
+  local function build(region)
     local bosses = app.bosses()
-    zones = m.Zones.new({
-      data = app.gameData(), G3 = require("src.mods.Gen3Compat"),
+    return m.Zones.new({
+      data = app.gameData(), game = region and region.game or app.gameData().game(),
+      G3 = require("src.mods.Gen3Compat"),
       Extras = m.Extras, Evolution = m.Evolution, SpeciesData = m.SpeciesData,
       seed = m.Evolution.trainerSeed,
-      ordinary = function(id, row) return not bosses:isBoss(id, row.class) and not bosses:untouched(id) end,
+      ordinary = function(id, row)
+        return (not region or region.ownTrainer(id) ~= nil)
+          and not bosses:isBoss(id, row.class) and not bosses:untouched(id)
+      end,
     })
-    return zones
+  end
+  function app.zones(region)
+    local key = region and region.id or "all"
+    if not zonesOf[key] and m.Difficulty.raised(app.option("difficulty")) then zonesOf[key] = build(region) end
+    return zonesOf[key]
   end
 end
 
@@ -120,7 +129,8 @@ end
 -- (nil off a Gen 3 boot).
 local function addGameLookups(app)
   local m, data = app.m, nil
-  app.bosses = m.Bosses.finder()
+  app.regions = m.Regions.new(app.mod.find)
+  app.bosses = m.Bosses.finder(app.regions)
   function app.gameData()
     if not data and app.optionRows then data = m.GameData.new(m.SplitMod.new(app.mod.find)) end
     return data
@@ -134,6 +144,17 @@ local function writtenRematch(app, trainerId)
   local scaling = app.mod.find("adv_scaling")
   local exports = scaling and scaling.exports
   return exports and exports.writtenRematch and exports.writtenRematch(trainerId) or false
+end
+
+-- Where the trainer is from, for src/BossStep.lua: only with more than one
+-- region is it anything but the game being played.
+local function addRegion(ctx, app, foe)
+  local region, romId = app.regions:trainer(foe.trainerId)
+  ctx.zones = app.zones(region or app.regions:rows()[1])
+  if not region then return end
+  local rom = engine("core.game3.scripting.trainers").get(foe.trainerId)
+  ctx.game, ctx.romId = region.game, romId
+  ctx.late = app.m.Late.is(foe.party, rom and rom.party)
 end
 
 -- The difficulty's step on a ROM trainer's team (src/shared/FoeSteps.lua),
@@ -151,9 +172,9 @@ local function buildTeam(app, foe)
     untouched = function(id) return bosses:untouched(id) end,
     keepsBag = function(id) return bosses:keepsBag(id) end,
     data = app.gameData(),
-    zones = app.zones(),
     seed = m.Evolution.trainerSeed,
   }
+  addRegion(ctx, app, foe)
   m.BossStep.onFoe(foe, foe.trainerId, ctx, G3)
   m.BossBag.onFoe(foe, foe.trainerId, ctx)
   m.OrdinaryStep.onFoe(foe, foe.trainerId, ctx, G3)

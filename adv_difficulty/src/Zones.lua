@@ -108,6 +108,15 @@ local function readUsed(env, trainers, wanted)
   return out
 end
 
+-- Every class's name; a region's own classes only have theirs in the trainers'
+-- rows.
+local function classNames(pack)
+  local out = {}
+  for _, row in pairs(pack.trainers) do out[tonumber(row.class) or 0] = row.className end
+  for id, name in pairs(pack.classNames or {}) do out[id] = name end
+  return out
+end
+
 -- What the game's trainers use.  Classes go by the name the game shows: a
 -- class has two numbers, one for men and one for women.
 local function addUsed(zones, env, trainers)
@@ -141,8 +150,8 @@ end
 
 local function addLines(zones, env)
   local G3, SpeciesData = env.G3, env.SpeciesData
-  local Dex, PokedexData, Profile = engine("dex"), engine("pokedex_data"), engine("profile")
-  local function inRegional(id) return Dex.inRegional(id, Profile.active().id) end
+  local Dex, PokedexData = engine("dex"), engine("pokedex_data")
+  local function inRegional(id) return Dex.inRegional(id, env.game) end
   local all = SpeciesData.new()
   local regional = regionalSpecies(all, inRegional)
 
@@ -171,12 +180,15 @@ local function addLines(zones, env)
 end
 
 --   env.data                    src/shared/GameData.lua's table
---   env.ordinary(id, row)       is this trainer neither a boss nor untouched?
+--   env.game                    whose regional dex counts
+--   env.ordinary(id, row)       is this trainer one of these zones' (of the
+--                               region they are for), and neither a boss nor
+--                               untouched?
 --   env.seed(a, b)              Evolution.trainerSeed
 --   env.G3, env.Extras, env.Evolution, env.SpeciesData
 function Zones.new(env)
   local zones, pack = {}, engine("scripting.trainers").pack()
-  env.classNames = pack.classNames
+  env.classNames = classNames(pack)
   addMaps(zones, env, pack.trainers)
   addUsed(zones, env, pack.trainers)
   addLines(zones, env)

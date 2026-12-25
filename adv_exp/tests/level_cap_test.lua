@@ -18,6 +18,31 @@ check(LevelCap.capFor(12, false, aces) == 58, "more than 8 reads 8")
 check(LevelCap.capFor(8, true, aces) == nil, "champion beaten: no cap")
 check(LevelCap.capFor(3, false, nil) == nil, "no tables: no cap")
 
+-- Two regions: the badges of both count.
+do
+  local KANTO = { 14, 21, 24, 29, 43, 43, 47, 50, 63 }
+  local function over(hoenn, kanto, hoennWon, kantoWon, inKanto)
+    local h = { badges = hoenn, league = hoennWon or false, aces = aces }
+    local k = { badges = kanto, league = kantoWon or false, aces = KANTO }
+    return LevelCap.capOver(inKanto and { k, h } or { h, k })
+  end
+  check(over(0, 0) == 15 and over(0, 0, false, false, true) == 14, "no badge: the first leader of where you are")
+  check(over(3, 0) == 29 and over(7, 0) == 46, "one region: its own leaders")
+  check(over(2, 2) == 43, "badges of both: the count's highest ace")
+  check(over(8, 0) == 58 and over(8, 0, false, false, true) == 63, "8 badges: the champion")
+  check(over(8, 0, true, false, true) == 63 + 4, "in Kanto after Hoenn's champion: 67, not Brock's 14")
+  local last = 0
+  for kanto = 0, 8 do
+    local cap = over(8, kanto, true, false, true)
+    check(cap > last and cap <= 100, "each badge gives more: " .. cap)
+    last = cap
+  end
+  check(last == 100, "all 16 and one champion: 100")
+  check(over(8, 8) == 63 + math.floor(37 * 8 / 9), "16 badges and no champion")
+  check(over(8, 8, true, true) == nil, "both champions: no cap")
+  check(LevelCap.capOver({ { badges = 9, league = false } }) == nil, "no tables: no cap")
+end
+
 -- A medium-fast table: level n needs n^3.
 local function cube(lv) return lv * lv * lv end
 check(LevelCap.allowed(500, 10, 1000, nil, cube) == 500, "no cap: all of it")

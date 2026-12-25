@@ -58,7 +58,6 @@ check(not Leaders.done(store, 265), "the next day again")
 
 -- The team, written over the game's.
 local data = {
-  game = function() return "ruby" end,
   random32 = function() return 1000 end,
   shiny = function() return false end,
   abilitySlot = function(_, name) return name == "GUTS" and 1 or 0 end,
@@ -67,12 +66,12 @@ local data = {
   end,
 }
 local party = { { species = "MACHOP", level = 17, iv = 10 }, { species = "MAKUHITA", level = 18, iv = 24 } }
-check(Leaders.write(party, 266, data), "Brawly's team is written")
+check(Leaders.write(party, "ruby", 266, data), "Brawly's team is written")
 check(#party == 6 and party[6].species == "HARIYAMA" and party[6].level == 58, "six, the ace last at 58")
 check(party[1].iv == 24, "with the IVs of the game's ace")
 check(party[1].personality % 2 == 1, "Machamp's ability is the row's")
 check(party[1].personality % 25 == 1000 % 25, "the nature it rolled stays")
-check(not Leaders.write(party, 9, data), "nobody else's")
+check(not Leaders.write(party, "ruby", 9, data), "nobody else's")
 
 print(("%d/%d checks passed"):format(checks - failures, checks))
 os.exit(failures == 0 and 0 or 1)

@@ -18,7 +18,8 @@
 -- a leader's rematch with a team of src/teams/leaders.lua.
 
 local MODULES = { "Scaling", "TrainerLevels", "WildLevels", "Rematch", "RematchTalk", "LeaderRematch" }
-local SHARED = { "Engine", "OptionsPage", "Bosses", "SpeciesData", "GameData", "SplitMod", "FoeParty", "FoeSteps" }
+local SHARED = { "Engine", "OptionsPage", "Bosses", "SpeciesData", "GameData", "SplitMod", "FoeParty", "FoeSteps",
+  "Regions" }
 
 -- One of the engine's modules, nil when it is not there (off a Gen 3 boot).
 local engine
@@ -38,7 +39,9 @@ end
 local function newApp(mod)
   local m, data = loadModules(mod.path:gsub("[/\\]", ".") .. ".src."), nil
   engine = m.Engine.module
-  local app = { mod = mod, m = m, optionRows = engine("ui.game3.option_rows"), bosses = m.Bosses.finder() }
+  local regions = m.Regions.new(mod.find)
+  local app = { mod = mod, m = m, optionRows = engine("ui.game3.option_rows"), regions = regions,
+    bosses = m.Bosses.finder(regions) }
   function app.option(key) return m.Settings.get(mod.save, key) end
   function app.gameData()
     if not data and app.optionRows then data = m.GameData.new(m.SplitMod.new(mod.find)) end
@@ -47,18 +50,25 @@ local function newApp(mod)
   return app
 end
 
+-- The game a trainer is from and their number in it, for the written teams.
+local function romOf(app, trainerId)
+  local region, own = app.regions:trainer(trainerId)
+  return region and region.game or app.gameData().game(), own
+end
+
 -- Is the battle a leader's rematch with a team written here?  Only where
 -- the ROM has none.
 local function writtenRematch(app, trainerId)
   local m = app.m
   if not m.RematchTalk.leader(trainerId) then return false end
-  return m.LeaderRematch.written(app.gameData().game(), trainerId) ~= nil
+  return m.LeaderRematch.written(romOf(app, trainerId)) ~= nil
 end
 
 local function writeLeader(app, foe)
   local m, data = app.m, app.gameData()
   m.FoeParty.edit(foe, require("src.mods.Gen3Compat"), data.itemId, function(party)
-    m.LeaderRematch.write(party, foe.trainerId, data)
+    local game, id = romOf(app, foe.trainerId)
+    m.LeaderRematch.write(party, game, id, data)
   end)
 end
 
@@ -94,12 +104,27 @@ local function installWild(app)
   m.WildLevels.install(engine("core.game3.battle_bridge"), app.wildOptions)
 end
 
--- Has the player beaten the champion?  The flag's number is each game's.
-local function championBeaten()
+-- Has the player beaten the champion, the leader's region's where there are
+-- several?  The flag's number is each game's.
+local function championBeaten(app, leaderId)
+  local region = app.regions:trainer(leaderId)
+  if region then return region.league() end
   local session = require("src.core.game3.runtime").getSession()
   local flag = require("src.core.game3.constants").active(session):require("flags", "FLAG_SYS_GAME_CLEAR")
   local store = require("src.core.game3.scripting.space").getStore()
   return require("src.core.game3.scripting.flags").getFlag(store, nil, flag) == true
+end
+
+-- The number of the team a leader brings: a written one goes by their own.
+local function leaderTeam(app, id, teams, beaten)
+  local Leaders, game, romId = app.m.LeaderRematch, romOf(app, id)
+  return Leaders.written(game, romId) and id or Leaders.team(game, romId, teams, beaten)
+end
+
+local function familyOf(app, id)
+  local region = app.regions:trainer(id)
+  return region and region.family
+    or engine("core.game3.profile").family(require("src.core.game3.runtime").getSession())
 end
 
 -- REMATCH: a beaten trainer's talk ends in "Battle again?".
@@ -109,10 +134,11 @@ local function installRematch(app)
   local save, Leaders = app.mod.save, app.m.LeaderRematch
   app.m.RematchTalk.install(app.mod, Game3, {
     value = function() return app.option("rematch") end,
+    familyOf = function(id) return familyOf(app, id) end,
     bosses = app.bosses,
     Rematch = app.m.Rematch,
-    leaderReady = function(id) return championBeaten() and not Leaders.done(save, id) end,
-    leaderTeam = function(id, teams, beaten) return Leaders.team(app.gameData().game(), id, teams, beaten) end,
+    leaderReady = function(id) return championBeaten(app, id) and not Leaders.done(save, id) end,
+    leaderTeam = function(id, teams, beaten) return leaderTeam(app, id, teams, beaten) end,
     leaderBeaten = function(id) Leaders.won(save, id) end,
   })
 end
