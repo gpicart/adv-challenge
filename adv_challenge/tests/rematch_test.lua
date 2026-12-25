@@ -14,9 +14,11 @@ end
 local bosses = {
   untouched = function(_, id) return id == 1 end,
   isBoss = function(_, id, class) return id == 2 or class == 32 end,
+  isLeader = function(_, class) return class == 32 end,
 }
 local function covers(id, class, kind, map)
-  return Rematch.covers({ id = id, class = class, type = kind, map = map or "EM_ROUTE102" }, bosses)
+  local trainer = { id = id, class = class, type = kind, map = map or "EM_ROUTE102" }
+  return Rematch.covers("trainers", Rematch.kind(trainer, bosses))
 end
 
 check(covers(318, 5, 0), "an ordinary trainer")
@@ -31,6 +33,27 @@ check(not covers(265, 32, 0), "not a leader")
 check(not covers(nil, 5, 0), "nobody without a trainer number")
 check(not covers(318, 5, 0, "FR_SEVEN_ISLAND_TRAINER_TOWER"), "not in the Trainer Tower")
 check(covers(318, 5, 0, "FR_POKEMON_TOWER_3F"), "Pokemon Tower is a map like any other")
+
+local function leader(value, kind, map)
+  return Rematch.covers(value, Rematch.kind({ id = 265, class = 32, type = kind, map = map or "GYM" }, bosses))
+end
+check(leader("all", 1), "ALL: a leader")
+check(leader("all", 3), "ALL: Norman, whose battle is inside a scene")
+check(not leader("trainers", 1) and not leader("off", 1), "a leader only on ALL")
+check(not leader("all", 1, "BATTLE_FRONTIER"), "no leader in a facility")
+check(Rematch.covers("all", "trainer"), "ALL: the ordinary trainers too")
+check(not Rematch.covers("off", "trainer"), "OFF: nobody")
+
+local function isLeader(id) return id == 269 end
+local scripts = {
+  a = { { op = "goto_if", target = "b" }, { op = "goto", target = "c" } },
+  b = { { op = "trainerbattle", trainer = 5, type = 0 }, { op = "goto", target = "a" } },
+  c = { { op = "trainerbattle", trainer = 269, type = 3 } },
+}
+local found, kind = Rematch.leaderBattle(scripts, "a", isLeader)
+check(found == 269 and kind == 3, "a leader's battle behind a jump, not another's")
+check(Rematch.leaderBattle(scripts, "b", function() return false end) == nil, "none, and a loop ends")
+check(Rematch.leaderBattle(scripts, nil, isLeader) == nil, "a person without a script")
 
 local function last(id, teams, won)
   local set = {}

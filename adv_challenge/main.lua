@@ -32,7 +32,8 @@
 --   * EXP SHARE pays the whole party (src/ExpShare.lua) and EXP RATE a
 --     share of what a battle gives (src/ExpRate.lua);
 --   * REMATCH lets trainers already beaten fight again when talked to
---     (src/Rematch.lua, src/RematchTalk.lua).
+--     (src/Rematch.lua, src/RematchTalk.lua), and the gym leaders once a
+--     day after the champion (src/LeaderRematch.lua).
 -- Who is a boss: src/Bosses.lua.  A move's category: src/Categories.lua.
 --
 -- Other mods read the options through
@@ -45,7 +46,7 @@ local MODULES = {
   "Screens", "Weather", "Spent", "NewMovesAi", "Finish", "Categories", "LevelCap", "ExpShare",
   "ExpRate",
   "FoeParty", "Sets", "Extras", "OrdinaryItems", "OrdinaryStep", "Zones", "National", "Foreign",
-  "Rematch", "RematchTalk",
+  "Rematch", "RematchTalk", "LeaderRematch",
 }
 -- The bosses' written teams, one table for each (src/teams/).
 local TEAM_TABLES = { "emerald", "rs", "frlg" }
@@ -163,26 +164,39 @@ local function addGameLookups(app)
   addZones(app)
 end
 
+-- A leader's rematch: their written team, where the ROM has none.
+local function writeLeader(app, foe, G3)
+  local m, data = app.m, app.gameData()
+  if not m.LeaderRematch.written(data.game(), foe.trainerId) then return false end
+  m.FoeParty.edit(foe, G3, data.itemId, function(party)
+    m.LeaderRematch.write(party, foe.trainerId, data)
+  end)
+  return true
+end
+
 -- A ROM trainer's team, built where the engine builds it
 -- (Trainers.foeFromId, wrapped once by src/TrainerLevels.lua): API 3's
 -- `trainer.party` records take no new move, EV, IV or personality on
 -- Gen 3, the engine's own rows do.  In this order:
---   (1) LEVEL SCALING raises the ROM's team (levels, evolutions, moves
---       on the way); a rematch's whatever the row says;
+--   (0) a leader's rematch without a ROM team gets its written one;
+--   (1) LEVEL SCALING raises the team (levels, evolutions, moves on the
+--       way); an ordinary trainer's rematch whatever the row says;
 --   (2) the difficulty replaces or fills a boss's team at those levels
 --       and trains it, and fills the boss's bag by its top level;
 --   (3) and works on an ordinary trainer's, from the first badge.
 local function buildTeam(app, foe)
   local m, bosses = app.m, app.bosses()
-  local rematch = m.RematchTalk.fighting(foe.trainerId)
+  local G3 = require("src.mods.Gen3Compat")
+  local rematch, leader = m.RematchTalk.fighting(foe.trainerId), m.RematchTalk.leader(foe.trainerId)
+  local written = leader and writeLeader(app, foe, G3)
   m.TrainerLevels.apply(foe, {
-    mode = rematch and m.Scaling.ALL or app.option("levelScaling"),
+    mode = rematch and not leader and m.Scaling.ALL or app.option("levelScaling"),
     scaleFrom = app.option("scaleFrom"),
     bosses = bosses,
     Scaling = m.Scaling,
   })
-  local G3 = require("src.mods.Gen3Compat")
   local ctx = {
+    written = written,
     difficulty = app.option("difficulty"),
     national = app.option("trainerDex") == "national",
     isBoss = function(id, classId) return bosses:isBoss(id, classId) end,
@@ -240,14 +254,26 @@ local function installExp(app)
   end)
 end
 
+-- Has the player beaten the champion?  The flag's number is each game's.
+local function championBeaten()
+  local session = require("src.core.game3.runtime").getSession()
+  local flag = require("src.core.game3.constants").active(session):require("flags", "FLAG_SYS_GAME_CLEAR")
+  local store = require("src.core.game3.scripting.space").getStore()
+  return require("src.core.game3.scripting.flags").getFlag(store, nil, flag) == true
+end
+
 -- REMATCH: a beaten trainer's talk ends in "Battle again?".
 local function installRematch(app)
   local Game3 = app.optionRows and engine("core.Game3")
   if not Game3 then return end
+  local save, Leaders = app.mod.save, app.m.LeaderRematch
   app.m.RematchTalk.install(app.mod, Game3, {
-    on = function() return app.option("rematch") ~= "off" end,
+    value = function() return app.option("rematch") end,
     bosses = app.bosses,
     Rematch = app.m.Rematch,
+    leaderReady = function(id) return championBeaten() and not Leaders.done(save, id) end,
+    leaderTeam = function(id, teams, beaten) return Leaders.team(app.gameData().game(), id, teams, beaten) end,
+    leaderBeaten = function(id) Leaders.won(save, id) end,
   })
 end
 
@@ -277,6 +303,7 @@ local function exportTeams(exports, app)
   exports.National = m.National
   exports.Rematch = m.Rematch
   exports.RematchTalk = m.RematchTalk
+  exports.LeaderRematch = m.LeaderRematch
   exports.WildLevels = m.WildLevels
   exports.wildOptions = app.wildOptions
   exports.LevelCap = m.LevelCap

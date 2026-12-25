@@ -29,4 +29,5 @@
 - LEVEL CAP (ON) stops battle EXP and Rare Candies at the level of the next gym leader's ace (the champion's with eight badges, none after the champion); the CHALLENGE page shows the cap.
 - EXP SHARE pays the whole party: with GEN 6 those that fought get all of a battle's EXP each and the rest half, with REDUCED the rest get a quarter; one line speaks for the rest, and the held Exp. Share does nothing. GAME (the default) is the game's own.
 - EXP RATE (100%, 75%, 50%, 25%) pays that share of a battle's EXP.
-- REMATCH (TRAINERS) lets you fight trainers you have already beaten: talk to one, hear their line, and answer "Battle again?". As often as you like, for the usual money and EXP, with their last team you beat raised towards your level. OFF by default; the leaders, the League, the rival and the evil teams' bosses are not included.
+- REMATCH (TRAINERS) lets you fight trainers you have already beaten: talk to one, hear their line, and answer "Battle again?". As often as you like, for the usual money and EXP, with their last team you beat raised towards your level. OFF by default; the League, the rival and the evil teams' bosses are not included.
+- REMATCH on ALL adds the gym leaders: once you have beaten the champion, each fights again in their gym once a day. Emerald's bring the game's rematch teams; in the other games each has a new team of six.

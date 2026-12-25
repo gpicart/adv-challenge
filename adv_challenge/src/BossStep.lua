@@ -17,6 +17,8 @@
 --   ctx.difficulty            the DIFFICULTY option's value
 --   ctx.isBoss(trainerId, classId), ctx.untouched(trainerId, classId)
 --   ctx.national              is TRAINER DEX on NATIONAL?
+--   ctx.written               a leader's rematch: its team is written already
+--                             (src/LeaderRematch.lua), so 1 and 2 are skipped
 --   ctx.data                  src/GameData.lua's table (or a test's)
 local Difficulty = require((...):gsub("BossStep$", "Difficulty"))
 local Teams = require((...):gsub("BossStep$", "Teams"))
@@ -33,9 +35,11 @@ local function writeTeam(trainerId, party, difficulty, ctx)
   local env = { game = data.game(), evolutions = data.evolutions, evolvesAt = data.evolvesAt,
     build = data.build }
   local own = ctx.national and National.own(party, data)
-  Teams.apply(trainerId, party, env)
-  Teams.fill(trainerId, party, env, difficulty ~= Difficulty.ULTRA)
-  Teams.swap(trainerId, party, env)
+  if not ctx.written then
+    Teams.apply(trainerId, party, env)
+    Teams.fill(trainerId, party, env, difficulty ~= Difficulty.ULTRA)
+    Teams.swap(trainerId, party, env)
+  end
   if ctx.national then
     National.apply(trainerId, party, own,
       { game = data.game(), badges = data.badges(), data = data, tableOf = Teams.tableOf })

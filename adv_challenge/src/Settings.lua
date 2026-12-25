@@ -32,7 +32,7 @@ Settings.ROWS = {
   { key = "expRate", label = "EXP RATE",
     values = { { "100", "100%" }, { "75", "75%" }, { "50", "50%" }, { "25", "25%" } } },
   { key = "rematch", label = "REMATCH",
-    values = { { "off", "OFF" }, { "trainers", "TRAINERS" } } },
+    values = { { "off", "OFF" }, { "trainers", "TRAINERS" }, { "all", "ALL" } } },
 }
 
 -- The save bucket's keys are prefixed, so later parts of the mod can keep
