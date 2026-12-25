@@ -10,9 +10,13 @@
   "category": "GAMEPLAY",
   "games": ["gen3"],
   "priority": 100,
-  "dependencies": ["adv_scaling@>=0.2.0#gpicart/adv-challenge", "adv_exp@>=0.2.0#gpicart/adv-challenge"],
-  "optional_dependencies": ["adv_moves"],
+  "dependencies": [
+    "adv_difficulty@>=0.2.0#gpicart/adv-challenge",
+    "adv_scaling@>=0.2.0#gpicart/adv-challenge",
+    "adv_exp@>=0.2.0#gpicart/adv-challenge"
+  ],
+  "optional_dependencies": [],
   "conflicts": [],
-  "permissions": ["engine_internals"],
-  "description": "A harder game for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen): a trainer AI that plays better and the Hard and Ultra difficulties, picked per save on the CHALLENGE page of OPTIONS. It needs Advance Scaling and Advance Exp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+  "permissions": [],
+  "description": "A harder game for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen). This is the pack: it brings Advance Difficulty (a trainer AI that plays better, Hard and Ultra), Advance Scaling (levels that follow yours, rematches) and Advance Exp (experience, level cap), which also work alone. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
 }

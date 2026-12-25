@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Advance Challenge comes in parts: LEVEL SCALING, WILD SCALING, SCALE FROM and REMATCH are Advance Scaling, and LEVEL CAP, EXP SHARE and EXP RATE are Advance Exp. Each works alone, and Advance Challenge asks for both. Their options stay on the CHALLENGE page. In a save of an earlier test build those seven go back to their defaults, and a leader already beaten today can be fought again.
+- Advance Challenge is a pack of three mods that also work alone: Advance Difficulty (TRAINER AI, DIFFICULTY, TRAINER DEX), Advance Scaling (LEVEL SCALING, WILD SCALING, SCALE FROM, REMATCH) and Advance Exp (LEVEL CAP, EXP SHARE, EXP RATE). Their options stay on the CHALLENGE page. In a save of an earlier test build they go back to their defaults, and a leader already beaten that day can be fought again.
 - OPTIONS has a CHALLENGE page (TRAINER AI, DIFFICULTY, TRAINER DEX, LEVEL SCALING, WILD SCALING, SCALE FROM, LEVEL CAP, EXP SHARE, EXP RATE, REMATCH), kept per save.
 - TRAINER AI works: IMPROVED (the default) gives every trainer the AI scripts the game keeps for its leaders (avoid useless moves, go for the knock-out, weigh what a move does); SHARP adds set-up on the first turn; HARD and ULTRA play SHARP. Wild battles, the Battle Frontier, the Trainer Hill and Tower, link battles and tutorials keep the game's AI.
 - SHARP switches like a player: out of a Pokemon the player's faster Pokemon is about to knock out, or one whose attacks barely scratch it, into a bench Pokemon that takes the hit well; and after a knock-out it sends the Pokemon with the best trade (damage dealt against damage taken), not only the best type match.

@@ -48,7 +48,7 @@ return function(game)
     if not check(untilTrue(function() return game.phase == "boot" and game.boot end), "boot reached") then return end
 
     local exports = dofile(os.getenv("ADV_MODS_ROOT") .. "/shared/tests/pack.lua")(game)
-    if not check(exports ~= nil and exports.option ~= nil, "adv_challenge loaded, exports reachable") then return end
+    if not check(exports ~= nil and exports.option ~= nil, "the pack's mods loaded, exports reachable") then return end
 
     if PHASE == "2" then
       game:_handleBootAction({ action = "continue" })

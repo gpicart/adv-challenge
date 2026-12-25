@@ -1,7 +1,7 @@
 -- Driver: every ordinary trainer's team as the battle gets it, on a real
 -- boot (tools/driver.sh):
 --
---   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_challenge/tests/drivers/ordinary_report.lua
+--   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_difficulty/tests/drivers/ordinary_report.lua
 --
 -- At NORMAL, and at HARD and ULTRA with 0, 1, 4 and 8 badges, each team is
 -- built where the engine builds it (Trainers.foeFromId) and written to
@@ -248,7 +248,7 @@ return function(game)
   local ok, err = xpcall(function()
     local Runtime = require("src.core.game3.runtime")
     local ex = boot(game, U, Runtime)
-    if check(ex and ex.zones, "adv_challenge exports") then report(ex, game, U, Runtime) end
+    if check(ex and ex.zones, "adv_difficulty exports") then report(ex, game, U, Runtime) end
   end, debug.traceback)
   if not ok then check(false, "driver error: " .. tostring(err)) end
   print(("%s: %d/%d checks passed"):format(VERSION, checks - fails, checks))

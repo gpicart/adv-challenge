@@ -1,7 +1,7 @@
 -- Moves that would do nothing (src/Spent.lua): run from the repository's
--- root with luajit adv_challenge/tests/spent_test.lua.
+-- root with luajit adv_difficulty/tests/spent_test.lua.
 package.path = "./?.lua;" .. package.path
-local Spent = require("adv_challenge.src.Spent")
+local Spent = require("adv_difficulty.src.Spent")
 
 local failures, checks = 0, 0
 local function check(cond, msg)

@@ -1,9 +1,9 @@
 -- TRAINER AI's script flags (src/AiFlags.lua) against the engine's own AI
 -- bits and Ai.battleStart (.upstream/src/core/game3/battle/): run from the
--- repository's root with luajit adv_challenge/tests/ai_flags_test.lua.
+-- repository's root with luajit adv_difficulty/tests/ai_flags_test.lua.
 local ENGINE = os.getenv("ENGINE") or ".upstream"
 package.path = "./?.lua;" .. ENGINE .. "/?.lua;" .. ENGINE .. "/?/init.lua;" .. package.path
-local AiFlags = require("adv_challenge.src.AiFlags")
+local AiFlags = require("adv_difficulty.src.AiFlags")
 local BattleProfile = require("src.core.game3.battle.profile")
 local EngineAi = require("src.core.game3.battle.ai")
 
@@ -81,7 +81,7 @@ fakeAi.battleStart(trainer({ aiFlags = 1 }))
 check(seen == 1, "second install's options read: GAME")
 
 -- The first-turn count (src/TurnCount.lua) on the engine's own command.
-local TurnCount = require("adv_challenge.src.TurnCount")
+local TurnCount = require("adv_difficulty.src.TurnCount")
 local AiCmds = require("src.core.game3.battle.ai_cmds")
 check(TurnCount.install(AiCmds), "turn count fix installed")
 check(TurnCount.install(AiCmds), "a second install is harmless")

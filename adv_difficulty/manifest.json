@@ -1,0 +1,18 @@
+{
+  "id": "adv_difficulty",
+  "name": "Advance Difficulty",
+  "version": "0.2.0",
+  "github": "gpicart/adv-challenge",
+  "api": 3,
+  "game_version": ">=0.4.20",
+  "entry": "main.lua",
+  "profile": "content",
+  "category": "GAMEPLAY",
+  "games": ["gen3"],
+  "priority": 100,
+  "dependencies": [],
+  "optional_dependencies": ["adv_moves", "adv_scaling"],
+  "conflicts": ["adv_challenge@<0.2.0"],
+  "permissions": ["engine_internals"],
+  "description": "Trainers who play better, and the Hard and Ultra difficulties: trained bosses with teams of their own, better moves, items and Pokemon of every region, for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen). Set per save on the CHALLENGE page of OPTIONS. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+}

@@ -1,11 +1,11 @@
 -- The AI script command fixes (src/ScriptFixes.lua), SHARP's screens and
 -- drops by moves (src/Screens.lua) and its heal rule (src/Heals.lua): run
--- from the repository's root with luajit adv_challenge/tests/ai_layers_test.lua.
+-- from the repository's root with luajit adv_difficulty/tests/ai_layers_test.lua.
 local ENGINE = os.getenv("ENGINE") or ".upstream"
 package.path = "./?.lua;" .. ENGINE .. "/?.lua;" .. ENGINE .. "/?/init.lua;" .. package.path
-local ScriptFixes = require("adv_challenge.src.ScriptFixes")
-local Screens = require("adv_challenge.src.Screens")
-local Heals = require("adv_challenge.src.Heals")
+local ScriptFixes = require("adv_difficulty.src.ScriptFixes")
+local Screens = require("adv_difficulty.src.Screens")
+local Heals = require("adv_difficulty.src.Heals")
 
 local failures, checks = 0, 0
 local function check(cond, msg)

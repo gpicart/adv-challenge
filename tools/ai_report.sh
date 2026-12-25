@@ -41,7 +41,7 @@ done
 if [ "$RUN" = 1 ]; then
   log="$(mktemp)"
   VERSION="$GAME" AUDIT_OUT="$OUT" AUDIT_AI="$AI" AUDIT_ONLY="$ONLY" AUDIT_LIMIT="$LIMIT" DRIVER_SEED="$SEED" \
-    DRIVER_MODS="adv_challenge adv_scaling adv_exp" "$ROOT/tools/driver.sh" "$ROOT/tools/ai_audit.lua" >"$log" 2>&1 || true
+    DRIVER_MODS="adv_difficulty adv_scaling adv_exp" "$ROOT/tools/driver.sh" "$ROOT/tools/ai_audit.lua" >"$log" 2>&1 || true
   grep -E "\[ai_audit\] (mods|trainers|stats|PASS|FAIL|ERROR)" "$log" || { tail -20 "$log"; rm -f "$log"; exit 1; }
   if ! grep -q "\[ai_audit\] PASS" "$log"; then rm -f "$log"; exit 1; fi
   rm -f "$log"

@@ -1,7 +1,7 @@
 -- What the bosses hold (src/BossItems.lua): run from the repository's root
--- with luajit adv_challenge/tests/boss_items_test.lua.
+-- with luajit adv_difficulty/tests/boss_items_test.lua.
 package.path = "./?.lua;" .. package.path
-local BossItems = require("adv_challenge.src.BossItems")
+local BossItems = require("adv_difficulty.src.BossItems")
 
 local failures, checks = 0, 0
 local function check(cond, msg)

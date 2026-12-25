@@ -462,7 +462,7 @@ local function playLevel(run, level, first)
   end
 end
 
--- adv_challenge's own counters for the level, when it is installed.
+-- adv_difficulty's own counters for the level, when it is installed.
 local function sayStats(challenge, level)
   local function stats(name) return challenge and challenge[name] and challenge[name]() end
   local sw, hs, sc = stats("switchStats"), stats("healStats"), stats("screenStats")
@@ -516,7 +516,7 @@ local function audit(game)
   say("trainers %d, levels %s, seed %d", run.trainers, table.concat(config.levels, ","), config.seed)
   for i, level in ipairs(config.levels) do
     if not setLevel(challenge, level) then
-      error("TRAINER AI " .. level .. " can't be set (is adv_challenge installed?)")
+      error("TRAINER AI " .. level .. " can't be set (is adv_difficulty installed?)")
     end
     resetStats(challenge)
     playLevel(run, level, i == 1)

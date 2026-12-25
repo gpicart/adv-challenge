@@ -1,7 +1,7 @@
 -- Move categories at battle time (src/Categories.lua): run from the
--- repository's root with luajit adv_challenge/tests/categories_test.lua.
+-- repository's root with luajit adv_difficulty/tests/categories_test.lua.
 package.path = "./?.lua;" .. package.path
-local Categories = require("adv_challenge.src.Categories")
+local Categories = require("adv_difficulty.src.Categories")
 
 local failures, checks = 0, 0
 local function check(cond, msg)

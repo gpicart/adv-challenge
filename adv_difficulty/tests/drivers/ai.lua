@@ -1,6 +1,6 @@
 -- Driver: TRAINER AI in real battles (tools/driver.sh).
 --
---   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_challenge/tests/drivers/ai.lua
+--   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_difficulty/tests/drivers/ai.lua
 --
 -- Starts a new game, then the same ordinary trainer (one the ROM gives only
 -- CHECK_BAD_MOVE) at GAME, IMPROVED, SHARP and on HARD, and checks the flags
@@ -29,7 +29,7 @@ return function(game)
     local Runtime = require("src.core.game3.runtime")
     if not check(untilTrue(function() return game.phase == "boot" and game.boot end), "boot reached") then return end
     local exports = dofile(os.getenv("ADV_MODS_ROOT") .. "/shared/tests/pack.lua")(game)
-    if not check(exports ~= nil and exports.setOption ~= nil, "adv_challenge loaded") then return end
+    if not check(exports ~= nil and exports.setOption ~= nil, "adv_difficulty loaded") then return end
     game:_handleBootAction({ action = "new_game", name = "MAY", gender = 1 })
     if not check(untilTrue(function() return Runtime.getSession() and game.phase == "field" end),
       "field reached") then return end

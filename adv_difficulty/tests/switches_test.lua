@@ -1,7 +1,7 @@
 -- SHARP's switches (src/Switches.lua) on stand-in engine pieces: run from
--- the repository's root with luajit adv_challenge/tests/switches_test.lua.
+-- the repository's root with luajit adv_difficulty/tests/switches_test.lua.
 package.path = "./?.lua;" .. package.path
-local Switches = require("adv_challenge.src.Switches")
+local Switches = require("adv_difficulty.src.Switches")
 
 local failures, checks = 0, 0
 local function check(cond, msg)

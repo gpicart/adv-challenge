@@ -3,7 +3,7 @@
 -- answers it.
 --
 --   local exports = dofile(os.getenv("ADV_MODS_ROOT") .. "/shared/tests/pack.lua")(game)
-local IDS = { "adv_exp", "adv_scaling", "adv_challenge" }
+local IDS = { "adv_exp", "adv_scaling", "adv_difficulty" }
 
 return function(game)
   local there = {}
