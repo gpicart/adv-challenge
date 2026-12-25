@@ -18,7 +18,7 @@
 -- a leader's rematch with a team of src/teams/leaders.lua.
 
 local MODULES = { "Scaling", "TrainerLevels", "WildLevels", "Rematch", "RematchTalk", "LeaderRematch" }
-local SHARED = { "Engine", "OptionsPage", "Bosses", "SpeciesData", "GameData", "FoeParty", "FoeSteps" }
+local SHARED = { "Engine", "OptionsPage", "Bosses", "SpeciesData", "GameData", "SplitMod", "FoeParty", "FoeSteps" }
 
 -- One of the engine's modules, nil when it is not there (off a Gen 3 boot).
 local engine
@@ -41,7 +41,7 @@ local function newApp(mod)
   local app = { mod = mod, m = m, optionRows = engine("ui.game3.option_rows"), bosses = m.Bosses.finder() }
   function app.option(key) return m.Settings.get(mod.save, key) end
   function app.gameData()
-    if not data and app.optionRows then data = m.GameData.new(mod.find) end
+    if not data and app.optionRows then data = m.GameData.new(m.SplitMod.new(mod.find)) end
     return data
   end
   return app

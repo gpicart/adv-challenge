@@ -36,7 +36,7 @@ local MODULES = {
   "Screens", "Weather", "Spent", "NewMovesAi", "Finish", "Categories",
   "Sets", "Extras", "OrdinaryItems", "OrdinaryStep", "Zones", "National", "Foreign",
 }
-local SHARED = { "Engine", "OptionsPage", "Bosses", "Evolution", "SpeciesData", "GameData", "FoeSteps" }
+local SHARED = { "Engine", "OptionsPage", "Bosses", "Evolution", "SpeciesData", "GameData", "SplitMod", "FoeSteps" }
 -- The bosses' written teams, one table for each (src/teams/).
 local TEAM_TABLES = { "emerald", "rs", "frlg" }
 
@@ -87,7 +87,7 @@ local function installAi(app)
   local ModBattle = engine("core.game3.battle.mod_registries")
   if ModBattle then
     m.Spent.install(ModBattle, raisedFor, m.Spent.env(m.Switches.note, m.Switches.shownMoves))
-    local categories = m.Categories.new(mod.find)
+    local categories = m.Categories.new(m.SplitMod.new(mod.find))
     m.Screens.install(ModBattle, sharpFor,
       m.Screens.env(categories.of, categories.splitOn, m.Switches.threatMoves))
     local weatherEnv = m.Weather.env(m.Switches)
@@ -122,7 +122,7 @@ local function addGameLookups(app)
   local m, data = app.m, nil
   app.bosses = m.Bosses.finder()
   function app.gameData()
-    if not data and app.optionRows then data = m.GameData.new(app.mod.find) end
+    if not data and app.optionRows then data = m.GameData.new(m.SplitMod.new(app.mod.find)) end
     return data
   end
   addZones(app)

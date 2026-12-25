@@ -295,7 +295,7 @@ return function(game)
       check(bad == 0, difficulty .. ": untouched battles keep the ROM's team and bag")
     end
     f:close()
-    local Moves = game.mods.exports.adv_moves
+    local Moves = game.mods.exports.adv_movesets or game.mods.exports.adv_moves
     print(("[info] %d boss Pokemon with a new move"):format(withNew))
     local on = Moves ~= nil and Moves.newMoves ~= nil and Moves.newMoves()
     check((withNew > 0) == on, "new moves with adv_moves and its NEW MOVES on, and only then")

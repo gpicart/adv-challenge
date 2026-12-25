@@ -108,6 +108,7 @@ return function(game)
     session.party = {}
     Party.giveMon(session, Pokemon.speciesFromName("RATTATA") or 19, cap - 1)
     mon = session.party[1]
+    mon.moves[1] = 33 -- Tackle: A alone wins, whatever the level-up list says
     local growth = Experience.growthRate(mon)
     local capExp = Experience.expForLevel(growth, cap)
     mon.exp = capExp - 5

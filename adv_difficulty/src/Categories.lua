@@ -1,5 +1,5 @@
--- Move categories at battle time: Advance Moves' (its split, its new moves
--- and types) when it is there, else the type's, as Gen 3 has it.
+-- Move categories at battle time: Advance Split's when it is there, else
+-- the type's, as Gen 3 has it.
 local Categories = {}
 
 -- By the engine's own tables; nil when they are not there.
@@ -12,28 +12,14 @@ local function byType(moveNum)
   return Types.isPhysical(m.type) and "physical" or "special"
 end
 
--- `find(id)`: the mod API's mod.find.  Answers
+-- `split`: src/shared/SplitMod.lua's.  Answers
 --   of(moveNum)   "physical", "special" or "status"
---   splitOn()     whether Advance Moves' split plays
-function Categories.new(find)
-  local function advMoves()
-    local found = type(find) == "function" and find("adv_moves")
-    return type(found) == "table" and found.exports or nil
-  end
-  local self = {}
-  function self.splitOn()
-    local ex = advMoves()
-    return ex ~= nil and type(ex.enabled) == "function" and ex.enabled() == true
-  end
-  function self.of(moveNum)
-    local ex = advMoves()
-    if ex and type(ex.category) == "function" then
-      local ok, category = pcall(ex.category, moveNum)
-      if ok and category then return category end
-    end
-    return byType(moveNum)
-  end
-  return self
+--   splitOn()     whether Advance Split plays
+function Categories.new(split)
+  return {
+    of = function(moveNum) return split.category(moveNum) or byType(moveNum) end,
+    splitOn = split.on,
+  }
 end
 
 return Categories
