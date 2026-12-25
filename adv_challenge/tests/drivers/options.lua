@@ -5,9 +5,9 @@
 --   ADV_PHASE=2 VERSION=... tools/driver.sh adv_challenge/tests/drivers/options.lua
 --
 -- Phase 1 starts a new game, opens OPTIONS, finds the CHALLENGE row after
--- BATTLE OPTIONS, opens its page, checks the eight rows and their defaults,
+-- BATTLE OPTIONS, opens its page, checks the ten rows and their defaults,
 -- sets DIFFICULTY to HARD, SCALE FROM to PARTY+BOX, LEVEL CAP to ON
--- (shown with its level), EXP SHARE to REDUCED and EXP RATE to 50% with
+-- (shown with its level), EXP SHARE to REDUCED, EXP RATE to 50% and REMATCH to TRAINERS with
 -- the pad, closes and saves.  Phase 2 continues that save and checks
 -- those values came back and the rest kept their defaults.  Screenshots go to SHOT_DIR.  Prints
 -- PASS/FAIL lines and quits with the count.
@@ -75,6 +75,7 @@ return function(game)
       check(exports.option("levelCap") == "on", "LEVEL CAP came back ON")
       check(exports.option("expShare") == "reduced", "EXP SHARE came back REDUCED")
       check(exports.option("expRate") == "50", "EXP RATE came back 50%")
+      check(exports.option("rematch") == "trainers", "REMATCH came back TRAINERS")
     else
       check(exports.option("difficulty") == "normal", "a new game starts on NORMAL")
     end
@@ -103,7 +104,7 @@ return function(game)
     check(at ~= nil and battleAt ~= nil and at == battleAt + 1, "CHALLENGE row right after BATTLE OPTIONS")
     if not at then return end
     check(top.rows[at].label == "CHALLENGE", "row label CHALLENGE")
-    check(top.rows[at].value and top.rows[at].value({ game = game }) == "9 OPTIONS", "row shows 9 OPTIONS")
+    check(top.rows[at].value and top.rows[at].value({ game = game }) == "10 OPTIONS", "row shows 10 OPTIONS")
     for _ = 1, 40 do
       if top.index == at then break end
       press(top.index < at and "down" or "up")
@@ -113,17 +114,17 @@ return function(game)
     press("a")
     wait(6)
     local p = page()
-    if not check(p ~= top and #p.rows == 9, "A opens a page of nine rows") then return end
+    if not check(p ~= top and #p.rows == 10, "A opens a page of ten rows") then return end
     local labels = {}
     for _, row in ipairs(p.rows) do labels[#labels + 1] = row.label end
     check(table.concat(labels, ",") ==
-      "TRAINER AI,DIFFICULTY,TRAINER DEX,LEVEL SCALING,WILD SCALING,SCALE FROM,LEVEL CAP,EXP SHARE,EXP RATE",
+      "TRAINER AI,DIFFICULTY,TRAINER DEX,LEVEL SCALING,WILD SCALING,SCALE FROM,LEVEL CAP,EXP SHARE,EXP RATE,REMATCH",
       "rows: " .. table.concat(labels, ","))
     local values = {}
     for _, row in ipairs(p.rows) do values[#values + 1] = row.value and row.value({ game = game }) or "?" end
     local capText = "ON LV " .. tostring(exports.levelCap())
-    local want = PHASE == "2" and ("IMPROVED,HARD,NATIONAL,OFF,OFF,PARTY+BOX," .. capText .. ",REDUCED,50%")
-      or "IMPROVED,NORMAL,REGIONAL,OFF,OFF,PARTY,OFF,GAME,100%"
+    local want = PHASE == "2" and ("IMPROVED,HARD,NATIONAL,OFF,OFF,PARTY+BOX," .. capText .. ",REDUCED,50%,TRAINERS")
+      or "IMPROVED,NORMAL,REGIONAL,OFF,OFF,PARTY,OFF,GAME,100%,OFF"
     check(table.concat(values, ",") == want, "values shown: " .. table.concat(values, ","))
     shot("phase" .. PHASE .. "-2-page")
 
@@ -151,6 +152,9 @@ return function(game)
       press("right")
       press("right")
       check(exports.option("expRate") == "50", "RIGHT twice on EXP RATE sets 50%")
+      press("down")
+      press("right")
+      check(exports.option("rematch") == "trainers", "RIGHT on REMATCH sets TRAINERS")
       shot("phase1-4-exp")
       press("b")
       press("b")

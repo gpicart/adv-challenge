@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- OPTIONS has a CHALLENGE page (TRAINER AI, DIFFICULTY, TRAINER DEX, LEVEL SCALING, WILD SCALING, SCALE FROM, LEVEL CAP, EXP SHARE, EXP RATE), kept per save.
+- OPTIONS has a CHALLENGE page (TRAINER AI, DIFFICULTY, TRAINER DEX, LEVEL SCALING, WILD SCALING, SCALE FROM, LEVEL CAP, EXP SHARE, EXP RATE, REMATCH), kept per save.
 - TRAINER AI works: IMPROVED (the default) gives every trainer the AI scripts the game keeps for its leaders (avoid useless moves, go for the knock-out, weigh what a move does); SHARP adds set-up on the first turn; HARD and ULTRA play SHARP. Wild battles, the Battle Frontier, the Trainer Hill and Tower, link battles and tutorials keep the game's AI.
 - SHARP switches like a player: out of a Pokemon the player's faster Pokemon is about to knock out, or one whose attacks barely scratch it, into a bench Pokemon that takes the hit well; and after a knock-out it sends the Pokemon with the best trade (damage dealt against damage taken), not only the best type match.
 - The game's AI rules for the first turn of a battle (set-up moves, Baton Pass and a few others) now fire in single battles: the engine counted that turn as the second.
@@ -29,3 +29,4 @@
 - LEVEL CAP (ON) stops battle EXP and Rare Candies at the level of the next gym leader's ace (the champion's with eight badges, none after the champion); the CHALLENGE page shows the cap.
 - EXP SHARE pays the whole party: with GEN 6 those that fought get all of a battle's EXP each and the rest half, with REDUCED the rest get a quarter; one line speaks for the rest, and the held Exp. Share does nothing. GAME (the default) is the game's own.
 - EXP RATE (100%, 75%, 50%, 25%) pays that share of a battle's EXP.
+- REMATCH (TRAINERS) lets you fight trainers you have already beaten: talk to one, hear their line, and answer "Battle again?". As often as you like, for the usual money and EXP, with their last team you beat raised towards your level. OFF by default; the leaders, the League, the rival and the evil teams' bosses are not included.

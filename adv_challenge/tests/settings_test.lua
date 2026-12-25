@@ -19,11 +19,11 @@ local function bucket()
   }
 end
 
--- The nine rows, in the page's order, with the plan's labels.
+-- The ten rows, in the page's order, with the plan's labels.
 local labels = {}
 for _, row in ipairs(Settings.ROWS) do labels[#labels + 1] = row.label end
 check(table.concat(labels, ",") ==
-  "TRAINER AI,DIFFICULTY,TRAINER DEX,LEVEL SCALING,WILD SCALING,SCALE FROM,LEVEL CAP,EXP SHARE,EXP RATE",
+  "TRAINER AI,DIFFICULTY,TRAINER DEX,LEVEL SCALING,WILD SCALING,SCALE FROM,LEVEL CAP,EXP SHARE,EXP RATE,REMATCH",
   "rows in order: " .. table.concat(labels, ","))
 
 -- Defaults: IMPROVED, and the rest as the ROM plays.
@@ -36,6 +36,7 @@ check(all.levelScaling == "off", "LEVEL SCALING defaults to OFF")
 check(all.levelCap == "off", "LEVEL CAP defaults to OFF")
 check(all.expShare == "game", "EXP SHARE defaults to GAME")
 check(all.expRate == "100", "EXP RATE defaults to 100%")
+check(all.rematch == "off", "REMATCH defaults to OFF")
 check(all.wildScaling == "off", "WILD SCALING defaults to OFF")
 check(all.scaleFrom == "party", "SCALE FROM defaults to PARTY")
 check(next(s.data) == nil, "reading never writes the save")
