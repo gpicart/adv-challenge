@@ -1,0 +1,13 @@
+{
+  "id": "adv_exp",
+  "title": "Advance Exp",
+  "author": "gpicart",
+  "summary": "Who a battle's experience goes to and how much of it, and a level cap at the next gym leader's ace, for Gen 3. Set per save.",
+  "categories": ["GAMEPLAY", "BALANCE"],
+  "tags": ["gen3", "exp share", "exp rate", "level cap"],
+  "repo": "https://github.com/gpicart/adv-challenge",
+  "github": "gpicart/adv-challenge",
+  "automatic_version_check": true,
+  "games": ["gen3"],
+  "license": "GPL-3.0-only with Section 7 terms"
+}
