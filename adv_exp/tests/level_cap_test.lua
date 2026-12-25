@@ -1,7 +1,7 @@
 -- LEVEL CAP's rules (src/LevelCap.lua, its pure part): run from the
--- repository's root with luajit adv_challenge/tests/level_cap_test.lua.
+-- repository's root with luajit adv_exp/tests/level_cap_test.lua.
 package.path = "./?.lua;" .. package.path
-local LevelCap = require("adv_challenge.src.LevelCap")
+local LevelCap = require("adv_exp.src.LevelCap")
 
 local failures, checks = 0, 0
 local function check(cond, msg)

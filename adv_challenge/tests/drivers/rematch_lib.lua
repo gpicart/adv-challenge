@@ -38,7 +38,7 @@ function D.start()
   if not D.check(D.untilTrue(function() return game.phase == "boot" and game.boot end), "boot reached") then
     return false
   end
-  D.exports = game.mods.exports.adv_challenge
+  D.exports = dofile(os.getenv("ADV_MODS_ROOT") .. "/shared/tests/pack.lua")(game)
   game:_handleBootAction({ action = "new_game", name = "MAY", gender = 1 })
   if not D.check(D.untilTrue(function() return Runtime.getSession() and game.phase == "field" end),
     "field reached") then return false end

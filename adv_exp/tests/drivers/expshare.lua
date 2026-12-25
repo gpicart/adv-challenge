@@ -1,6 +1,6 @@
 -- Driver: EXP SHARE and EXP RATE on the real game (tools/driver.sh):
 --
---   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_challenge/tests/drivers/expshare.lua
+--   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_exp/tests/drivers/expshare.lua
 --
 -- Starts a new game and pays awards through the engine's own awardFoe
 -- (one and two fighters, wild and trainer, singles and doubles, a held
@@ -174,8 +174,8 @@ return function(game)
   local ok, err = xpcall(function()
     local Runtime = require("src.core.game3.runtime")
     if not check(untilTrue(function() return game.phase == "boot" and game.boot end), "boot reached") then return end
-    local exports = game.mods and game.mods.exports and game.mods.exports.adv_challenge
-    if not check(exports ~= nil, "adv_challenge loaded") then return end
+    local exports = dofile(os.getenv("ADV_MODS_ROOT") .. "/shared/tests/pack.lua")(game)
+    if not check(exports ~= nil, "adv_exp loaded") then return end
     game:_handleBootAction({ action = "new_game", name = "MAY", gender = 1 })
     if not check(untilTrue(function() return Runtime.getSession() and game.phase == "field" end),
       "field reached") then return end

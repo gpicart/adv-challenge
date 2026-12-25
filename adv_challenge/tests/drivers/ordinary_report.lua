@@ -53,7 +53,7 @@ local function boot(game, U, Runtime)
     return
   end
   U.wait(60)
-  return game.mods.exports.adv_challenge
+  return dofile(os.getenv("ADV_MODS_ROOT") .. "/shared/tests/pack.lua")(game)
 end
 
 local function setBadges(n, Runtime)

@@ -1,27 +1,19 @@
--- The options and their save bucket (src/Settings.lua): run from the
--- repository's root with luajit adv_challenge/tests/settings_test.lua.
+-- The options and their save bucket (shared/Settings.lua): run from the
+-- repository's root with luajit shared/tests/settings_test.lua.
 package.path = "./?.lua;" .. package.path
-local Settings = require("adv_challenge.src.Settings")
+local Mods = require("shared.tests.mods")
+local Settings = require("shared.Settings").new(Mods.rows())
 
-local failures, checks = 0, 0
-local function check(cond, msg)
-  checks = checks + 1
-  if not cond then failures = failures + 1; print("FAIL " .. msg) end
-end
-
--- A save bucket as mod.save gives it.
-local function bucket()
-  local data = {}
-  return {
-    data = data,
-    get = function(_, key, default) local v = data[key]; if v == nil then return default end; return v end,
-    set = function(_, key, value) data[key] = value end,
-  }
-end
+local Kit = require("shared.tests.kit")
+local t = Kit.new()
+local check, bucket = t.check, Kit.bucket
 
 -- The ten rows, in the page's order, with the plan's labels.
 local labels = {}
-for _, row in ipairs(Settings.ROWS) do labels[#labels + 1] = row.label end
+for i, row in ipairs(Settings.ROWS) do
+  labels[i] = row.label
+  check(row.place == i, row.key .. " has the place " .. i)
+end
 check(table.concat(labels, ",") ==
   "TRAINER AI,DIFFICULTY,TRAINER DEX,LEVEL SCALING,WILD SCALING,SCALE FROM,LEVEL CAP,EXP SHARE,EXP RATE,REMATCH",
   "rows in order: " .. table.concat(labels, ","))
@@ -83,5 +75,11 @@ check(Settings.get(nil, "levelScaling") == "off", "no save: defaults")
 check(not pcall(Settings.get, s, "nope"), "unknown key refused")
 check(not pcall(Settings.set, s, "difficulty", "nightmare"), "unknown value refused")
 
-print(("%d/%d checks passed"):format(checks - failures, checks))
-os.exit(failures == 0 and 0 or 1)
+-- What another mod reads.
+local exports, own = {}, bucket()
+Settings.export(exports, own)
+exports.setOption("rematch", "all")
+check(exports.option("rematch") == "all" and exports.options().rematch == "all" and own.data["option.rematch"] == "all",
+  "set and read through the exports")
+
+t.finish()

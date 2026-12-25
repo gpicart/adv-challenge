@@ -1,10 +1,9 @@
 -- Advance Challenge: a better trainer AI, level scaling and the Hard and
 -- Ultra difficulties for the Gen 3 games (docs/dev/challenge-plan.md).
 --
---   * the ten options (TRAINER AI, DIFFICULTY, TRAINER DEX, LEVEL SCALING, WILD
---     SCALING, SCALE FROM, LEVEL CAP, EXP SHARE, EXP RATE, REMATCH) on a CHALLENGE
---     page of the game's OPTIONS screen (src/OptionsPage.lua), their values kept per save in the
---     mod's save bucket (src/Settings.lua);
+--   * its options (src/Options.lua) on the CHALLENGE page of the game's
+--     OPTIONS screen (src/shared/OptionsPage.lua), their values kept per
+--     save in the mod's save bucket (src/shared/Settings.lua);
 --   * LEVEL SCALING raises a ROM trainer's team where the engine builds it
 --     and evolves it on the way (src/Scaling.lua, src/TrainerLevels.lua),
 --     before the difficulty works on it;
@@ -27,24 +26,21 @@
 --     switches under threat and a better pick after a knock-out
 --     (src/Switches.lua), no wasted heal (src/Heals.lua), and screens and
 --     stat drops judged by the moves (src/Screens.lua);
---   * LEVEL CAP stops battle EXP and Rare Candies at the next leader's
---     ace (src/LevelCap.lua);
---   * EXP SHARE pays the whole party (src/ExpShare.lua) and EXP RATE a
---     share of what a battle gives (src/ExpRate.lua);
 --   * REMATCH lets trainers already beaten fight again when talked to
 --     (src/Rematch.lua, src/RematchTalk.lua), and the gym leaders once a
 --     day after the champion (src/LeaderRematch.lua).
 -- Who is a boss: src/Bosses.lua.  A move's category: src/Categories.lua.
+-- EXP SHARE, EXP RATE and LEVEL CAP are Advance Exp's (adv_exp/), which it
+-- asks for: the mod is being split (docs/dev/split-plan.md).
 --
 -- Other mods read the options through
 -- `mod.find("adv_challenge").exports.option(key)`.
 
 local MODULES = {
-  "Settings", "OptionsPage", "Bosses", "Scaling", "TrainerLevels", "BossStep", "Difficulty", "BossItems", "BossBag",
+  "Bosses", "Scaling", "TrainerLevels", "BossStep", "Difficulty", "BossItems", "BossBag",
   "Teams", "NewMoves", "Known", "Upgrade",
   "Legal", "GameData", "WildLevels", "AiFlags", "TurnCount", "ScriptFixes", "Field", "Switches", "Heals",
-  "Screens", "Weather", "Spent", "NewMovesAi", "Finish", "Categories", "LevelCap", "ExpShare",
-  "ExpRate",
+  "Screens", "Weather", "Spent", "NewMovesAi", "Finish", "Categories",
   "FoeParty", "Sets", "Extras", "OrdinaryItems", "OrdinaryStep", "Zones", "National", "Foreign",
   "Rematch", "RematchTalk", "LeaderRematch",
 }
@@ -55,43 +51,24 @@ local TEAM_TABLES = { "emerald", "rs", "frlg" }
 local function loadModules(src)
   local m = {}
   for _, name in ipairs(MODULES) do m[name] = require(src .. name) end
+  m.Settings = require(src .. "shared.Settings").new(require(src .. "Options"))
+  m.Engine, m.OptionsPage = require(src .. "shared.Engine"), require(src .. "shared.OptionsPage")
   for _, name in ipairs(TEAM_TABLES) do m.Teams.register(name, require(src .. "teams." .. name)) end
   m.Switches.Heals, m.Switches.Field = m.Heals, m.Field
   return m
 end
 
 -- One of the engine's modules, nil when it is not there (off a Gen 3 boot).
-local function engine(name)
-  local ok, module = pcall(require, "src." .. name)
-  return ok and module or nil
-end
+local engine
 
 -- What the steps below share: `mod`, the modules `m`, the engine's OPTIONS
--- page table `optionRows` (only there on a Gen 3 boot), `option(key)` and
--- `levelCapOn()`.
+-- page table `optionRows` (only there on a Gen 3 boot) and `option(key)`.
 local function newApp(mod)
   local m = loadModules(mod.path:gsub("[/\\]", ".") .. ".src.")
+  engine = m.Engine.module
   local app = { mod = mod, m = m, optionRows = engine("ui.game3.option_rows") }
   function app.option(key) return m.Settings.get(mod.save, key) end
-  function app.levelCapOn() return app.option("levelCap") == "on" end
   return app
-end
-
--- The CHALLENGE page and its rows.
-local function installOptions(app)
-  local mod, m = app.mod, app.m
-  if app.optionRows then m.OptionsPage.install(app.optionRows, m.Settings) end
-  local extra = {
-    levelCap = function()
-      local ok, cap = pcall(m.LevelCap.current, app.levelCapOn())
-      return ok and cap and ("LV " .. cap) or nil
-    end,
-  }
-  mod.hooks:wrap("ui.options.rows", function(next, game, rows)
-    rows = next(game, rows)
-    if type(rows) ~= "table" then return rows end
-    return m.OptionsPage.append(rows, m.Settings, mod.save, extra)
-  end)
 end
 
 -- TRAINER AI: the scripts' flags and fixes at every level, the moves that
@@ -221,9 +198,7 @@ end
 
 -- WILD SCALING: every wild battle, where the engine starts it
 -- (BattleBridge.startWild, wrapped once by src/WildLevels.lua).
--- LEVEL CAP: battle EXP and Rare Candies stop at the next leader's ace
--- (src/LevelCap.lua wraps the engine's EXP and Rare Candy once).
-local function installWildAndCap(app)
+local function installWild(app)
   local m, wildData = app.m, nil
   function app.wildOptions()
     wildData = wildData or m.TrainerLevels.speciesData()
@@ -238,20 +213,6 @@ local function installWildAndCap(app)
   local BattleBridge = engine("core.game3.battle_bridge")
   if not BattleBridge then return end
   m.WildLevels.install(BattleBridge, app.wildOptions)
-  m.LevelCap.install(app.levelCapOn)
-end
-
--- EXP SHARE and EXP RATE.  `exp.gain` answers what the engine would pay
--- one Pokemon: the rest's half or quarter is taken there, then the rate.
--- LEVEL CAP works after both, where the EXP is added.
-local function installExp(app)
-  local m = app.m
-  if not engine("core.game3.battle.experience") then return end
-  m.ExpShare.install(function() return app.option("expShare") end)
-  app.mod.hooks:wrap("exp.gain", function(next, ctx)
-    local amount = m.ExpRate.cut(next(ctx), m.ExpShare.fraction())
-    return m.ExpRate.apply(amount, app.option("expRate"))
-  end)
 end
 
 -- Has the player beaten the champion?  The flag's number is each game's.
@@ -277,14 +238,6 @@ local function installRematch(app)
   })
 end
 
-local function exportOptions(exports, app)
-  local mod, Settings = app.mod, app.m.Settings
-  exports.Settings = Settings
-  exports.option = app.option
-  exports.options = function() return Settings.all(mod.save) end
-  exports.setOption = function(key, value) Settings.set(mod.save, key, value) end
-end
-
 local function exportTeams(exports, app)
   local m = app.m
   exports.Scaling = m.Scaling
@@ -306,8 +259,6 @@ local function exportTeams(exports, app)
   exports.LeaderRematch = m.LeaderRematch
   exports.WildLevels = m.WildLevels
   exports.wildOptions = app.wildOptions
-  exports.LevelCap = m.LevelCap
-  exports.levelCap = function() return m.LevelCap.current(app.levelCapOn()) end
 end
 
 local function exportAi(exports, app)
@@ -341,14 +292,13 @@ end
 return function(mod)
   local app = newApp(mod)
   addGameLookups(app)
-  installOptions(app)
+  app.m.OptionsPage.add(mod, app.optionRows, app.m.Settings)
   installAi(app)
   installTeams(app)
-  installWildAndCap(app)
-  installExp(app)
+  installWild(app)
   installRematch(app)
   mod.exports = mod.exports or {}
-  exportOptions(mod.exports, app)
+  app.m.Settings.export(mod.exports, mod.save)
   exportTeams(mod.exports, app)
   exportAi(mod.exports, app)
 end

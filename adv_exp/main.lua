@@ -1,0 +1,44 @@
+-- Advance Exp: who a battle pays and how much (EXP SHARE, src/ExpShare.lua;
+-- EXP RATE, src/ExpRate.lua), and LEVEL CAP, which stops battle EXP and Rare
+-- Candies at the next leader's ace (src/LevelCap.lua), for the Gen 3 games.
+-- One of the mods of the Advance Challenge pack (docs/dev/split-plan.md); it
+-- needs none of the others.
+--
+-- Its options are on the CHALLENGE page of OPTIONS.  Other mods read them
+-- through `mod.find("adv_exp").exports.option(key)`; `exports.levelCap()`
+-- answers the cap now, nil for none.
+
+-- `exp.gain` answers what the engine would pay one Pokemon: the rest's half
+-- or quarter is taken there, then the rate.  LEVEL CAP works after both,
+-- where the EXP is added.
+local function installExp(mod, src, option, capOn)
+  local ExpShare, ExpRate = require(src .. "ExpShare"), require(src .. "ExpRate")
+  require(src .. "LevelCap").install(capOn)
+  ExpShare.install(function() return option("expShare") end)
+  mod.hooks:wrap("exp.gain", function(next, ctx)
+    local amount = ExpRate.cut(next(ctx), ExpShare.fraction())
+    return ExpRate.apply(amount, option("expRate"))
+  end)
+end
+
+return function(mod)
+  local src = mod.path:gsub("[/\\]", ".") .. ".src."
+  local Engine, LevelCap = require(src .. "shared.Engine"), require(src .. "LevelCap")
+  local Settings = require(src .. "shared.Settings").new(require(src .. "Options"))
+  local function option(key) return Settings.get(mod.save, key) end
+  local function capOn() return option("levelCap") == "on" end
+
+  -- LEVEL CAP's row says the level too.
+  local function capText(key)
+    if key ~= "levelCap" then return nil end
+    local ok, cap = pcall(LevelCap.current, capOn())
+    return ok and cap and ("LV " .. cap) or nil
+  end
+  require(src .. "shared.OptionsPage").add(mod, Engine.module("ui.game3.option_rows"), Settings, capText)
+  if Engine.module("core.game3.battle.experience") then installExp(mod, src, option, capOn) end
+
+  mod.exports = mod.exports or {}
+  Settings.export(mod.exports, mod.save)
+  mod.exports.LevelCap = LevelCap
+  mod.exports.levelCap = function() return LevelCap.current(capOn()) end
+end

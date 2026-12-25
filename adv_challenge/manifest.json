@@ -1,7 +1,7 @@
 {
   "id": "adv_challenge",
   "name": "Advance Challenge",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "github": "gpicart/adv-challenge",
   "api": 3,
   "game_version": ">=0.4.20",
@@ -10,9 +10,9 @@
   "category": "GAMEPLAY",
   "games": ["gen3"],
   "priority": 100,
-  "dependencies": [],
+  "dependencies": ["adv_exp@>=0.2.0#gpicart/adv-challenge"],
   "optional_dependencies": ["adv_moves"],
   "conflicts": [],
   "permissions": ["engine_internals"],
-  "description": "A harder game for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen): a trainer AI that plays better, level scaling, and the Hard and Ultra difficulties, picked per save on the CHALLENGE page of OPTIONS. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+  "description": "A harder game for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen): a trainer AI that plays better, level scaling, and the Hard and Ultra difficulties, picked per save on the CHALLENGE page of OPTIONS. It needs Advance Exp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
 }

@@ -1,31 +1,25 @@
 -- The CHALLENGE page against the engine's own OPTIONS row table
 -- (.upstream/src/ui/game3/option_rows.lua): run from the repository's root
--- with luajit adv_challenge/tests/options_page_test.lua.
+-- with luajit shared/tests/options_page_test.lua.
 local ENGINE = os.getenv("ENGINE") or ".upstream"
 package.path = "./?.lua;" .. ENGINE .. "/?.lua;" .. ENGINE .. "/?/init.lua;" .. package.path
-local Settings = require("adv_challenge.src.Settings")
-local OptionsPage = require("adv_challenge.src.OptionsPage")
+local Mods = require("shared.tests.mods")
+local OptionsPage = require("shared.OptionsPage")
 local Rows = require("src.ui.game3.option_rows")
 
-local failures, checks = 0, 0
-local function check(cond, msg)
-  checks = checks + 1
-  if not cond then failures = failures + 1; print("FAIL " .. msg) end
-end
+local Kit = require("shared.tests.kit")
+local t = Kit.new()
+local check, bucket = t.check, Kit.bucket
 
-local function bucket()
-  local data = {}
-  return {
-    data = data,
-    get = function(_, key, default) local v = data[key]; if v == nil then return default end; return v end,
-    set = function(_, key, value) data[key] = value end,
-  }
-end
+local mods = {}
+for i, id in ipairs(Mods.IDS) do mods[i] = Mods.settings(id) end
+local Settings = mods[1]
 
 local groupsBefore, orderBefore = #Rows.GROUPS, #Rows.ORDER
-check(OptionsPage.install(Rows, Settings), "page installed")
+for i, own in ipairs(mods) do check(OptionsPage.install(Rows, own), Mods.IDS[i] .. " in the page") end
 check(OptionsPage.install(Rows, Settings), "installing twice is fine")
-check(#Rows.GROUPS == groupsBefore + 1, "one group added")
+check(#Rows.GROUPS == groupsBefore + 1, "one page for all")
+check(#Rows.GROUPS[#Rows.GROUPS].members == 10, "ten rows, none twice")
 check(#Rows.ORDER == orderBefore + 1, "one ORDER entry added")
 local battle, ours
 for i, id in ipairs(Rows.ORDER) do
@@ -43,7 +37,7 @@ local rows = {
   { id = "battleStyle", label = "BATTLE STYLE" },
   { id = "buttonMode", label = "BUTTON MODE" },
 }
-OptionsPage.append(rows, Settings, store)
+for _, own in ipairs(mods) do OptionsPage.append(rows, own, store) end
 check(#rows == 13, "ten rows appended")
 local opened
 local view = Rows.group(rows, function(title, members) opened = { title = title, members = members } end)
@@ -58,7 +52,15 @@ check(page and page.group == true, "CHALLENGE is a page row")
 check(page and page.value() == "10 OPTIONS", "CHALLENGE shows 10 OPTIONS")
 if page then page.activate({}) end
 check(opened and opened.title == "CHALLENGE", "A opens the CHALLENGE page")
-check(opened and #opened.members == 10, "the page holds the ten rows")
+local labels = {}
+for i, row in ipairs(opened and opened.members or {}) do labels[i] = row.label end
+check(table.concat(labels, ",") ==
+  "TRAINER AI,DIFFICULTY,TRAINER DEX,LEVEL SCALING,WILD SCALING,SCALE FROM,LEVEL CAP,EXP SHARE,EXP RATE,REMATCH",
+  "the ten rows in the page's order: " .. table.concat(labels, ","))
+
+-- One mod alone: the page has its rows only.
+local alone = Rows.group(OptionsPage.append({}, Settings, store), function() end)
+check(#alone == 1 and alone[1].value() == "3 OPTIONS", "Advance Exp alone: three rows")
 
 -- A row of the page reads and steps the save bucket.
 local difficulty = opened and opened.members[2]
@@ -69,13 +71,12 @@ check(difficulty and difficulty.value() == "HARD", "RIGHT shows HARD")
 check(store.data["option.difficulty"] == "hard", "and the save bucket holds hard")
 
 -- Text after a value: LEVEL CAP's "LV 15", only when answered.
-local capped = OptionsPage.append({}, Settings, store, { levelCap = function() return "LV 15" end })
+local capped = OptionsPage.append({}, Settings, store, function(key) return key == "levelCap" and "LV 15" or nil end)
 local capRow
 for _, row in ipairs(capped) do if row.id == OptionsPage.rowId("levelCap") then capRow = row end end
 check(capRow and capRow.value() == "OFF LV 15", "extra text after the value: " .. tostring(capRow and capRow.value()))
-capped = OptionsPage.append({}, Settings, store, { levelCap = function() return nil end })
+capped = OptionsPage.append({}, Settings, store, function() return nil end)
 for _, row in ipairs(capped) do if row.id == OptionsPage.rowId("levelCap") then capRow = row end end
 check(capRow.value() == "OFF", "no extra text: the value alone")
 
-print(("%d/%d checks passed"):format(checks - failures, checks))
-os.exit(failures == 0 and 0 or 1)
+t.finish()

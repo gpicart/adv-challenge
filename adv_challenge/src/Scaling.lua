@@ -47,7 +47,7 @@ Scaling.BOSS_MARGIN = 2
 Scaling.TRAINER_MARGIN = -5
 Scaling.MAX_LEVEL = 100
 
--- The option values (src/Settings.lua).
+-- The option values (src/Options.lua).
 Scaling.OFF, Scaling.BOSSES, Scaling.ALL = "off", "bosses", "all"
 Scaling.PARTY, Scaling.BOXES = "party", "boxes"
 
