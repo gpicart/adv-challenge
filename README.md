@@ -39,6 +39,10 @@ OPTIONS has a CHALLENGE page, right after BATTLE OPTIONS, with the options of th
 
 The Pokemon games, and the names, text, graphics and music read from them at runtime, belong to their owners and are not part of this mod. This repository holds no ROM and nothing extracted from one; the player supplies their own.
 
+## Credits
+
+Made by [gpicart](https://github.com/gpicart), with Claude (Anthropic) as co-author.
+
 ## License
 
 GPLv3 with gen1recomp's Additional Terms; see [LICENSE.md](LICENSE.md).
