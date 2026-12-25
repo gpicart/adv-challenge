@@ -11,9 +11,9 @@
 -- `exp.gain` answers what the engine would pay one Pokemon: the rest's half
 -- or quarter is taken there, then the rate.  LEVEL CAP works after both,
 -- where the EXP is added.
-local function installExp(mod, src, option, capOn)
+local function installExp(mod, src, option, capNow)
   local ExpShare, ExpRate = require(src .. "ExpShare"), require(src .. "ExpRate")
-  require(src .. "LevelCap").install(capOn)
+  require(src .. "LevelCap").install(capNow)
   ExpShare.install(function() return option("expShare") end)
   mod.hooks:wrap("exp.gain", function(next, ctx)
     local amount = ExpRate.cut(next(ctx), ExpShare.fraction())
@@ -26,19 +26,20 @@ return function(mod)
   local Engine, LevelCap = require(src .. "shared.Engine"), require(src .. "LevelCap")
   local Settings = require(src .. "shared.Settings").new(require(src .. "Options"))
   local function option(key) return Settings.get(mod.save, key) end
-  local function capOn() return option("levelCap") == "on" end
+  local regions = require(src .. "shared.Regions").new(mod.find)
+  local function capNow() return LevelCap.current(option("levelCap") == "on", regions:rows()) end
 
   -- LEVEL CAP's row says the level too.
   local function capText(key)
     if key ~= "levelCap" then return nil end
-    local ok, cap = pcall(LevelCap.current, capOn())
+    local ok, cap = pcall(capNow)
     return ok and cap and ("LV " .. cap) or nil
   end
   require(src .. "shared.OptionsPage").add(mod, Engine.module("ui.game3.option_rows"), Settings, capText)
-  if Engine.module("core.game3.battle.experience") then installExp(mod, src, option, capOn) end
+  if Engine.module("core.game3.battle.experience") then installExp(mod, src, option, capNow) end
 
   mod.exports = mod.exports or {}
   Settings.export(mod.exports, mod.save)
   mod.exports.LevelCap = LevelCap
-  mod.exports.levelCap = function() return LevelCap.current(capOn()) end
+  mod.exports.levelCap = capNow
 end

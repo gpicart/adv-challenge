@@ -39,20 +39,10 @@ local function evolve(party, ctx, seed)
   end
 end
 
--- What the sets and the items need to know of the game.
-local function gameEnv(ctx, badges, seed)
-  local data = ctx.data
-  return {
-    badges = badges, seed = seed, moves = data.moves, levelMoves = data.levelMoves,
-    preEvolutions = data.preEvolutions, machineMoves = data.machineMoves, move = data.move,
-    moveType = data.moveType, types = data.types, base = data.base, categoryOf = data.categoryOf,
-  }
-end
-
 -- What a species is at a level for this team, or nil when it has no attack
 -- by then or could not be in the dex yet.
 local function growFor(party, ctx, seed)
-  local noTms = gameEnv(ctx, 0, seed)
+  local noTms = Sets.env(ctx.data, 0, seed)
   return function(name, level)
     local species = ctx.zones.grow(name, level, party[1], seed, ctx.national)
     if not (ctx.national or ctx.zones.inDex(species)) then return nil end
@@ -107,7 +97,7 @@ local function addExtra(trainerId, classId, party, ctx, seed)
 end
 
 local function setsAndItems(party, ctx, seed)
-  local env = gameEnv(ctx, ctx.data.badges(), seed)
+  local env = Sets.env(ctx.data, ctx.data.badges(), seed)
   for _, mon in ipairs(party) do
     if not (mon.moves and #mon.moves > 0) then
       mon.moves, mon.moveIds = Sets.build(mon, env), nil

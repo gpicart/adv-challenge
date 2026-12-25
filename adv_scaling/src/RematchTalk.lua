@@ -62,9 +62,8 @@ end
 
 -- The numbers of all the teams of the trainer whose first is `id`, in the
 -- game's order, or nil when there is only that one.
-local function teamsOf(id)
-  local session = engine("runtime").getSession()
-  if engine("profile").family(session) ~= "rse" then
+local function teamsOf(id, env)
+  if env.familyOf(id) ~= "rse" then
     local data = engine("vs_seeker_data")
     return data.REMATCHES[data.byBase[id]]
   end
@@ -102,7 +101,7 @@ end
 
 -- The number of the team they bring, or nil.
 local function teamFor(talk, env)
-  local teams = teamsOf(talk.id)
+  local teams = teamsOf(talk.id, env)
   if talk.kind == "leader" then return env.leaderTeam(talk.id, teams, beaten) end
   return env.Rematch.lastBeaten(talk.id, teams, beaten)
 end
@@ -172,7 +171,8 @@ local function opened(...)
   return ...
 end
 
--- env = { value() (REMATCH's), bosses() (the game's resolver), Rematch,
+-- env = { value() (REMATCH's), familyOf(id) (whose tables the trainer's
+--   rematches are in: "rse" or "frlg"), bosses() (the game's resolver), Rematch,
 --   leaderReady(id) (does the leader fight now), leaderTeam(id, teams,
 --   beaten) (the number of the team they bring), leaderBeaten(id) }
 function RematchTalk.install(mod, Game3, env)

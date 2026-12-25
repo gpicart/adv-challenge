@@ -26,6 +26,15 @@ local Sets = {}
 Sets.TM_BADGES = 2
 Sets.CAPS = { { 5, 60 }, { 8, 80 } }
 
+-- `env` from src/shared/GameData.lua's table.
+function Sets.env(data, badges, seed)
+  return {
+    badges = badges, seed = seed, moves = data.moves, levelMoves = data.levelMoves,
+    preEvolutions = data.preEvolutions, machineMoves = data.machineMoves, move = data.move,
+    moveType = data.moveType, types = data.types, base = data.base, categoryOf = data.categoryOf,
+  }
+end
+
 function Sets.cap(badges)
   for _, row in ipairs(Sets.CAPS) do
     if (badges or 0) < row[1] then return row[2] end

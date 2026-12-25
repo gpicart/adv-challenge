@@ -67,10 +67,11 @@ local function build(data, row, level, template)
 end
 
 -- Puts the written team in (in place) for the game's; false when there is
--- none.  `data` is src/shared/GameData.lua's table (or a test's).  The IVs are those
--- of the game's ace.
-function LeaderRematch.write(party, id, data)
-  local rows, levels = LeaderRematch.written(data.game(), id)
+-- none.  `game` and `id` as LeaderRematch.written's; `data` is
+-- src/shared/GameData.lua's table (or a test's).  The IVs are those of the
+-- game's ace.
+function LeaderRematch.write(party, game, id, data)
+  local rows, levels = LeaderRematch.written(game, id)
   if not rows then return false end
   local team, ace = {}, party[#party]
   for i, row in ipairs(rows) do team[#team + 1] = build(data, row, levels[i], ace) end

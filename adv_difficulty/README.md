@@ -68,4 +68,10 @@ The rival's first battle is never changed. Wally in Mauville keeps his one Pokem
 
 [Advance Scaling](../adv_scaling/README.md) raises the teams first, and the difficulty works on them at those levels. A gym leader's rematch gets EVs, IVs, natures, items and the bag on HARD and ULTRA; in the games other than Emerald, TRAINER DEX on NATIONAL gives them their NATIONAL six. Without it, every team stays at the game's levels.
 
+## With A Tale Across the Sea
+
+With [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea), Kanto and Hoenn are one game and each keeps its own teams, classes and Pokedex: Brock has his FireRed teams, Roxanne her Emerald ones. What grows with the badges counts those of both regions.
+
+The second region starts with your team at Lv 60 or so. If LEVEL SCALING raises a boss 20 levels or more over the game's, on HARD and ULTRA their Pokemon come evolved for that level and with moves to match, not with the ones written for the start of a game.
+
 Other mods read the options with `mod.find("adv_difficulty").exports.option(key)` (`trainerAi`, `difficulty`, `trainerDex`).

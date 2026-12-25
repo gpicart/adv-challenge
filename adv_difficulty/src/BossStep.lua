@@ -20,31 +20,23 @@
 --   ctx.written               a leader's rematch: its team is written already
 --                             (Advance Scaling's), so 1 and 2 are skipped
 --   ctx.data                  src/shared/GameData.lua's table (or a test's)
+--   ctx.game, ctx.romId       the game the trainer is from and their number
+--                             in it, for the tables; without them the game
+--                             being played and the trainer's own number
+--   ctx.late                  is the boss fought far above the game's levels
+--                             (src/Late.lua)?  Then also ctx.zones, ctx.seed
 local Difficulty = require((...):gsub("BossStep$", "Difficulty"))
 local Teams = require((...):gsub("BossStep$", "Teams"))
 local BossItems = require((...):gsub("BossStep$", "BossItems"))
 local National = require((...):gsub("BossStep$", "National"))
+local Late = require((...):gsub("BossStep$", "Late"))
 local Upgrade = require((...):gsub("BossStep$", "Upgrade"))
+local Sets = require((...):gsub("BossStep$", "Sets"))
 local FoeParty = require((...):gsub("BossStep$", "shared.FoeParty"))
 
 local BossStep = {}
 
--- The written team, and what it holds.
-local function writeTeam(trainerId, party, difficulty, ctx)
-  local data = ctx.data
-  local env = { game = data.game(), evolutions = data.evolutions, evolvesAt = data.evolvesAt,
-    build = data.build }
-  local own = ctx.national and National.own(party, data)
-  if not ctx.written then
-    Teams.apply(trainerId, party, env)
-    Teams.fill(trainerId, party, env, difficulty ~= Difficulty.ULTRA)
-    Teams.swap(trainerId, party, env)
-  end
-  if ctx.national then
-    National.apply(trainerId, party, own,
-      { game = data.game(), badges = data.badges(), data = data, tableOf = Teams.tableOf })
-  end
-  Upgrade.team(party, { badges = data.badges(), data = data })
+local function giveItems(party, difficulty, data)
   BossItems.give(party, {
     share = Difficulty.share(difficulty, data.badges()),
     badges = data.badges(),
@@ -59,6 +51,37 @@ local function writeTeam(trainerId, party, difficulty, ctx)
   })
 end
 
+-- Species and sets for the levels a late boss is raised to.
+local function fitLate(trainerId, classId, party, ctx, env)
+  local seed = ctx.seed(classId, trainerId)
+  local sets = Sets.env(ctx.data, env.badges, seed)
+  Late.apply(party,
+    function(species, level, mon) return ctx.zones.grow(species, level, mon, seed, ctx.national) end,
+    function(mon) return National.row(mon, mon.species, env.romId, {}, env) end,
+    function(mon) return Sets.build(mon, sets) end)
+end
+
+-- The written team, and what it holds.
+local function writeTeam(trainerId, classId, party, difficulty, ctx)
+  local data = ctx.data
+  local game, romId = ctx.game or data.game(), ctx.romId or trainerId
+  local env = { game = game, evolutions = data.evolutions, evolvesAt = data.evolvesAt,
+    build = data.build }
+  local national = { game = game, romId = romId, badges = data.badges(), data = data, tableOf = Teams.tableOf }
+  local own = ctx.national and National.own(party, data)
+  if not ctx.written then
+    Teams.apply(romId, party, env)
+    Teams.fill(romId, party, env, difficulty ~= Difficulty.ULTRA)
+    Teams.swap(romId, party, env)
+    if ctx.late then fitLate(trainerId, classId, party, ctx, national) end
+  end
+  if ctx.national then
+    National.apply(romId, party, own, national)
+  end
+  Upgrade.team(party, { badges = data.badges(), data = data })
+  giveItems(party, difficulty, data)
+end
+
 -- Trains `party` (in place) and returns it.
 function BossStep.apply(trainerId, classId, party, ctx)
   if type(party) ~= "table" or #party == 0 then return party end
@@ -67,7 +90,7 @@ function BossStep.apply(trainerId, classId, party, ctx)
   if not ctx.isBoss(trainerId, classId) then return party end
   if ctx.untouched and ctx.untouched(trainerId, classId) then return party end
   local data = ctx.data
-  writeTeam(trainerId, party, difficulty, ctx)
+  writeTeam(trainerId, classId, party, difficulty, ctx)
   Difficulty.trainTeam(party, {
     difficulty = difficulty,
     badges = data.badges(),

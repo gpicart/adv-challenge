@@ -133,6 +133,15 @@ function National.moves(mon, last, trainerId, own, env)
   return list
 end
 
+-- The row of a species whose line ends in `last`, or nil without ladders for
+-- that line.
+function National.row(mon, last, trainerId, own, env)
+  local ladders = Ladders[last]
+  if not ladders then return nil end
+  return { species = mon.species, ability = ladders.ability, want = ladders.want,
+    moves = National.moves(mon, last, trainerId, own, env) }
+end
+
 -- Changes the REGIONAL team (party rows with names, in place) for the
 -- NATIONAL one, slot by slot.  `own` is National.own's, from before.
 -- Returns how many were written: 0 for a boss with no team here.
@@ -142,8 +151,7 @@ function National.apply(trainerId, party, own, env)
   for slot, was in ipairs(party) do
     local last = slot == #party and team[#team] or team[slot]
     local species = National.stage(last, was.level, own, env.data)
-    local row = { species = species, ability = Ladders[last].ability, want = Ladders[last].want }
-    row.moves = National.moves({ species = species, level = was.level }, last, trainerId, own, env)
+    local row = National.row({ species = species, level = was.level }, last, trainerId, own, env)
     local mon = env.data.build(row, species, was.level, was)
     if mon then
       mon.adv_row = row

@@ -6,6 +6,13 @@
 --   * 8 badges: the champion's ace, for the whole League (the owner's pick:
 --     the Elite Four is fought in a row, the margin is welcome);
 --   * after the champion (FLAG_SYS_GAME_CLEAR): no cap.
+-- With two regions in one game (src/shared/Regions.lua) the badges of both
+-- count, so the second region starts from the level the first one ended at:
+--   * up to 8 badges and no champion beaten: as above, by the leaders of the
+--     region the player is in or has badges of, whichever is higher;
+--   * from there: the champion's ace, and a ninth of the way to Lv 100 more
+--     for each badge past the eighth and for the first champion;
+--   * after both champions: no cap.
 -- At the cap a battle pays no EXP (EXP stops at the cap's first point, so
 -- the game shows no "gained" line), and a Rare Candy has no effect.  EVs
 -- are still earned.  The Day-Care is left alone.
@@ -39,6 +46,35 @@ function LevelCap.capFor(badges, cleared, aces)
   if cleared or type(aces) ~= "table" then return nil end
   badges = math.max(0, math.min(8, tonumber(badges) or 0))
   return aces[badges + 1]
+end
+
+local BADGES, TOP = 8, 100
+
+-- The highest of the regions' aces at a badge count.
+local function highest(regions, count)
+  local top
+  for i, region in ipairs(regions) do
+    local ace = (i == 1 or region.badges > 0) and region.aces and region.aces[count + 1]
+    if ace and (not top or ace > top) then top = ace end
+  end
+  return top
+end
+
+-- The cap over several regions: { { badges, league, aces }, ... }, the
+-- player's first, each with capFor's numbers.
+function LevelCap.capOver(regions)
+  local badges, champions = 0, 0
+  for _, region in ipairs(regions) do
+    badges = badges + region.badges
+    champions = champions + (region.league and 1 or 0)
+  end
+  if champions >= #regions then return nil end
+  local first = highest(regions, math.min(badges, BADGES))
+  local past = math.max(0, badges - BADGES) + champions
+  if not first or past == 0 then return first end
+  first = highest(regions, BADGES)
+  local steps = (BADGES + 1) * (#regions - 1)
+  return first + math.floor((TOP - first) * math.min(past, steps) / steps)
 end
 
 -- The EXP a Pokemon may still take: `expForLevel(level)` is its growth
@@ -75,16 +111,21 @@ local function constants()
   return key, Constants.of(key)
 end
 
--- The 9 ace levels of the running game, read once per game.
+-- The 9 ace levels of the running game, or of a `region` in it (a row of
+-- src/shared/Regions.lua), read once each.
 local acesOf = {}
-function LevelCap.aces()
+function LevelCap.aces(region)
   local key, C = constants()
+  if region then key = engine("constants").gameKey(region.game) end
   if acesOf[key] then return acesOf[key] end
   local Trainers = engine("scripting.trainers")
   local function ace(names)
     local top
     for _, name in ipairs(names) do
-      local ok, id = pcall(function() return C:require("trainers", "TRAINER_" .. name) end)
+      local ok, id = pcall(function()
+        if region then return region.trainer("TRAINER_" .. name) end
+        return C:require("trainers", "TRAINER_" .. name)
+      end)
       local t = ok and Trainers.get(id)
       local lv = t and LevelCap.aceOf(t.party)
       if lv and (not top or lv > top) then top = lv end
@@ -122,10 +163,20 @@ function LevelCap.progress()
   return badges, flagSet(C, "FLAG_SYS_GAME_CLEAR")
 end
 
+-- The rows of a game with several regions, for LevelCap.capOver.
+local function progressOver(regions)
+  local out = {}
+  for i, region in ipairs(regions) do
+    out[i] = { badges = region.badges(), league = region.league(), aces = LevelCap.aces(region) }
+  end
+  return out
+end
+
 -- The cap now, or nil (off, after the champion, or a game without the
--- tables).
-function LevelCap.current(on)
+-- tables).  `regions`: src/shared/Regions.lua's rows, if there are any.
+function LevelCap.current(on, regions)
   if not on then return nil end
+  if regions and #regions > 0 then return LevelCap.capOver(progressOver(regions)) end
   local aces = LevelCap.aces()
   if not aces then return nil end
   local badges, cleared = LevelCap.progress()
@@ -133,8 +184,8 @@ function LevelCap.current(on)
 end
 
 -- The cap to apply now, nil for none (or when it can't be read).
-local function capNow(isOn)
-  local ok, cap = pcall(LevelCap.current, isOn())
+local function capNow(current)
+  local ok, cap = pcall(current)
   return ok and cap or nil
 end
 
@@ -154,11 +205,11 @@ local function trackAward(Experience)
   return function() return paying > 0 end
 end
 
-local function capExperience(Experience, isOn)
+local function capExperience(Experience, current)
   local apply, isPaying = Experience.apply, trackAward(Experience)
   Experience._advChallengeApply = apply
   Experience.apply = function(mon, amount, ...)
-    local cap = isPaying() and type(mon) == "table" and capNow(isOn)
+    local cap = isPaying() and type(mon) == "table" and capNow(current)
     if cap then
       Experience.syncExpToLevel(mon)
       local growth = Experience.growthRate(mon)
@@ -169,10 +220,10 @@ local function capExperience(Experience, isOn)
   end
 end
 
-local function capRareCandy(ItemUse, isOn)
+local function capRareCandy(ItemUse, current)
   local candy = ItemUse.useRareCandy
   ItemUse.useRareCandy = function(session, mon, ...)
-    local cap = capNow(isOn)
+    local cap = capNow(current)
     if cap and type(mon) == "table" and (tonumber(mon.level) or 1) >= cap then
       return false, "no_effect", (engine("rom_text").box("gText_WontHaveEffect"))
     end
@@ -180,13 +231,13 @@ local function capRareCandy(ItemUse, isOn)
   end
 end
 
--- Wraps the three engine functions once.  `isOn()` reads LEVEL CAP.
-function LevelCap.install(isOn)
+-- Wraps the three engine functions once.  `current()` answers the cap now.
+function LevelCap.install(current)
   local Experience = engine("battle.experience")
   local ItemUse = engine("item_use")
   if Experience._advChallengeApply then return false end
-  capExperience(Experience, isOn)
-  capRareCandy(ItemUse, isOn)
+  capExperience(Experience, current)
+  capRareCandy(ItemUse, current)
   return true
 end
 

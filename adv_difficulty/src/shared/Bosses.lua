@@ -77,29 +77,18 @@ local function matchesAny(name, patterns)
   return false
 end
 
--- A function that answers the list of the game being played, each built once,
--- when it is first asked (the game's constants are known by then).
-function Bosses.finder()
-  local bossesOf = {}
-  return function()
-    local Constants = require("src.core.game3.constants")
-    local session = require("src.core.game3.runtime").getSession()
-    local key = Constants.gameKey(Constants.versionOf(session))
-    bossesOf[key] = bossesOf[key] or Bosses.new(Constants.of(key))
-    return bossesOf[key]
-  end
-end
-
 local Resolver = {}
 Resolver.__index = Resolver
 
--- A resolver for one game.
-function Bosses.new(constants)
+-- A resolver for one game.  `classId(name)`: a class's number, for a region
+-- whose classes are not numbered as in its game.
+function Bosses.new(constants, classId)
   local self = setmetatable({ constants = constants }, Resolver)
   local byName = constants and constants.trainer_classes and constants.trainer_classes.byName or {}
+  classId = classId or function(name) return byName[name] end
   self.classIds = {}
   for _, name in ipairs(Bosses.CLASSES) do
-    local id = byName[name]
+    local id = classId(name)
     if id then self.classIds[id] = name end
   end
   local trainers = constants and constants.trainers and constants.trainers.byId
@@ -145,6 +134,66 @@ end
 -- Does this boss keep the game's bag?
 function Resolver:keepsBag(trainerId)
   return matchesAny(self:trainerName(trainerId), Bosses.OWN_BAG)
+end
+
+-- The same answers over several regions (src/shared/Regions.lua), each
+-- trainer by their own region's list.  One who is from neither region is that
+-- mod's own: the rival both share, of the class of Hoenn's.
+local Joined = {}
+Joined.__index = Joined
+Joined.RIVAL = "TRAINER_CLASS_RIVAL"
+
+-- `constantsOf(game)`: the engine's constant set of a game.
+function Bosses.join(regions, constantsOf)
+  local self = setmetatable({ regions = regions, byRegion = {}, classIds = {}, own = Bosses.new() }, Joined)
+  for _, row in ipairs(regions:rows()) do
+    local resolver = Bosses.new(constantsOf(row.game), row.trainerClass)
+    self.byRegion[row.id] = resolver
+    for id, name in pairs(resolver.classIds) do self.classIds[id] = name end
+    local rival = row.trainerClass(Joined.RIVAL)
+    if rival then self.own.classIds[rival] = Joined.RIVAL end
+  end
+  return self
+end
+
+-- The trainer's list and their number in it.
+function Joined:of(trainerId)
+  local row, own = self.regions:trainer(trainerId)
+  return row and self.byRegion[row.id] or self.own, own
+end
+
+function Joined:isBoss(trainerId, classId)
+  if type(trainerId) == "table" then
+    local row = trainerId
+    trainerId, classId = row.id or row.trainerId, row.class or row.trainerClass
+  end
+  local list, own = self:of(trainerId)
+  return list:isBoss(own, classId)
+end
+
+for _, name in ipairs({ "trainerName", "untouched", "keepsBag" }) do
+  Joined[name] = function(self, trainerId)
+    if type(trainerId) == "table" then trainerId = trainerId.id or trainerId.trainerId end
+    local list, own = self:of(trainerId)
+    return list[name](list, own)
+  end
+end
+Joined.bossClasses, Joined.isLeader = Resolver.bossClasses, Resolver.isLeader
+
+-- A function that answers the list of the game being played, or of all its
+-- regions, each built once, when it is first asked (the game's constants are
+-- known by then).
+function Bosses.finder(regions)
+  local bossesOf = {}
+  return function()
+    local Constants = require("src.core.game3.constants")
+    local function constantsOf(game) return Constants.of(Constants.gameKey(game)) end
+    local session = require("src.core.game3.runtime").getSession()
+    local key = #regions:rows() > 0 and "regions" or Constants.gameKey(Constants.versionOf(session))
+    bossesOf[key] = bossesOf[key] or (key == "regions" and Bosses.join(regions, constantsOf))
+      or Bosses.new(constantsOf(key))
+    return bossesOf[key]
+  end
 end
 
 return Bosses

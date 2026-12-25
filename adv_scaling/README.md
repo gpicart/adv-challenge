@@ -51,4 +51,6 @@ REMATCH on ALL adds the gym leaders, once you have beaten the champion:
 
 Not included: the other bosses, the Battle Frontier, the Battle Tents, the Trainer Hill and the Trainer Tower.
 
+With [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea), where Kanto and Hoenn are one game, all of this works in both. Each region's leaders fight again once you have beaten that region's champion: Hoenn's with Emerald's teams, Kanto's with the ones written for FireRed and LeafGreen.
+
 Other mods read them with `mod.find("adv_scaling").exports.option(key)` (`levelScaling`, `wildScaling`, `scaleFrom`, `rematch`).
