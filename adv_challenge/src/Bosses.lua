@@ -118,6 +118,11 @@ function Resolver:isBoss(trainerId, classId)
   return matchesAny(self:trainerName(trainerId), Bosses.TRAINERS)
 end
 
+-- Is this class the gym leaders'?
+function Resolver:isLeader(classId)
+  return self.classIds[tonumber(classId)] == "TRAINER_CLASS_LEADER"
+end
+
 -- Is this battle left exactly as the ROM has it?
 function Resolver:untouched(trainerId)
   if type(trainerId) == "table" then trainerId = trainerId.id or trainerId.trainerId end

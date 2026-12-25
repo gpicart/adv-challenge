@@ -395,6 +395,10 @@ Leaders (ALL):
   them as written; HARD and ULTRA add EVs, IVs, natures, items and the bag.
   TRAINER DEX on NATIONAL uses the leader's NATIONAL six.
 - LEVEL SCALING raises them as bosses when its row says so.
+- The teams are in `src/teams/leaders.lua`; the rules in
+  `src/LeaderRematch.lua`. Norman's battle is not in his own script but in
+  one it jumps to, so a leader's is looked for through the jumps. Emerald's
+  rematch teams fight double battles.
 - Kanto's eighth leader, Giovanni, leaves his gym when beaten: he has no
   rematch.
 

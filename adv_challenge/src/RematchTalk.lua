@@ -1,14 +1,15 @@
 -- REMATCH in the game: talking to a beaten trainer asks for another battle
 -- (who and which team: src/Rematch.lua).
 --
--- The `world.talk` hook marks a talk to a trainer REMATCH covers and lets
+-- The `world.talk` hook marks a talk to someone REMATCH covers and lets
 -- the game's own script run whole: their usual line, or the game's own
 -- rematch when one is ready.  When that script ends with no battle fought,
 -- the next frame starts the mod's script: "Battle again?", YES or NO, and a
 -- `trainerbattle` that does not look at the beaten flag (type 3).  The engine
 -- builds the team as for any battle, so the scaling and the difficulty work
 -- on it in main.lua's buildTeam; `RematchTalk.fighting(id)` tells it that the
--- team is a rematch's.
+-- team is a rematch's, and `RematchTalk.leader(id)` that it is a leader's
+-- (src/LeaderRematch.lua).  A leader the player beats has fought for the day.
 --
 -- The scripts go in the running script machine's own tables, which hold
 -- them until the game is closed; nothing is saved.
@@ -23,8 +24,8 @@ local NO_INTRO = 3
 local VAR_RESULT = 0x800D
 local EQUAL = 1
 
--- What is going on: `pending` the trainer talked to ({ id, eo, map, over }),
--- `current` the number of the team a rematch fights.
+-- What is going on: `pending` the trainer talked to ({ id, kind, eo, map,
+-- over }), `current` the rematch being fought ({ team, id, kind }).
 local pending, current
 
 local function engine(name) return require("src.core.game3." .. name) end
@@ -47,7 +48,11 @@ end
 
 -- Is the team the engine builds now, trainer `id`'s, a rematch's?
 function RematchTalk.fighting(id)
-  return current ~= nil and tonumber(id) == current
+  return current ~= nil and tonumber(id) == current.team
+end
+
+function RematchTalk.leader(id)
+  return RematchTalk.fighting(id) and current.kind == "leader"
 end
 
 local function beaten(id)
@@ -68,16 +73,37 @@ local function teamsOf(id)
   return nil
 end
 
+-- The trainer number and battle type of a person: their script's own
+-- battle, or a leader's anywhere it jumps to (Norman's is behind the story).
+local function battleOf(eo, env)
+  local Sight, Trainers = engine("trainer_sight"), engine("scripting.trainers")
+  local id = Sight.getTrainerId(eo)
+  if id then return id, Sight.battleType(eo) end
+  local scripts = engine("scripting.space").getVm().scripts
+  return env.Rematch.leaderBattle(scripts, eo.def.scriptKey, function(number)
+    local row = Trainers.get(number)
+    return row ~= nil and env.bosses():isLeader(row.class)
+  end)
+end
+
 -- The beaten trainer REMATCH covers behind a person, or nil.
 local function trainerOf(eo, env)
-  local Sight = engine("trainer_sight")
-  local id = Sight.getTrainerId(eo)
+  local id, battleType = battleOf(eo, env)
   local row = id and engine("scripting.trainers").get(id)
   if not row or not beaten(id) then return nil end
   local map = engine("map").current
-  local trainer = { id = id, class = row.class, type = Sight.battleType(eo), map = map }
-  if not env.Rematch.covers(trainer, env.bosses()) then return nil end
-  return { id = id, eo = eo, map = map }
+  local trainer = { id = id, class = row.class, type = battleType, map = map }
+  local kind = env.Rematch.kind(trainer, env.bosses())
+  if not env.Rematch.covers(env.value(), kind) then return nil end
+  if kind == "leader" and not env.leaderReady(id) then return nil end
+  return { id = id, kind = kind, eo = eo, map = map }
+end
+
+-- The number of the team they bring, or nil.
+local function teamFor(talk, env)
+  local teams = teamsOf(talk.id)
+  if talk.kind == "leader" then return env.leaderTeam(talk.id, teams, beaten) end
+  return env.Rematch.lastBeaten(talk.id, teams, beaten)
 end
 
 -- A double battle needs two Pokemon that can fight.
@@ -90,13 +116,13 @@ end
 
 local function start(talk, env)
   local Space = engine("scripting.space")
-  local teamId = env.Rematch.lastBeaten(talk.id, teamsOf(talk.id), beaten)
-  if not partyFits(teamId) then return end
+  local teamId = teamFor(talk, env)
+  if not teamId or not partyFits(teamId) then return end
   local vm = Space.getVm()
   vm.scripts[RematchTalk.ASK] = RematchTalk.script(teamId)
   vm.scripts[RematchTalk.NO] = { { op = "releaseall" }, { op = "end" } }
   vm.text[RematchTalk.TEXT] = engine("scripting.text_ir").fromAscii(RematchTalk.QUESTION)
-  current = teamId
+  current = { team = teamId, id = talk.id, kind = talk.kind }
   if not Space.startScript(RematchTalk.ASK, talk.eo.localId) then current = nil end
 end
 
@@ -116,12 +142,15 @@ local function tick(env)
   if free(talk) then start(talk, env) end
 end
 
-local function listen(events)
+local function listen(events, env)
   events:on("script.ended", function(event)
     if event.key == RematchTalk.ASK or event.key == RematchTalk.NO then current = nil end
     if pending and event.completed then pending.over = true else pending = nil end
   end)
   events:on("battle.started", function() pending = nil end)
+  events:on("battle.ended", function(event)
+    if current and current.kind == "leader" and event.result == "win" then env.leaderBeaten(current.id) end
+  end)
 end
 
 local function wrapUpdate(Game3, env)
@@ -134,17 +163,19 @@ local function wrapUpdate(Game3, env)
   end
 end
 
--- env = { on() (is REMATCH on), bosses() (the game's resolver), Rematch }
+-- env = { value() (REMATCH's), bosses() (the game's resolver), Rematch,
+--   leaderReady(id) (does the leader fight now), leaderTeam(id, teams,
+--   beaten) (the number of the team they bring), leaderBeaten(id) }
 function RematchTalk.install(mod, Game3, env)
   mod.hooks:wrap("world.talk", function(next, game, eo)
     pending = nil
-    if env.on() then
+    if env.value() ~= "off" then
       local ok, talk = pcall(trainerOf, eo, env)
       if ok then pending = talk else print("[adv_challenge] no rematch asked: " .. tostring(talk)) end
     end
     return next(game, eo)
   end)
-  listen(mod.events)
+  listen(mod.events, env)
   wrapUpdate(Game3, env)
 end
 

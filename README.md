@@ -21,7 +21,7 @@ OPTIONS has a CHALLENGE page, right after BATTLE OPTIONS. Its values belong to t
 | LEVEL CAP | OFF / ON | OFF |
 | EXP SHARE | GAME / GEN 6 / REDUCED | GAME |
 | EXP RATE | 100% / 75% / 50% / 25% | 100% |
-| REMATCH | OFF / TRAINERS | OFF |
+| REMATCH | OFF / TRAINERS / ALL | OFF |
 
 TRAINER AI turns on more of the game's own AI scripts for every trainer:
 
@@ -106,7 +106,16 @@ REMATCH on TRAINERS lets you fight the trainers you have already beaten again:
 - The money and the EXP are the usual ones. EXP RATE and LEVEL CAP hold them back if you want that.
 - When the game's own rematch is ready (the Vs. Seeker, the Match Call, the Trainer's Eyes), that one is fought and no question follows.
 - Two trainers who fight together ask only when you have two Pokemon that can fight.
-- Not included: the bosses (see Difficulty), the Battle Frontier, the Battle Tents, the Trainer Hill and the Trainer Tower.
+
+REMATCH on ALL adds the gym leaders, once you have beaten the champion:
+
+- Each fights again in their gym once a day, by your computer's date. Losing does not use the day up. There is no second badge or TM.
+- In Emerald they bring the game's own rematch teams, one further each time you win, and those are double battles: they ask only when you have two Pokemon that can fight. The Match Call's own rematches go on beside this.
+- The other games have no rematch teams for them, so each brings one written for this mod: six Pokemon at Lv 55 to 58 in Ruby and Sapphire, 58 to 62 in FireRed and LeafGreen. HARD and ULTRA add EVs, IVs, natures, items and the bag; TRAINER DEX on NATIONAL gives them their NATIONAL six there.
+- LEVEL SCALING raises them as it does the bosses, when its row says so.
+- Giovanni leaves his gym when beaten, so he has no rematch.
+
+Not included: the other bosses (see Difficulty), the Battle Frontier, the Battle Tents, the Trainer Hill and the Trainer Tower.
 
 ## Difficulty
 

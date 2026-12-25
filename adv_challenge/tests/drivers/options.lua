@@ -75,7 +75,7 @@ return function(game)
       check(exports.option("levelCap") == "on", "LEVEL CAP came back ON")
       check(exports.option("expShare") == "reduced", "EXP SHARE came back REDUCED")
       check(exports.option("expRate") == "50", "EXP RATE came back 50%")
-      check(exports.option("rematch") == "trainers", "REMATCH came back TRAINERS")
+      check(exports.option("rematch") == "all", "REMATCH came back ALL")
     else
       check(exports.option("difficulty") == "normal", "a new game starts on NORMAL")
     end
@@ -123,7 +123,7 @@ return function(game)
     local values = {}
     for _, row in ipairs(p.rows) do values[#values + 1] = row.value and row.value({ game = game }) or "?" end
     local capText = "ON LV " .. tostring(exports.levelCap())
-    local want = PHASE == "2" and ("IMPROVED,HARD,NATIONAL,OFF,OFF,PARTY+BOX," .. capText .. ",REDUCED,50%,TRAINERS")
+    local want = PHASE == "2" and ("IMPROVED,HARD,NATIONAL,OFF,OFF,PARTY+BOX," .. capText .. ",REDUCED,50%,ALL")
       or "IMPROVED,NORMAL,REGIONAL,OFF,OFF,PARTY,OFF,GAME,100%,OFF"
     check(table.concat(values, ",") == want, "values shown: " .. table.concat(values, ","))
     shot("phase" .. PHASE .. "-2-page")
@@ -155,6 +155,8 @@ return function(game)
       press("down")
       press("right")
       check(exports.option("rematch") == "trainers", "RIGHT on REMATCH sets TRAINERS")
+      press("right")
+      check(exports.option("rematch") == "all", "RIGHT again sets ALL")
       shot("phase1-4-exp")
       press("b")
       press("b")
