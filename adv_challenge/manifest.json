@@ -1,7 +1,7 @@
 {
   "id": "adv_challenge",
   "name": "Advance Challenge",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "github": "gpicart/adv-challenge",
   "api": 3,
   "game_version": ">=0.4.20",
@@ -11,9 +11,9 @@
   "games": ["gen3"],
   "priority": 100,
   "dependencies": [
-    "adv_difficulty@>=0.2.0#gpicart/adv-challenge",
-    "adv_scaling@>=0.2.0#gpicart/adv-challenge",
-    "adv_exp@>=0.2.0#gpicart/adv-challenge"
+    "adv_difficulty@>=1.0.0#gpicart/adv-challenge",
+    "adv_scaling@>=1.0.0#gpicart/adv-challenge",
+    "adv_exp@>=1.0.0#gpicart/adv-challenge"
   ],
   "optional_dependencies": [],
   "conflicts": [],

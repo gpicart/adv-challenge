@@ -1,7 +1,7 @@
 {
   "id": "adv_scaling",
   "name": "Advance Scaling",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "github": "gpicart/adv-challenge",
   "api": 3,
   "game_version": ">=0.4.20",

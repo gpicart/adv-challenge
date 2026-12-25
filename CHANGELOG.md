@@ -1,8 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 (2026-12-25)
 
-- Advance Challenge is a pack of three mods that also work alone: Advance Difficulty (TRAINER AI, DIFFICULTY, TRAINER DEX), Advance Scaling (LEVEL SCALING, WILD SCALING, SCALE FROM, REMATCH) and Advance Exp (LEVEL CAP, EXP SHARE, EXP RATE). Their options stay on the CHALLENGE page. In a save of an earlier test build they go back to their defaults, and a leader already beaten that day can be fought again.
+The first release.
+
+- Advance Challenge is a pack of three mods that also work alone: Advance Difficulty (TRAINER AI, DIFFICULTY, TRAINER DEX), Advance Scaling (LEVEL SCALING, WILD SCALING, SCALE FROM, REMATCH) and Advance Exp (LEVEL CAP, EXP SHARE, EXP RATE). Their options stay on the CHALLENGE page.
 - OPTIONS has a CHALLENGE page (TRAINER AI, DIFFICULTY, TRAINER DEX, LEVEL SCALING, WILD SCALING, SCALE FROM, LEVEL CAP, EXP SHARE, EXP RATE, REMATCH), kept per save.
 - TRAINER AI works: IMPROVED (the default) gives every trainer the AI scripts the game keeps for its leaders (avoid useless moves, go for the knock-out, weigh what a move does); SHARP adds set-up on the first turn; HARD and ULTRA play SHARP. Wild battles, the Battle Frontier, the Trainer Hill and Tower, link battles and tutorials keep the game's AI.
 - SHARP switches like a player: out of a Pokemon the player's faster Pokemon is about to knock out, or one whose attacks barely scratch it, into a bench Pokemon that takes the hit well; and after a knock-out it sends the Pokemon with the best trade (damage dealt against damage taken), not only the best type match.
@@ -25,13 +27,10 @@
 - TRAINER DEX: with NATIONAL, trainers on HARD and ULTRA have Pokemon of all three regions: a second team for every boss of the five games, each with a plan, and one in three of the other trainers' Pokemon changed for one that fits them. REGIONAL (the default) keeps the teams as they were.
 - With adv_moves installed and its NEW MOVES on, the bosses use the new moves on HARD and ULTRA, as their level, their badges and its TMs and tutors allow. Many of their REGIONAL teams also have more varied Pokemon, with adv_moves or without.
 - With adv_moves installed, the bosses' Pokemon also hold its items (Life Orb, Eviolite, Assault Vest...) from the third badge on HARD and ULTRA.
-- Fixed: a battle stopped with an error when a Pokemon held an item, since EXP SHARE went in.
 - WILD SCALING (ON) raises wild Pokemon so that each area tops at the player's level - 10, evolving rare ones on the way and common ones ten levels later; scripted wild battles go up to the same level, roamers and the Frontier stay as they are.
 - LEVEL CAP (ON) stops battle EXP and Rare Candies at the level of the next gym leader's ace (the champion's with eight badges, none after the champion); the CHALLENGE page shows the cap.
 - EXP SHARE pays the whole party: with GEN 6 those that fought get all of a battle's EXP each and the rest half, with REDUCED the rest get a quarter; one line speaks for the rest, and the held Exp. Share does nothing. GAME (the default) is the game's own.
 - EXP RATE (100%, 75%, 50%, 25%) pays that share of a battle's EXP.
 - REMATCH (TRAINERS) lets you fight trainers you have already beaten: talk to one, hear their line, and answer "Battle again?". As often as you like, for the usual money and EXP, with their last team you beat raised towards your level. OFF by default; the League, the rival and the evil teams' bosses are not included.
-- Fixed: in Emerald, Ruby and Sapphire HARD and ULTRA counted no badge, so the bosses stayed as with none (EVs, Pokemon, items, moves, bag) and the other trainers never changed.
-- Fixed: in Ruby, Sapphire, FireRed and LeafGreen a trainer just beaten for the first time did not ask "Battle again?" the next time you talked to them, only from the one after.
 - REMATCH on ALL adds the gym leaders: once you have beaten the champion, each fights again in their gym once a day. Emerald's bring the game's rematch teams; in the other games each has a new team of six.
 - With A Tale Across the Sea (adv_across_the_sea), where Kanto and Hoenn are one game, every option works in both: Kanto's leaders, rival, Giovanni and League count as bosses with their own HARD, ULTRA and NATIONAL teams, the rival of both regions counts as one too, its trainers go by its own Pokedex and classes, and its trainers and leaders fight again (a leader once you have beaten the champion of their region). LEVEL CAP counts the badges of both regions, so the second one starts from the level the first one ended at. A boss that LEVEL SCALING raises 20 levels or more comes grown and with moves for that level on HARD and ULTRA. Without that mod nothing changes.
