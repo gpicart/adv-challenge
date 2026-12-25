@@ -11,6 +11,8 @@ code is written again.
 
 Status: proposed. Merging this pull request is gpicart's OK to start coding.
 
+The split into three mods and a pack is in [split-plan.md](split-plan.md).
+
 ## What was checked
 
 gen1recomp v0.4.20 (`ed201a9`, 2026-12-21, the newest release). Gen 3 is
