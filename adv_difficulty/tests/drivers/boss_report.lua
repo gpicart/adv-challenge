@@ -399,6 +399,14 @@ return function(game)
       local bag = table.concat(st.trainerItems or {}, " ")
       check(bag == table.concat(foe.items, " ") and bag ~= romBags[id],
         ("the battle has the boss's bag: %s (ROM %s)"):format(bag, romBags[id]))
+      local balls = 0
+      for _, step in ipairs(require("src.core.game3.battle.intro_seq")._steps or {}) do
+        for _, ball in ipairs(step.kind == "partybar" and step.data.enemyBalls or {}) do
+          if ball ~= "empty" then balls = balls + 1 end
+        end
+      end
+      check(balls == #st.foeParty and balls > #romTeams[id],
+        ("a ball for each Pokemon it brings: %d of %d (ROM %d)"):format(balls, #st.foeParty, #romTeams[id]))
       U.shot(game, SHOTS .. "/boss_report-" .. VERSION .. SUFFIX .. "-battle.png")
       BattleBridge.finishPending("win")
       U.wait(60)
