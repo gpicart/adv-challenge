@@ -1,0 +1,54 @@
+# Advance Battle
+
+A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
+
+A new battle screen, SELECT to throw the last ball you used, and that ball's chance to catch. For Ruby, Sapphire, Emerald, FireRed and LeafGreen, with gen1recomp 0.4.20 or later.
+
+It works alone and changes no rule of the battle. Its options are on the ADVANCE BATTLE page of OPTIONS and belong to the save. Each one works without the others.
+
+| Option | Values | Default |
+| --- | --- | --- |
+| BATTLE HUD | OFF / ON | ON |
+| LAST BALL | OFF / ON | ON |
+| CATCH CHANCE | OFF / ON | ON |
+
+## Battle HUD
+
+- The boxes show name, gender, level, HP and status, a star for a shiny Pokemon, a mark for a wild one you have already caught, and arrows when its stats are up or down.
+- FIGHT, BAG, POKéMON and RUN are coloured buttons. So are the Safari Zone's four actions.
+- Each move has its type's colour and a bar with the PP left. SELECT still swaps two moves.
+- In double battles START still changes your HP bars into numbers.
+
+Off, the game's own screen comes back, and the ball goes under the wild Pokemon's box.
+
+## Last ball
+
+In a wild battle or the Safari Zone, on the menu with FIGHT and BAG:
+
+- Tap SELECT to throw the ball shown.
+- Hold SELECT and press left or right to choose another ball. Letting go does not throw it.
+
+The last ball is kept in the save. Before you throw one, or when you run out, it is the first ball in your bag. A Master Ball is never chosen for you: pick it yourself, or throw it from the bag.
+
+It is off in trainer battles, link battles, the Battle Pyramid, the catching lessons, and against the ghosts of the Pokemon Tower.
+
+## Catch chance
+
+The number beside the ball is its chance to catch right now, by the game's own formula: the ball, the Pokemon's HP and status, its level and the turn all count. It says 100% only when the ball cannot fail.
+
+## Works with
+
+These are optional:
+
+- [Advance Moves](https://github.com/gpicart/adv-moves): with Advance Split, the move's card shows if it is physical, special or status. Advance Fairy's type has its colour.
+- [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea) and the other Advance mods.
+
+Other mods read the options with `mod.find("adv_battle").exports.option(key)` (`hud`, `lastBall`, `catchChance`); `exports.catchChance(ball)` answers a ball's chance now, nil out of a battle.
+
+## Credits
+
+Made by [gpicart](https://github.com/gpicart), with Claude (Anthropic) as co-author.
+
+## License
+
+GPLv3 with gen1recomp's Additional Terms; see LICENSE.md. The Pokemon games, and the names, text, graphics and music read from them at runtime, belong to their owners and are not part of this mod.

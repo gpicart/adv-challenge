@@ -1,0 +1,13 @@
+{
+  "id": "adv_battle",
+  "title": "Advance Battle",
+  "author": "gpicart",
+  "summary": "A new battle screen, SELECT to throw the last ball you used, and that ball's chance to catch, for Gen 3. Set per save.",
+  "categories": ["UI", "QOL"],
+  "tags": ["gen3", "battle hud", "last ball", "catch chance"],
+  "repo": "https://github.com/gpicart/adv-challenge",
+  "github": "gpicart/adv-challenge",
+  "automatic_version_check": true,
+  "games": ["gen3"],
+  "license": "GPL-3.0-only with Section 7 terms"
+}

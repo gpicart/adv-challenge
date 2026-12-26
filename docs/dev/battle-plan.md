@@ -4,7 +4,7 @@ A battle screen of our own for the Gen 3 games on gen1recomp (Ruby, Sapphire, Em
 
 **adv_battle** (Advance Battle) is one more mod of this repository, with the layout and version of the others (api 3, `"games": ["gen3"]`, `engine_internals`, gen1recomp v0.4.20). It works alone, inside A Tale Across the Sea, and with the other Advance mods.
 
-Status: approved 2026-12-26. Pull requests 1 to 4 done. Until the last one `adv_battle` is development-only in `tools/release.py`: no Release carries it half made.
+Status: approved 2026-12-26. Done: the five pull requests are in, and the next Release carries `adv_battle`. Left: the Complete cartridge of A Tale Across the Sea, once that Release is out.
 
 ## Decisions taken in the brainstorm
 
@@ -68,4 +68,5 @@ Each row works without the others. With BATTLE HUD off, the ball's chip hangs un
 
 - Unit tests: chance against the engine's roll over many throws, which ball is chosen, options.
 - Drivers: wild, trainer, double, Safari; tap, hold, full boxes, last ball spent, Master Ball only; each row off.
-- Not looked at yet: LeafGreen and Sapphire (the prototype ran on Emerald, FireRed and Ruby), link battles.
+- Run on the five games alone and with every Advance mod, and on Emerald with A Tale Across the Sea.
+- Not looked at: link battles, the catching lessons, the Battle Pyramid. The rules that turn the ball off there have unit tests only.
