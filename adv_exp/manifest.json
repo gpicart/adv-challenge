@@ -1,7 +1,7 @@
 {
   "id": "adv_exp",
   "name": "Advance Exp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "github": "gpicart/adv-challenge",
   "api": 3,
   "game_version": ">=0.4.20",

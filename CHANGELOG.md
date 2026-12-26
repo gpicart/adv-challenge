@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.1 (2026-12-26)
 
 - The row of balls before a trainer's battle shows as many as the trainer brings. On HARD and ULTRA it showed the game's own number: two for Brock, who has six on ULTRA.
 
