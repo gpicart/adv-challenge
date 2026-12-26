@@ -1,11 +1,12 @@
-A harder game for Emerald, Ruby, Sapphire, FireRed and LeafGreen, as hard as you set it. Every option is kept per save, on the CHALLENGE page of OPTIONS.
+Difficulty options for Ruby, Sapphire, Emerald, FireRed and LeafGreen.
 
-- **Trainers who play better.** They go for the knock-out and weigh their moves; on SHARP they also switch out of a bad matchup.
-- **HARD and ULTRA.** Trained bosses with teams written for each game, better moves and items; the other trainers get harder too. TRAINER DEX on NATIONAL gives them Pokemon of all three regions.
-- **Level scaling** for trainers and wild Pokemon, from your party's level.
-- **Rematches** with the trainers you have beaten, and with the gym leaders once a day after the champion.
-- **Experience.** EXP SHARE for the whole party, a lower EXP RATE, and a LEVEL CAP at the next gym leader's ace.
+- Better trainer AI. Trainers go for the knock-out when they have it. On SHARP they also use setup moves and switch out of bad matchups.
+- Hard and Ultra modes. Gym leaders, the League, your rival and the evil team bosses have new teams, with better moves, held items, EVs, IVs and natures. On Hard the teams grow with your badges. On Ultra they have six Pokemon from the first gym. The other trainers are harder too.
+- Trainers can use Pokemon from every region.
+- Level scaling for bosses, other trainers and wild Pokemon, based on your party. They evolve when they should.
+- Rematches with any trainer you have beaten, as many times as you want. After you become champion you can also rematch the gym leaders, once a day.
+- Exp. Share for the whole party, a lower experience rate, and a level cap set by the next gym leader.
 
-A pack of three mods, each one also on its own: Advance Difficulty, Advance Scaling and Advance Exp. After installing it, press "Check dependencies" and then "Pull All Available" in the launcher to bring them.
+Only the better AI is on by default. You turn on the rest on the CHALLENGE page of OPTIONS, and each save has its own settings.
 
-Works beside Advance Moves and Advance Dex. By gpicart. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
+This is a pack of three mods: Advance Difficulty, Advance Scaling and Advance Exp. After installing it, press "Check dependencies" and then "Pull All Available" in the launcher to get them. By gpicart. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
