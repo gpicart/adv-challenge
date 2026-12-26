@@ -43,7 +43,7 @@ end
 
 -- Name, level, and the marks that fit between them.  Answers the rest, for
 -- the body: a long name must not run into the level.
-local function title(facts, x, y, w)
+function BoxCard.title(facts, x, y, w)
   local right = x + w - 5
   if facts.level then
     local level = "Lv" .. facts.level
@@ -98,7 +98,7 @@ end
 -- foes', and everyone's in a double battle.
 function BoxCard.short(facts, x, y, w)
   BoxCard.plate(x, y, w, BoxCard.SHORT)
-  local rest, at, row = title(facts, x, y, w), x + 6, y + 16
+  local rest, at, row = BoxCard.title(facts, x, y, w), x + 6, y + 16
   if facts.caught then
     require("src.ui.game3.battle_chrome").drawPartyBall(at - 1, row - 1, "caught")
     at = at + 10
@@ -114,7 +114,7 @@ end
 -- The player's in a single battle: the bar, then status and HP, then EXP.
 function BoxCard.tall(facts, x, y, w)
   BoxCard.plate(x, y, w, BoxCard.TALL)
-  local rest = title(facts, x, y, w)
+  local rest = BoxCard.title(facts, x, y, w)
   hpBar(facts, x + 6, y + 16, w - 12)
   spill(rest, pill(facts, x + 6, y + 24), y + 25)
   local text = facts.hp .. "/" .. facts.max

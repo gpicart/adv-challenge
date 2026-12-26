@@ -3,7 +3,7 @@
 ## 1.1.0 (2026-12-26)
 
 - New mod, Advance Battle (`adv_battle`), installed by itself and not a part of the pack. It has its own ADVANCE BATTLE page in OPTIONS, with three options that work apart, all on by default:
-  - BATTLE HUD: a new battle screen, with boxes, coloured buttons, and each move in its type's colour with its PP.
+  - BATTLE HUD: a new battle screen, with boxes, coloured buttons, each move in its type's colour with its PP, and a card with the stats of a new level.
   - LAST BALL: SELECT throws the last ball you used; held, it lets you choose another.
   - CATCH CHANCE: that ball's chance to catch, now.
 - With A Tale Across the Sea, the TODAY of its POKéPAD says how many GYM LEADERS of each region are left to fight that day, once that region's champion is beaten and with REMATCH on ALL.

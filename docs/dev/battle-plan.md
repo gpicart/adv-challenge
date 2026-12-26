@@ -50,6 +50,7 @@ Each row works without the others. With BATTLE HUD off, the ball's chip is in th
 ## Where it goes in
 
 - `Healthbox.draw`, `BattleChrome.drawPanel` and `Ui.drawMenuFrames` are replaced. The engine draws its menus inside `Ui.draw`, by `Ui._mode`: with the HUD on that draw runs with no mode, and ours come from the call for the menus' frames, so the bag, the party and the questions still go over them. With BATTLE HUD off each one calls the original.
+- `StatGrowth.draw` is replaced for the card of a new level; its two pages and its keys are the engine's.
 - The throw is the bag's own command (`Ui._pendingCommand`).
 
 ## Pull requests

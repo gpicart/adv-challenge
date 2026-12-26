@@ -30,6 +30,11 @@ local ENGINE = {
   Pokemon = "core.game3.pokemon", Profile = "core.game3.battle.profile", RomText = "core.game3.rom_text",
   Runtime = "core.game3.runtime", State = "core.game3.battle.state", Types = "core.game3.battle.types",
 }
+-- The card of a new level has its own: without them the game's window stays.
+local LEVEL = {
+  ExpSeq = "core.game3.battle.exp_seq", Pokemon = "core.game3.pokemon", Profile = "core.game3.profile",
+  RomText = "core.game3.rom_text", StatGrowth = "ui.game3.stat_growth",
+}
 
 -- SELECT and the ball's chip.
 local function newBallTurn(src, engine, lastBall, chanceOf, option)
@@ -83,5 +88,9 @@ return function(mod)
   local turn = newBallTurn(src, engine, lastBall, chanceOf, mod.exports.option)
   installHud(src, engine, turn, mod.exports.option, mod.find)
   turn:install()
+  local level = Engine.parts(LEVEL)
+  if level then
+    require(src .. "LevelCard").new(level, function() return mod.exports.option("hud") == "on" end):install()
+  end
   mod.exports.ballTurn = turn
 end

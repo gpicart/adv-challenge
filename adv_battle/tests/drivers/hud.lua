@@ -3,7 +3,7 @@
 --
 --   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_battle/tests/drivers/hud.lua
 --
--- A wild battle, the longest names at LV 100 with every mark, a trainer's,
+-- A wild battle, the longest names at LV 100 with every mark, new levels, a trainer's,
 -- the Safari Zone and a double battle, whose START swaps bars and numbers.
 -- Checks that every box is drawn without an error, and that OFF is the game's.
 local Kit = dofile(os.getenv("ADV_MODS_ROOT") .. "/adv_battle/tests/drivers/kit.lua")
@@ -74,6 +74,28 @@ local function longest()
   Kit.stop()
 end
 
+-- Several levels from one battle: a card for each, with its two pages.
+local function levels()
+  Kit.team({ { 158, 8, { 55, 10 } } })
+  if not Kit.wild(74, 24) then return end
+  hurt(1, 0.01, "SLP")
+  local Growth = require("src.ui.game3.stat_growth")
+  Kit.tap("a", 12)
+  Kit.tap("a", 6)
+  if not Kit.check(Kit.press("a", Growth.isOpen), "a new level opens its card") then return Kit.stop() end
+  Kit.shot("level-gain")
+  Kit.mod.setOption("hud", "off")
+  Kit.shot("level-off")
+  Kit.mod.setOption("hud", "on")
+  Kit.tap("a")
+  Kit.equal(Growth._page, 2, "A shows the new stats")
+  Kit.shot("level-new")
+  Kit.tap("a")
+  Kit.check(Kit.press("a", function() return Growth.isOpen() and Growth._page == 1 end), "the next level has its own")
+  Kit.shot("level-next")
+  Kit.stop()
+end
+
 local function trainer(double)
   Kit.team(TEAM)
   if not Kit.trainer(double) then return end
@@ -103,4 +125,4 @@ local function safari()
   Kit.stop()
 end
 
-return Kit.run({ wild, longest, function() trainer(false) end, safari, function() trainer(true) end })
+return Kit.run({ wild, longest, levels, function() trainer(false) end, safari, function() trainer(true) end })
