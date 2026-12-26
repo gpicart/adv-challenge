@@ -90,6 +90,12 @@ check(party[1].species == "GEODUDE" and party[1].level == 12 and party[1].person
 check(party[2].species == "ZUBAT" and party[2].level == 15, "the ace goes last, at the last one's level")
 check(party[1].adv_row.want == Ladders.GOLEM.want, "with the item that suits it noted down")
 check(National.apply(-1, party, {}, env(0)) == 0, "a boss with no NATIONAL team keeps its own")
+Bosses.keepsAce.emerald = { [BOSS] = true }
+local ace = { species = "NOSEPASS", level = 15 }
+party = { { species = "NOSEPASS", level = 12 }, ace }
+National.apply(BOSS, party, {}, env(0))
+check(party[1].species == "GEODUDE" and party[2] == ace, "one that keeps its REGIONAL ace changes only the rest")
+Bosses.keepsAce.emerald = nil
 Bosses.teams[NAME] = real
 
 -- ---------------------------------------------------------------- the others

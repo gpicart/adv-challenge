@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- On HARD and ULTRA, the rival's Bulbasaur on Route 22 (FireRed and LeafGreen) has Vine Whip in place of Magical Leaf.
+- On HARD and ULTRA, the rival's Bulbasaur on Route 22 (FireRed and LeafGreen) has Vine Whip in place of Magical Leaf. With TRAINER DEX on NATIONAL his starter has the same moves there as on REGIONAL.
 
 ## 1.1.0 (2026-12-26)
 

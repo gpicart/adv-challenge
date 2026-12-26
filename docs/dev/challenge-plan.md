@@ -325,7 +325,9 @@ the teams there were; teams and lists approved as tables, 2026-12-24):
   is built first and gives the size and the levels; then each slot takes the
   NATIONAL species at the stage its level allows. Moves come from ladders by
   species, "best/next/next": the first one it can know in the game being
-  played, with adv_moves or without, under the same power cap.
+  played, with adv_moves or without, under the same power cap. A boss in
+  `Bosses.keepsAce` keeps its REGIONAL ace: the rival on Route 22 (gpicart,
+  2026-12-26).
 - Ordinary trainers (`src/Foreign.lua`, `src/national/Classes.lua`): one in
   three of a trainer's Pokemon changes for one of the class's list from out
   of the game's dex, its own type first; never the last of two or more, nor
