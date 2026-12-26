@@ -24,11 +24,12 @@ end
 
 -- As wide as what it has to say, up to WIDTH.
 function BallChip.widthOf(view)
-  if view.key and view.chance then return BallChip.WIDTH end
+  if view.wide or view.key and view.chance then return BallChip.WIDTH end
   return view.key and 72 or 76
 end
 
--- `view`: ball, count, chance (nil for none), key (whether SELECT throws).
+-- `view`: ball, count, chance (nil for none), key (whether SELECT
+-- throws), wide (as wide as the picker).
 function BallChip.draw(view, x, y, corner)
   local w = BallChip.widthOf(view)
   back(x, y, w, corner)
@@ -65,13 +66,15 @@ local function choice(ball, x, y, on)
 end
 
 -- `balls`: the one before, the one ready and the one after; the sides may
--- be nil.  Drawn on navy: the panel's, or a card of its own with `card`.
-function BallChip.picker(balls, x, y, card)
+-- be nil.  Drawn on navy: the panel's, or with `corner` a card of its own
+-- that comes out from behind the chip.
+function BallChip.picker(balls, x, y, corner)
   local w = BallChip.WIDTH
-  if card then
-    Paint.round("black", x + 1, y + 2, w, BallChip.PICKER, 5, 0.3)
-    Paint.round("edge", x, y, w, BallChip.PICKER, 5)
-    Paint.round("navy", x + 1, y + 1, w - 2, BallChip.PICKER - 2, 4)
+  if corner then
+    local tall = BallChip.PICKER + 8
+    Paint.round("black", x - 5, y - 4, w + 6, tall, 5, 0.3)
+    Paint.round("edge", x - 6, y - 6, w + 6, tall, 5)
+    Paint.round("navy", x - 5, y - 5, w + 4, tall - 2, 4)
   end
   local middle = x + math.floor(w / 2) - 16
   for k = -1, 1 do
