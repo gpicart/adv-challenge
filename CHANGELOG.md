@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 (2026-12-26)
 
 - New mod, Advance Battle (`adv_battle`), installed by itself and not a part of the pack. It has its own ADVANCE BATTLE page in OPTIONS, with three options that work apart, all on by default:
   - BATTLE HUD: a new battle screen, with boxes, coloured buttons, and each move in its type's colour with its PP.
