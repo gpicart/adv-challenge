@@ -34,10 +34,11 @@ function BallPouch:rows()
   return session and session.bag and self.engine.Bag.listPocket(session.bag, "POKE_BALLS") or {}
 end
 
--- The one SELECT throws, on the battle's menu only; nil for none.
-function BallPouch:ready()
+-- The one SELECT throws, on the battle's menu only; nil for none.  While the
+-- HUD draws, the menu is there and Ui._mode does not say so: `onMenu`.
+function BallPouch:ready(onMenu)
   local Ui = self.engine.BattleUi
-  if Ui._mode ~= "menu" or not isOpen(Ui._st) then return nil end
+  if not (onMenu or Ui._mode == "menu") or not isOpen(Ui._st) then return nil end
   local rows = self:rows()
   if Ui._st.safari then return rows[1].qty > 0 and rows[1] or nil end
   return self.lastBall:current(rows)

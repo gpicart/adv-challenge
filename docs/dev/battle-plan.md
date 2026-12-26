@@ -4,7 +4,7 @@ A battle screen of our own for the Gen 3 games on gen1recomp (Ruby, Sapphire, Em
 
 **adv_battle** (Advance Battle) is one more mod of this repository, with the layout and version of the others (api 3, `"games": ["gen3"]`, `engine_internals`, gen1recomp v0.4.20). It works alone, inside A Tale Across the Sea, and with the other Advance mods.
 
-Status: approved 2026-12-26. Pull requests 1 to 3 done. Until the last one `adv_battle` is development-only in `tools/release.py`: no Release carries it half made.
+Status: approved 2026-12-26. Pull requests 1 to 4 done. Until the last one `adv_battle` is development-only in `tools/release.py`: no Release carries it half made.
 
 ## Decisions taken in the brainstorm
 
@@ -49,7 +49,7 @@ Each row works without the others. With BATTLE HUD off, the ball's chip hangs un
 
 ## Where it goes in
 
-- `Healthbox.draw`, `BattleChrome.drawPanel` and `Ui.drawMenuFrames` are replaced; `Ui.draw` is wrapped so that the game's own menus are not drawn. With BATTLE HUD off each one calls the original.
+- `Healthbox.draw`, `BattleChrome.drawPanel` and `Ui.drawMenuFrames` are replaced. The engine draws its menus inside `Ui.draw`, by `Ui._mode`: with the HUD on that draw runs with no mode, and ours come from the call for the menus' frames, so the bag, the party and the questions still go over them. With BATTLE HUD off each one calls the original.
 - The throw is the bag's own command (`Ui._pendingCommand`).
 
 ## Pull requests

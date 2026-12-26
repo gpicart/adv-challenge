@@ -1,9 +1,13 @@
 -- LAST BALL and CATCH CHANCE on the battle's menu: SELECT read before the
--- game's own pad, and the chip drawn over its screen, below the foe's box.
+-- game's own pad, and the chip: below the foe's box on the game's screen, in
+-- the panel with BATTLE HUD.
 local BallTurn = {}
 BallTurn.__index = BallTurn
 
-local CHIP = { x = 8, y = 48 }
+-- The chip's place, and the picker's: a card of its own over the game's
+-- screen, in the question's place with BATTLE HUD.
+local OWN = { x = 8, y = 48, pickerY = 66, card = true }
+local HUD = { x = 4, y = 140, pickerY = 114, card = false }
 
 -- `parts`: BattleUi, pouch, key, chip (BallChip), chanceOf(ball), option(key).
 function BallTurn.new(parts) return setmetatable(parts, BallTurn) end
@@ -38,13 +42,17 @@ function BallTurn:around()
   return { [-1] = many > 2 and at(-1) or nil, [0] = at(0), [1] = many > 1 and at(1) or nil }
 end
 
+-- The ball the chip shows now, nil for no chip.
+function BallTurn:shown(onMenu)
+  return (self:throws() or self:tells()) and self.pouch:ready(onMenu) or nil
+end
+
 function BallTurn:draw()
-  local row = (self:throws() or self:tells()) and self.pouch:ready()
+  local row = self:shown()
   if not row or not self.BattleUi.bottomUIVisible() then return end
-  self.chip.draw(self:view(row), CHIP.x, CHIP.y)
-  if self.key.picking then
-    self.chip.picker(self:around(), CHIP.x, CHIP.y + self.chip.HEIGHT + 1, true)
-  end
+  local place = self.option("hud") == "on" and HUD or OWN
+  self.chip.draw(self:view(row), place.x, place.y)
+  if self.key.picking then self.chip.picker(self:around(), place.x, place.pickerY, place.card) end
 end
 
 function BallTurn:install()
