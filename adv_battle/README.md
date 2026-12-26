@@ -2,15 +2,16 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-A new battle screen, SELECT to throw the last ball you used, and that ball's chance to catch. For Ruby, Sapphire, Emerald, FireRed and LeafGreen, with gen1recomp 0.4.20 or later.
+A new battle screen, SELECT to throw the last ball you used, that ball's chance to catch, and the later games' critical captures. For Ruby, Sapphire, Emerald, FireRed and LeafGreen, with gen1recomp 0.4.20 or later.
 
-It works alone and changes no rule of the battle. Its options are on the ADVANCE BATTLE page of OPTIONS and belong to the save. Each one works without the others.
+It works alone. CRITICAL CATCH is the only one of its options that changes a rule of the game: it makes catching a little easier. Its options are on the ADVANCE BATTLE page of OPTIONS and belong to the save. Each one works without the others.
 
 | Option | Values | Default |
 | --- | --- | --- |
 | BATTLE HUD | OFF / ON | ON |
 | LAST BALL | OFF / ON | ON |
 | CATCH CHANCE | OFF / ON | ON |
+| CRITICAL CATCH | OFF / ON | ON |
 
 ## Battle HUD
 
@@ -37,6 +38,16 @@ It is off in trainer battles, link battles, the Battle Pyramid, the catching les
 
 The number beside the ball is its chance to catch right now, by the game's own formula: the ball, the Pokemon's HP and status, its level and the turn all count. It says 100% only when the ball cannot fail.
 
+With CRITICAL CATCH on, it counts that too.
+
+## Critical capture
+
+Any ball can make a critical capture, and one always catches. The ball flies with a golden trail, wiggles three times in the air and shakes only once on the ground.
+
+It is likelier the higher the game's own odds are and the more species you have caught: never with fewer than 18, and then more often from 18, 89, 178, 268 and 357. With an Ultra Ball at a Pokemon as hard to catch as a starter and with a fifth of its HP, it happens from 2% to 12% of the time.
+
+A Master Ball and the catching lessons never have one. The Safari Zone does.
+
 ## Works with
 
 These are optional:
@@ -44,7 +55,7 @@ These are optional:
 - [Advance Moves](https://github.com/gpicart/adv-moves): with Advance Split, the move's card shows if it is physical, special or status. Advance Fairy's type has its colour.
 - [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea) and the other Advance mods.
 
-Other mods read the options with `mod.find("adv_battle").exports.option(key)` (`hud`, `lastBall`, `catchChance`); `exports.catchChance(ball)` answers a ball's chance now, nil out of a battle.
+Other mods read the options with `mod.find("adv_battle").exports.option(key)` (`hud`, `lastBall`, `catchChance`, `critical`); `exports.catchChance(ball)` answers a ball's chance now, nil out of a battle, and `exports.critical:force()` makes the next ball a critical capture, for tests.
 
 ## Credits
 

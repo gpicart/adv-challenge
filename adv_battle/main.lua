@@ -1,12 +1,13 @@
 -- Advance Battle: a battle screen of its own, SELECT to throw the last ball
--- used, and that ball's chance to catch, for the Gen 3 games
+-- used, that ball's chance to catch, and critical captures, for the Gen 3 games
 -- (docs/dev/battle-plan.md).  It is not one of the Advance Challenge pack's
 -- mods, and it needs none of them.
 --
 -- Its options are on the ADVANCE BATTLE page of OPTIONS.  Other mods read
 -- them through `mod.find("adv_battle").exports.option(key)`;
 -- `exports.catchChance(ball)` answers a ball's chance in the battle being
--- played, nil out of one.
+-- played, nil out of one, and `exports.critical:force()` makes the next throw
+-- a critical capture.
 
 local function listen(events, lastBall)
   events:on("battle.started", function() lastBall:reset() end)
@@ -35,6 +36,30 @@ local LEVEL = {
   ExpSeq = "core.game3.battle.exp_seq", Pokemon = "core.game3.pokemon", Profile = "core.game3.profile",
   RomText = "core.game3.rom_text", StatGrowth = "ui.game3.stat_growth",
 }
+
+local CRITICAL = {
+  Audio = "core.game3.audio", BallOpen = "core.game3.battle.ball_open", BattleUi = "core.game3.battle.ui",
+  Catching = "core.game3.battle.catching", CatchSeq = "core.game3.battle.catch_seq", Dex = "core.game3.dex",
+  Runtime = "core.game3.runtime", SeIds = "core.game3.se_ids",
+}
+
+-- CRITICAL CATCH: its roll and its animation; nil without the engine's.
+local function installCritical(mod, src, engine, option)
+  if not engine then return nil end
+  local critical = require(src .. "CriticalCapture").new({
+    Catching = engine.Catching,
+    isOn = function() return option("critical") == "on" end,
+    caught = function()
+      local session = engine.Runtime.getSession()
+      return engine.Dex.countCaught(session and session.dex, "national")
+    end,
+  })
+  mod.hooks:wrap("catch.rate", function(...) return critical:answer(...) end)
+  local show = require(src .. "CriticalShow").new(engine, critical)
+  show:install()
+  mod.events:on("battle.ended", function() show:stop() end)
+  return critical
+end
 
 -- SELECT and the ball's chip.
 local function newBallTurn(src, engine, lastBall, chanceOf, option)
@@ -74,14 +99,17 @@ return function(mod)
 
   local lastBall = LastBall.new(mod.save)
   listen(mod.events, lastBall)
+  mod.exports = mod.exports or {}
+  Settings.export(mod.exports, mod.save)
+  local critical = installCritical(mod, src, Engine.parts(CRITICAL), mod.exports.option)
+  local function criticalOf(ball, odds) return critical and critical:threshold(ball, odds) or 0 end
   local function chanceOf(ball)
     local state, session = playing(Engine)
     local Catching = state and Engine.module("core.game3.battle.catching")
-    return Catching and CatchChance.of(Catching, ball, state, session) or nil
+    return Catching and CatchChance.of(Catching, ball, state, session, criticalOf) or nil
   end
 
-  mod.exports = mod.exports or {}
-  Settings.export(mod.exports, mod.save)
+  mod.exports.critical = critical
   mod.exports.lastBall, mod.exports.catchChance = lastBall, chanceOf
   local engine = Engine.parts(ENGINE)
   if not engine then return end

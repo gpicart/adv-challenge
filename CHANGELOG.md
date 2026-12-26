@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Advance Battle has critical captures, with a CRITICAL CATCH option, on by default. The more species you have caught, the likelier one is; it always catches, the ball flies with a golden trail and wiggles in the air, and it shakes only once. CATCH CHANCE counts it.
 - On HARD and ULTRA, the rival's Bulbasaur on Route 22 (FireRed and LeafGreen) has Vine Whip in place of Magical Leaf. With TRAINER DEX on NATIONAL his starter has the same moves there as on REGIONAL.
 
 ## 1.1.0 (2026-12-26)
