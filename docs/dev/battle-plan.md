@@ -22,6 +22,7 @@ An ADVANCE BATTLE page in OPTION, values per save, apart from the CHALLENGE page
 | BATTLE HUD | OFF / ON | ON |
 | LAST BALL | OFF / ON | ON |
 | CATCH CHANCE | OFF / ON | ON |
+| CRITICAL CATCH | OFF / ON | ON |
 
 Each row works without the others. With BATTLE HUD off, the ball's chip is in the top left corner of the game's own screen, over the foe's box and without touching it (gpicart), and the picker hangs from the chip, over that box while SELECT is held. With LAST BALL off and CATCH CHANCE on, the chip shows the ball and its chance without the SELECT key.
 
@@ -74,11 +75,11 @@ Each row works without the others. With BATTLE HUD off, the ball's chip is in th
 
 ## Critical Capture (added 2026-12-26)
 
-The later games' critical capture, with an animation of its own. Status: the animation is picked (gpicart); the rest is proposed here. One pull request.
+The later games' critical capture, with an animation of its own. Status: approved 2026-12-26, animation picked by gpicart; done in one pull request.
 
 ### The rule
 
-- One more row on the ADVANCE BATTLE page: CRITICAL CAPTURE, OFF / ON, ON by default. It works with BATTLE HUD, LAST BALL and CATCH CHANCE on or off.
+- One more row on the ADVANCE BATTLE page: CRITICAL CATCH, OFF / ON, ON by default. (The whole "CRITICAL CAPTURE" runs into its value on Ruby and Sapphire.) It works with BATTLE HUD, LAST BALL and CATCH CHANCE on or off.
 - Before the game's own roll, a critical one: `floor(odds * factor / 6)` out of 256, where `odds` is `Catching.catchOdds` (1 to 255: ball, HP, status, species). If it comes out, the ball catches, always; if not, the game's four shakes are rolled as ever.
 - The factor grows with the species caught. The later games' steps, put on the 386 species of these games:
 
