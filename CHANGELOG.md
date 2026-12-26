@@ -7,6 +7,8 @@
   - LAST BALL: SELECT throws the last ball you used; held, it lets you choose another.
   - CATCH CHANCE: that ball's chance to catch, now.
 - With A Tale Across the Sea, the TODAY of its POKéPAD says how many GYM LEADERS of each region are left to fight that day, once that region's champion is beaten and with REMATCH on ALL.
+- EXP SHARE's REDUCED is called GEN 6 REDUCED. It works the same, and saves keep it.
+- In FireRed and LeafGreen the arrows of the CHALLENGE page are between the names and the values, and no longer cover a value.
 
 ## 1.0.1 (2026-12-26)
 

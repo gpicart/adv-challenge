@@ -77,7 +77,7 @@ Agreed with the `adv_moves` thread (repository `gpicart/adv-moves`):
 | Scaling | LEVEL SCALING: OFF / BOSSES / ALL, WILD SCALING: OFF / ON, SCALE FROM: PARTY / PARTY+BOX | OFF |
 | Difficulty | DIFFICULTY: NORMAL / HARD / ULTRA (Hard and Ultra force SHARP), TRAINER DEX: REGIONAL / NATIONAL | NORMAL, REGIONAL |
 | Level cap | LEVEL CAP: OFF / ON | OFF |
-| Experience | EXP SHARE: GAME / GEN 6 / REDUCED, EXP RATE: 100% / 75% / 50% / 25% | GAME, 100% |
+| Experience | EXP SHARE: GAME / GEN 6 / GEN 6 REDUCED, EXP RATE: 100% / 75% / 50% / 25% | GAME, 100% |
 | Rematches | REMATCH: OFF / TRAINERS / ALL | OFF |
 
 Each part works alone; with every row at its first value the game plays as
@@ -153,9 +153,9 @@ LEVEL CAP; no EXP scaling by level.
 | --- | --- | --- |
 | GAME | the ROM's split | only with the held Exp. Share |
 | GEN 6 | the whole amount each, no split | half |
-| REDUCED | the whole amount each, no split | a quarter |
+| GEN 6 REDUCED | the whole amount each, no split | a quarter |
 
-With GEN 6 and REDUCED:
+With GEN 6 and GEN 6 REDUCED:
 
 - Fainted Pokemon and Eggs are not paid. The held Exp. Share does nothing.
 - One line for all the rest ("The rest of your team gained EXP. Points!");
@@ -174,7 +174,7 @@ all this many times what the game pays:
 | | 100% | 75% | 50% | 25% |
 | --- | --- | --- | --- | --- |
 | GEN 6 | 3.5 | 2.63 | 1.75 | 0.88 |
-| REDUCED | 2.25 | 1.69 | 1.13 | 0.56 |
+| GEN 6 REDUCED | 2.25 | 1.69 | 1.13 | 0.56 |
 
 LEVEL CAP applies after both, to the rest too. No row turns another on;
 the README says they go well together.
@@ -182,7 +182,7 @@ the README says they go well together.
 Seams (`src/core/game3/battle/experience.lua`, `Experience.awardFoe`,
 which singles and doubles both use):
 
-- `awardFoe` is wrapped: with GEN 6 or REDUCED it runs once for each
+- `awardFoe` is wrapped: with GEN 6 or GEN 6 REDUCED it runs once for each
   Pokemon, the fighters first, as if that one had fought alone. The held
   Exp. Share reads as no effect meanwhile (with a living holder the engine
   halves the pool).

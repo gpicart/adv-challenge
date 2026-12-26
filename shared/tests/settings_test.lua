@@ -34,11 +34,11 @@ check(all.scaleFrom == "party", "SCALE FROM defaults to PARTY")
 check(next(s.data) == nil, "reading never writes the save")
 check(Settings.label(s, "trainerAi") == "IMPROVED", "label of the default")
 
--- Every label fits the value column of both OPTIONS screens (9 characters,
--- PARTY+BOX being the longest).
+-- Every label fits the value column of both OPTIONS screens (13 characters,
+-- GEN 6 REDUCED being the longest: it ends at the edge in FireRed).
 for _, row in ipairs(Settings.ROWS) do
   check(#row.label <= 13, row.key .. " label fits")
-  for _, pair in ipairs(row.values) do check(#pair[2] <= 9, row.key .. " value " .. pair[2] .. " fits") end
+  for _, pair in ipairs(row.values) do check(#pair[2] <= 13, row.key .. " value " .. pair[2] .. " fits") end
 end
 
 -- RIGHT and LEFT go round.

@@ -4,10 +4,10 @@
 --   GEN 6    every living Pokemon of the party: those that fought get the
 --            whole amount each, the rest half, with one line for all of
 --            the rest.  The held Exp. Share does nothing.
---   REDUCED  the same, with a quarter for the rest.
+--   GEN 6 REDUCED  the same, with a quarter for the rest.
 --
 -- Where: src/core/game3/battle/experience.lua `Experience.awardFoe`.  With
--- GEN 6 or REDUCED it is called once for each Pokemon, as if that one had
+-- GEN 6 or GEN 6 REDUCED it is called once for each Pokemon, as if that one had
 -- fought alone, so the amount, the boosts, the EVs, the levels and the
 -- `exp.gain` hook are the engine's; the rest's half or quarter is taken in
 -- `exp.gain` (ExpShare.fraction).  The rest's line goes in where
