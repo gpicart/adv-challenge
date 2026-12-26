@@ -4,7 +4,7 @@ A battle screen of our own for the Gen 3 games on gen1recomp (Ruby, Sapphire, Em
 
 **adv_battle** (Advance Battle) is one more mod of this repository, with the layout and version of the others (api 3, `"games": ["gen3"]`, `engine_internals`, gen1recomp v0.4.20). It works alone, inside A Tale Across the Sea, and with the other Advance mods.
 
-Status: approved 2026-12-26. Pull request 1 done. Until the last one `adv_battle` is development-only in `tools/release.py`: no Release carries it half made.
+Status: approved 2026-12-26. Pull requests 1 and 2 done. Until the last one `adv_battle` is development-only in `tools/release.py`: no Release carries it half made.
 
 ## Decisions taken in the brainstorm
 
@@ -38,9 +38,9 @@ Each row works without the others. With BATTLE HUD off, the ball's chip hangs un
 
 - Only on the action menu, in single wild battles and the Safari Zone. In the list of moves SELECT goes on swapping two moves. In trainer battles there is no chip and SELECT does nothing.
 - A tap throws the ball shown, the same way as from the bag, with the same refusals (party and boxes full).
-- SELECT held with left or right changes the ball and shows the chance of each. Letting go only leaves it chosen. L and R are not used: they open Help in FireRed and LeafGreen.
+- SELECT held for a quarter of a second, or with left or right, opens the picker: the balls with the chance of each. Letting go only leaves that one chosen. In the Safari Zone, or with one kind of ball, there is nothing to pick. L and R are not used: they open Help in FireRed and LeafGreen.
 - The last ball is kept in the save. A Master Ball never becomes the last one by itself. With none used yet, or none left, it is the first ball in the bag that is not a Master Ball; if there is no other, no chip.
-- Off in the catching lessons, link battles and the Battle Pyramid.
+- Off in the catching lessons, link battles and the Battle Pyramid, and against the Pokemon Tower's ghosts, which dodge every ball.
 
 ## The chance
 

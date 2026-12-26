@@ -72,14 +72,15 @@ function Kit.balls(counts)
   for id = 1, 12 do if counts[id] then M.Bag.add(bag, id, counts[id]) end end
 end
 
-local function toMenu(what)
+-- From a battle's start to its menu.
+function Kit.toMenu(what)
   Kit.waitFor(function() return M.Battle.isActive() end, 600)
   return Kit.check(Kit.press("a", function() return Kit.mode() == "menu" end), what .. ": its menu is open")
 end
 
 function Kit.wild(species, level, opts)
   M.Bridge.startWild(M.Runtime._mod, Kit.game, { species = species, level = level }, opts or {})
-  return toMenu(opts and opts.safari and "Safari battle" or "wild battle")
+  return Kit.toMenu(opts and opts.safari and "Safari battle" or "wild battle")
 end
 
 -- Ends the battle without playing it.

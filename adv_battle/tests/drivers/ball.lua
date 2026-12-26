@@ -3,7 +3,10 @@
 --   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_battle/tests/drivers/ball.lua
 --
 -- A ball thrown as the bag does it is the last one, in the next battle too;
--- the chance follows the foe's HP and status.
+-- the chance follows the foe's HP and status.  Then SELECT with the pad: a
+-- tap throws, held with RIGHT it changes the ball, and nothing happens in a
+-- trainer's battle, with LAST BALL off or with the boxes full.  In the Safari
+-- Zone it throws a Safari Ball.  Leaves pictures of the chip and the picker.
 local Kit = dofile(os.getenv("ADV_MODS_ROOT") .. "/adv_battle/tests/drivers/kit.lua")
 local M = Kit.M
 local GREAT, POKE, ULTRA = 3, 4, 2
@@ -51,4 +54,93 @@ local function sure()
   Kit.stop()
 end
 
-return Kit.run({ options, throw, sure })
+local function count(ball) return M.Bag.get(Kit.session().bag, ball) end
+
+-- A wild Beldum, hard to catch, so that a throw leaves the battle going.
+local function beldum(counts)
+  Kit.team({ { 157, 42, { 53, 9, 98, 129 } } })
+  Kit.balls(counts)
+  return Kit.wild(require("src.core.game3.pokemon").speciesFromName("BELDUM"), 20)
+end
+
+local function selectThrows()
+  if not beldum({ [ULTRA] = 5, [GREAT] = 5, [POKE] = 5 }) then return end
+  Kit.mod.lastBall:pick(GREAT)
+  Kit.shot("chip")
+  Kit.tap("select", 4)
+  Kit.check(Kit.mode() ~= "menu", "a tap of SELECT throws")
+  Kit.throwEnds()
+  Kit.equal(count(GREAT), 4, "Great Balls left")
+  if not M.Battle.isActive() then return end
+  Kit.mod.setOption("lastBall", "off")
+  Kit.tap("select", 10)
+  Kit.equal(Kit.mode(), "menu", "LAST BALL off: SELECT does nothing")
+  Kit.shot("chance-only")
+  Kit.mod.setOption("catchChance", "off")
+  Kit.shot("both-off")
+  Kit.mod.setOption("lastBall", "on")
+  Kit.shot("no-chance")
+  Kit.mod.setOption("catchChance", "on")
+  Kit.stop()
+end
+
+local function picker()
+  if not beldum({ [ULTRA] = 5, [GREAT] = 5, [POKE] = 5 }) then return end
+  local before, key = last(), Kit.mod.ballTurn.key
+  Kit.mod.ballTurn.key.down, key.frames, key.picking = true, 99, true
+  local isDown = Kit.game.input.isDown
+  Kit.game.input.isDown = function(self, button) return button == "select" or isDown(self, button) end
+  Kit.shot("picker")
+  Kit.tap("right", 6)
+  Kit.check(last() ~= before, "RIGHT changes the ball: " .. tostring(before) .. " to " .. tostring(last()))
+  Kit.shot("picker-moved")
+  Kit.game.input.isDown = isDown
+  Kit.U.wait(10)
+  Kit.equal(Kit.mode(), "menu", "letting go does not throw")
+  Kit.check(not key.picking, "and closes the picker")
+  Kit.stop()
+end
+
+local function boxesFull()
+  if not beldum({ [POKE] = 5 }) then return end
+  local BagMenu = require("src.ui.game3.bag_menu")
+  local own = BagMenu.partyAndStorageFull
+  BagMenu.partyAndStorageFull = function() return true end
+  Kit.tap("select", 6)
+  Kit.equal(Kit.mode(), "selmsg", "boxes full: it says so")
+  Kit.U.wait(80)
+  Kit.shot("boxes-full")
+  Kit.press("a", function() return Kit.mode() == "menu" end)
+  Kit.equal(count(POKE), 5, "and keeps the ball")
+  BagMenu.partyAndStorageFull = own
+  Kit.stop()
+end
+
+local function safari()
+  if not Kit.wild(128, 27, { safari = true }) then return end
+  local state = M.Battle.getState()
+  local balls = state.safariState.balls
+  Kit.shot("safari")
+  Kit.tap("select", 4)
+  Kit.throwEnds()
+  Kit.equal(state.safariState.balls, balls - 1, "Safari Balls left")
+  Kit.equal(last(), POKE, "and it is not kept as the last ball")
+  if M.Battle.isActive() then Kit.stop() end
+end
+
+local function trainer()
+  local foe
+  local Trainers = require("src.core.game3.scripting.trainers")
+  for id = 1, 400 do
+    foe = foe or (Trainers.pack().trainers[id] or Trainers.pack().trainers[tostring(id)]) and Trainers.foeFromId(id)
+    if foe and not (foe.party and #foe.party > 0) then foe = nil end
+  end
+  M.Bridge.start(M.Runtime._mod, Kit.game, foe, { wild = false, trainerId = foe.trainerId or 1 })
+  if not Kit.toMenu("trainer battle") then return end
+  Kit.tap("select", 10)
+  Kit.equal(Kit.mode(), "menu", "SELECT does nothing")
+  Kit.shot("trainer")
+  Kit.stop()
+end
+
+return Kit.run({ options, throw, sure, selectThrows, picker, boxesFull, safari, trainer })
