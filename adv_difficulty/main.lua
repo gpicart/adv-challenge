@@ -8,7 +8,8 @@
 --   * on HARD and ULTRA a boss's team takes its written rows and
 --     extras (src/Teams.lua, src/teams/) and is trained (src/Difficulty.lua:
 --     EVs, IVs, natures) by src/BossStep.lua, and its bag gets healing items
---     (src/BossBag.lua); the other trainers', from the
+--     (src/BossBag.lua); the row of balls before the battle counts the team
+--     it brings (src/BallTray.lua); the other trainers', from the
 --     first badge, by src/OrdinaryStep.lua (evolutions, one more where a map
 --     has little, moves, items, EVs).  TRAINER DEX on NATIONAL gives both
 --     Pokemon of every region (src/National.lua, src/Foreign.lua);
@@ -30,7 +31,7 @@
 -- `mod.find("adv_difficulty").exports.option(key)`.
 
 local MODULES = {
-  "BossStep", "Difficulty", "BossItems", "BossBag",
+  "BossStep", "Difficulty", "BossItems", "BossBag", "BallTray",
   "Teams", "NewMoves", "Known", "Upgrade",
   "Legal", "AiFlags", "TurnCount", "ScriptFixes", "Field", "Switches", "Heals",
   "Screens", "Weather", "Spent", "NewMovesAi", "Finish", "Categories",
@@ -184,6 +185,7 @@ local function installTeams(app)
   app.m.FoeSteps.install(engine("core.game3.scripting.trainers"), "difficulty",
     function(foe) buildTeam(app, foe) end)
   app.m.BossBag.install(engine("core.game3.battle"))
+  app.m.BallTray.install(engine("core.game3.battle.intro_seq"), engine("core.game3.scripting.trainers"))
 end
 
 local function exportTeams(exports, app)
