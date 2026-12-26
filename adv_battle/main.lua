@@ -21,6 +21,23 @@ local function playing(Engine)
   return Battle.getState(), Runtime.getSession()
 end
 
+local BATTLE = {
+  BattleUi = "core.game3.battle.ui", Bag = "core.game3.bag", BagMenu = "ui.game3.bag_menu",
+  Commands = "core.game3.battle.commands", BattleText = "core.game3.battle.battle_text",
+  Runtime = "core.game3.runtime",
+}
+
+-- SELECT and the chip, on a Gen 3 boot.
+local function installBall(src, engine, lastBall, chanceOf, option)
+  local pouch = require(src .. "BallPouch").new(engine, lastBall)
+  local turn = require(src .. "BallTurn").new({
+    BattleUi = engine.BattleUi, pouch = pouch, key = require(src .. "BallKey").new(),
+    chip = require(src .. "BallChip"), chanceOf = chanceOf, option = option,
+  })
+  turn:install()
+  return turn
+end
+
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Engine, Options = require(src .. "shared.Engine"), require(src .. "Options")
@@ -31,13 +48,15 @@ return function(mod)
 
   local lastBall = LastBall.new(mod.save)
   listen(mod.events, lastBall)
-
-  mod.exports = mod.exports or {}
-  Settings.export(mod.exports, mod.save)
-  mod.exports.lastBall = lastBall
-  mod.exports.catchChance = function(ball)
+  local function chanceOf(ball)
     local state, session = playing(Engine)
     local Catching = state and Engine.module("core.game3.battle.catching")
     return Catching and CatchChance.of(Catching, ball, state, session) or nil
   end
+
+  mod.exports = mod.exports or {}
+  Settings.export(mod.exports, mod.save)
+  mod.exports.lastBall, mod.exports.catchChance = lastBall, chanceOf
+  local engine = Engine.parts(BATTLE)
+  if engine then mod.exports.ballTurn = installBall(src, engine, lastBall, chanceOf, mod.exports.option) end
 end
