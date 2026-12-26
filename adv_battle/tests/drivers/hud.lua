@@ -1,4 +1,4 @@
--- Driver: BATTLE HUD's boxes on the real game (tools/driver.sh), for its
+-- Driver: BATTLE HUD on the real game (tools/driver.sh), for its
 -- pictures:
 --
 --   VERSION=emerald|ruby|sapphire|firered|leafgreen tools/driver.sh adv_battle/tests/drivers/hud.lua
@@ -39,6 +39,25 @@ local function wild()
   Kit.mod.setOption("hud", "off")
   Kit.shot("wild-off")
   Kit.mod.setOption("hud", "on")
+  Kit.tap("down")
+  Kit.shot("cursor")
+  Kit.tap("up")
+  local mon = M.Battle.getState().player.mon
+  mon.pp[1], mon.pp[2], mon.moves[4], mon.pp[4] = 12, 3, 0, 0
+  Kit.tap("a", 12)
+  Kit.equal(Kit.mode(), "moves", "FIGHT opens the moves")
+  Kit.shot("moves")
+  Kit.tap("right")
+  Kit.shot("moves-low")
+  Kit.tap("select")
+  Kit.tap("down")
+  Kit.check(M.BattleUi._swap ~= nil, "SELECT in the moves still swaps two")
+  Kit.shot("moves-swap")
+  Kit.tap("b")
+  Kit.tap("a", 6)
+  Kit.waitFor(function() return M.BattleUi._showing end, 60)
+  Kit.U.wait(110)
+  Kit.shot("message")
   Kit.stop()
 end
 
@@ -61,9 +80,19 @@ local function trainer(double)
   hurt(1, 0.2, "FRZ")
   hurt(0, 0.45, "BRN").stages.attack = 2
   Kit.shot(double and "double" or "trainer")
+  if not double then
+    M.BattleUi.askYesNo(function() end)
+    Kit.U.wait(20)
+    Kit.shot("yes-no")
+    Kit.press("b", function() return not M.BattleUi.choiceActive() end)
+  end
   if double then
     Kit.tap("start", 6)
     Kit.shot("double-numbers")
+    Kit.tap("a", 12)
+    Kit.shot("double-moves")
+    Kit.tap("a", 12)
+    Kit.shot("double-target")
   end
   Kit.stop()
 end

@@ -66,6 +66,8 @@ end
 local function selectThrows()
   if not beldum({ [ULTRA] = 5, [GREAT] = 5, [POKE] = 5 }) then return end
   Kit.mod.lastBall:pick(GREAT)
+  Kit.shot("chip-hud")
+  Kit.mod.setOption("hud", "off")
   Kit.shot("chip")
   Kit.tap("select", 4)
   Kit.check(Kit.mode() ~= "menu", "a tap of SELECT throws")
@@ -81,6 +83,7 @@ local function selectThrows()
   Kit.mod.setOption("lastBall", "on")
   Kit.shot("no-chance")
   Kit.mod.setOption("catchChance", "on")
+  Kit.mod.setOption("hud", "on")
   Kit.stop()
 end
 
@@ -90,7 +93,10 @@ local function picker()
   Kit.mod.ballTurn.key.down, key.frames, key.picking = true, 99, true
   local isDown = Kit.game.input.isDown
   Kit.game.input.isDown = function(self, button) return button == "select" or isDown(self, button) end
+  Kit.shot("picker-hud")
+  Kit.mod.setOption("hud", "off")
   Kit.shot("picker")
+  Kit.mod.setOption("hud", "on")
   Kit.tap("right", 6)
   Kit.check(last() ~= before, "RIGHT changes the ball: " .. tostring(before) .. " to " .. tostring(last()))
   Kit.shot("picker-moved")

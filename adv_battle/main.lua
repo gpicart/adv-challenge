@@ -21,38 +21,42 @@ local function playing(Engine)
   return Battle.getState(), Runtime.getSession()
 end
 
-local BATTLE = {
-  BattleUi = "core.game3.battle.ui", Bag = "core.game3.bag", BagMenu = "ui.game3.bag_menu",
-  Commands = "core.game3.battle.commands", BattleText = "core.game3.battle.battle_text",
-  Runtime = "core.game3.runtime",
+local ENGINE = {
+  Anim = "core.game3.battle.anim", Bag = "core.game3.bag", BagMenu = "ui.game3.bag_menu",
+  BattleText = "core.game3.battle.battle_text", BattleUi = "core.game3.battle.ui",
+  Chrome = "ui.game3.battle_chrome", Commands = "core.game3.battle.commands",
+  Healthbox = "core.game3.battle.healthbox", LevelDisplay = "ui.LevelDisplay",
+  ModBattle = "core.game3.battle.mod_registries", Moves = "core.game3.battle.moves",
+  Pokemon = "core.game3.pokemon", Profile = "core.game3.battle.profile", RomText = "core.game3.rom_text",
+  Runtime = "core.game3.runtime", State = "core.game3.battle.state", Types = "core.game3.battle.types",
 }
 
-local BOXES = {
-  Anim = "core.game3.battle.anim", Healthbox = "core.game3.battle.healthbox", State = "core.game3.battle.state",
-  Pokemon = "core.game3.pokemon", ModBattle = "core.game3.battle.mod_registries", LevelDisplay = "ui.LevelDisplay",
-  RomText = "core.game3.rom_text", Runtime = "core.game3.runtime", BattleUi = "core.game3.battle.ui",
-}
-
--- BATTLE HUD, on a Gen 3 boot.
-local function installHud(src, Engine, option)
-  local engine = Engine.parts(BOXES)
-  if not engine then return end
-  require(src .. "Boxes").new({
-    engine = engine, facts = require(src .. "BoxFacts").new(engine),
-    state = function() return engine.BattleUi._st end,
-    isOn = function() return option("hud") == "on" end,
-  }):install()
+-- SELECT and the ball's chip.
+local function newBallTurn(src, engine, lastBall, chanceOf, option)
+  return require(src .. "BallTurn").new({
+    BattleUi = engine.BattleUi, pouch = require(src .. "BallPouch").new(engine, lastBall),
+    key = require(src .. "BallKey").new(), chip = require(src .. "BallChip"),
+    chanceOf = chanceOf, option = option,
+  })
 end
 
--- SELECT and the chip, on a Gen 3 boot.
-local function installBall(src, engine, lastBall, chanceOf, option)
-  local pouch = require(src .. "BallPouch").new(engine, lastBall)
-  local turn = require(src .. "BallTurn").new({
-    BattleUi = engine.BattleUi, pouch = pouch, key = require(src .. "BallKey").new(),
-    chip = require(src .. "BallChip"), chanceOf = chanceOf, option = option,
-  })
-  turn:install()
-  return turn
+-- BATTLE HUD: the boxes, and the panel with its menus.
+local function installHud(src, engine, turn, option, find)
+  local function isOn() return option("hud") == "on" end
+  local function split()
+    local mod = find("adv_split")
+    return mod and mod.exports
+  end
+  require(src .. "Boxes").new({
+    engine = engine, facts = require(src .. "BoxFacts").new(engine), isOn = isOn,
+    state = function() return engine.BattleUi._st end,
+  }):install()
+  require(src .. "Menus").new({
+    BattleUi = engine.BattleUi, Chrome = engine.Chrome, isOn = isOn,
+    actions = require(src .. "ActionMenu").new(engine, function() return turn:shown(true) ~= nil end),
+    moves = require(src .. "MoveMenu").new(engine, split),
+    isPicking = function() return turn.key.picking end,
+  }):install()
 end
 
 return function(mod)
@@ -74,7 +78,10 @@ return function(mod)
   mod.exports = mod.exports or {}
   Settings.export(mod.exports, mod.save)
   mod.exports.lastBall, mod.exports.catchChance = lastBall, chanceOf
-  installHud(src, Engine, mod.exports.option)
-  local engine = Engine.parts(BATTLE)
-  if engine then mod.exports.ballTurn = installBall(src, engine, lastBall, chanceOf, mod.exports.option) end
+  local engine = Engine.parts(ENGINE)
+  if not engine then return end
+  local turn = newBallTurn(src, engine, lastBall, chanceOf, mod.exports.option)
+  installHud(src, engine, turn, mod.exports.option, mod.find)
+  turn:install()
+  mod.exports.ballTurn = turn
 end
