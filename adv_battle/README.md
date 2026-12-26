@@ -29,7 +29,7 @@ In a wild battle or the Safari Zone, on the menu with FIGHT and BAG:
 - Tap SELECT to throw the ball shown.
 - Hold SELECT and press left or right to choose another ball. Letting go does not throw it.
 
-The last ball is kept in the save. Before you throw one, or when you run out, it is the first ball in your bag. A Master Ball is never chosen for you: pick it yourself, or throw it from the bag.
+The last ball is kept in the save. Before you throw one, or when you run out, it is the first ball in your bag. A Master Ball is never the first one chosen for you, but once you throw one it is the last ball, like any other.
 
 It is off in trainer battles, link battles, the Battle Pyramid, the catching lessons, and against the ghosts of the Pokemon Tower.
 
