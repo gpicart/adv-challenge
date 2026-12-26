@@ -2,13 +2,20 @@
 -- and the picker that opens over it while SELECT is held.
 local Paint = require((...):gsub("[^%.]+$", "Paint"))
 
-local BallChip = { HEIGHT = 17, PICKER = 27, WIDTH = 112 }
+local BallChip = { HEIGHT = 17, CORNER = 16, PICKER = 27, WIDTH = 112 }
 local KEY, KEY_WIDTH = "SELECT", 35
 
-local function plate(x, y, w, h)
-  Paint.round("black", x + 1, y + 2, w, h, 5, 0.3)
+local function plate(x, y, w, h, drop)
+  Paint.round("black", x + 1, y + drop, w, h, 5, 0.3)
   Paint.round("edge", x, y, w, h, 5)
   Paint.round("paper", x + 1, y + 1, w - 2, h - 2, 4)
+end
+
+-- The plate, or with `corner` one that comes out of the screen's top left
+-- corner: only its lower right corner is round.
+local function back(x, y, w, corner)
+  if not corner then return plate(x, y, w, BallChip.HEIGHT, 2) end
+  plate(x - 6, y - 6, w + 6, BallChip.CORNER + 6, 1)
 end
 
 local function tone(chance)
@@ -22,9 +29,9 @@ function BallChip.widthOf(view)
 end
 
 -- `view`: ball, count, chance (nil for none), key (whether SELECT throws).
-function BallChip.draw(view, x, y)
+function BallChip.draw(view, x, y, corner)
   local w = BallChip.widthOf(view)
-  plate(x, y, w, BallChip.HEIGHT)
+  back(x, y, w, corner)
   local at = x + 4
   if view.key then
     Paint.round("navy", x + 3, y + 3, KEY_WIDTH, 11, 3)

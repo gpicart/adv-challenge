@@ -19,7 +19,7 @@ It works alone and changes no rule of the battle. Its options are on the ADVANCE
 - Each move has its type's colour and a bar with the PP left. SELECT still swaps two moves.
 - In double battles START still changes your HP bars into numbers.
 
-Off, the game's own screen comes back, and the ball goes under the wild Pokemon's box.
+Off, the game's own screen comes back, and the ball goes to the top left corner, over the wild Pokemon's box.
 
 ## Last ball
 
