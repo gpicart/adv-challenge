@@ -1,0 +1,43 @@
+-- Advance Battle: a battle screen of its own, SELECT to throw the last ball
+-- used, and that ball's chance to catch, for the Gen 3 games
+-- (docs/dev/battle-plan.md).  It is not one of the Advance Challenge pack's
+-- mods, and it needs none of them.
+--
+-- Its options are on the ADVANCE BATTLE page of OPTIONS.  Other mods read
+-- them through `mod.find("adv_battle").exports.option(key)`;
+-- `exports.catchChance(ball)` answers a ball's chance in the battle being
+-- played, nil out of one.
+
+local function listen(events, lastBall)
+  events:on("battle.started", function() lastBall:reset() end)
+  events:on("battle.ended", function() lastBall:reset() end)
+  events:on("battle.ball_thrown", function(event) lastBall:thrown(event.ballId) end)
+end
+
+-- What the engine has of the battle being played: its state and the session.
+local function playing(Engine)
+  local Battle, Runtime = Engine.module("core.game3.battle.init"), Engine.module("core.game3.runtime")
+  if not (Battle and Runtime and Battle.isActive()) then return nil end
+  return Battle.getState(), Runtime.getSession()
+end
+
+return function(mod)
+  local src = mod.path:gsub("[/\\]", ".") .. ".src."
+  local Engine, Options = require(src .. "shared.Engine"), require(src .. "Options")
+  local CatchChance, LastBall = require(src .. "CatchChance"), require(src .. "LastBall")
+  local Settings = require(src .. "shared.Settings").new(Options)
+  Settings.page = Options.page
+  require(src .. "shared.OptionsPage").add(mod, Engine.module("ui.game3.option_rows"), Settings)
+
+  local lastBall = LastBall.new(mod.save)
+  listen(mod.events, lastBall)
+
+  mod.exports = mod.exports or {}
+  Settings.export(mod.exports, mod.save)
+  mod.exports.lastBall = lastBall
+  mod.exports.catchChance = function(ball)
+    local state, session = playing(Engine)
+    local Catching = state and Engine.module("core.game3.battle.catching")
+    return Catching and CatchChance.of(Catching, ball, state, session) or nil
+  end
+end

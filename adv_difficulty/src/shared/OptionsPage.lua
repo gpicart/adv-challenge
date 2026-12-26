@@ -7,34 +7,46 @@
 -- `GROUPS` (and `ORDER` for where a page's row sits); no hook adds a page,
 -- so the first mod to load adds the entry there (permission engine_internals).
 -- The page's row sits right after BATTLE OPTIONS.
+--
+-- A mod outside the pack has a page of its own: its Settings carry
+-- `page = { id, label, prefix, after }`, `after` naming the rows its page goes
+-- below, those of them that are there.
 local OptionsPage = {}
 
 OptionsPage.GROUP_ID = "group.adv_challenge"
 OptionsPage.LABEL = "CHALLENGE"
-OptionsPage.AFTER = "group.battle"
+OptionsPage.AFTER = { "group.battle" }
 OptionsPage.ROW_PREFIX = "adv_challenge."
 
-function OptionsPage.rowId(key)
-  return OptionsPage.ROW_PREFIX .. key
+local CHALLENGE = { id = OptionsPage.GROUP_ID, label = OptionsPage.LABEL, prefix = OptionsPage.ROW_PREFIX,
+  after = OptionsPage.AFTER }
+
+local function pageFor(Settings) return Settings.page or CHALLENGE end
+
+function OptionsPage.rowId(key, page)
+  return (page or CHALLENGE).prefix .. key
 end
 
--- Where the page's row goes in ORDER: after AFTER, else last.
-local function placeIn(order)
+-- Where the page's row goes in ORDER: below every one of `after`, else last.
+local function placeIn(order, after)
+  local place
   for i, id in ipairs(order) do
-    if id == OptionsPage.AFTER then return i + 1 end
+    for _, other in ipairs(after) do
+      if id == other then place = i + 1 end
+    end
   end
-  return #order + 1
+  return place or #order + 1
 end
 
 -- The page's entry in the engine's table, made the first time.
-local function pageOf(Rows)
+local function groupOf(Rows, page)
   for _, group in ipairs(Rows.GROUPS) do
-    if group.id == OptionsPage.GROUP_ID then return group end
+    if group.id == page.id then return group end
   end
-  local page = { id = OptionsPage.GROUP_ID, label = OptionsPage.LABEL, members = {} }
-  Rows.GROUPS[#Rows.GROUPS + 1] = page
-  table.insert(Rows.ORDER, placeIn(Rows.ORDER), OptionsPage.GROUP_ID)
-  return page
+  local group = { id = page.id, label = page.label, members = {} }
+  Rows.GROUPS[#Rows.GROUPS + 1] = group
+  table.insert(Rows.ORDER, placeIn(Rows.ORDER, page.after), page.id)
+  return group
 end
 
 -- Puts the mod's rows in the page.  `Rows` is the engine module (passed in so
@@ -43,10 +55,11 @@ function OptionsPage.install(Rows, Settings)
   if type(Rows) ~= "table" or type(Rows.GROUPS) ~= "table" or type(Rows.ORDER) ~= "table" then
     return false
   end
-  local members, there = pageOf(Rows).members, {}
+  local page = pageFor(Settings)
+  local members, there = groupOf(Rows, page).members, {}
   for _, id in ipairs(members) do there[id] = true end
   for _, row in ipairs(Settings.ROWS) do
-    local id = OptionsPage.rowId(row.key)
+    local id = OptionsPage.rowId(row.key, page)
     if not there[id] then members[#members + 1] = id end
   end
   return true
@@ -68,7 +81,7 @@ function OptionsPage.append(rows, Settings, store, extra)
   for _, row in ipairs(Settings.ROWS) do
     local key = row.key
     insert(rows, {
-      id = OptionsPage.rowId(key),
+      id = OptionsPage.rowId(key, Settings.page),
       label = row.label,
       advChallengePlace = row.place,
       value = function()
