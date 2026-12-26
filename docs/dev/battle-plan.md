@@ -45,7 +45,7 @@ Each row works without the others. With BATTLE HUD off, the ball's chip is in th
 ## The chance
 
 - The engine's own formula (`Catching.catchOdds` and its four shakes), so ball, HP, status, level and turn count. A whole number, from 1% to 99%; 100% only when it cannot fail.
-- A mod that changes the roll through `catch.rate` is not seen by it. No Advance mod does.
+- A mod that changes the roll through `catch.rate` is not seen by it. No other Advance mod does; Critical Capture, below, is this mod's own and is counted.
 
 ## Where it goes in
 
@@ -71,3 +71,47 @@ Each row works without the others. With BATTLE HUD off, the ball's chip is in th
 - Drivers: wild, trainer, double, Safari; tap, hold, full boxes, last ball spent, Master Ball only; each row off.
 - Run on the five games alone and with every Advance mod, and on Emerald with A Tale Across the Sea.
 - Not looked at: link battles, the catching lessons, the Battle Pyramid. The rules that turn the ball off there have unit tests only.
+
+## Critical Capture (added 2026-12-26)
+
+The later games' critical capture, with an animation of its own. Status: the animation is picked (gpicart); the rest is proposed here. One pull request.
+
+### The rule
+
+- One more row on the ADVANCE BATTLE page: CRITICAL CAPTURE, OFF / ON, ON by default. It works with BATTLE HUD, LAST BALL and CATCH CHANCE on or off.
+- Before the game's own roll, a critical one: `floor(odds * factor / 6)` out of 256, where `odds` is `Catching.catchOdds` (1 to 255: ball, HP, status, species). If it comes out, the ball catches, always; if not, the game's four shakes are rolled as ever.
+- The factor grows with the species caught. The later games' steps, put on the 386 species of these games:
+
+| Species caught | 0 | 18 | 89 | 178 | 268 | 357 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Factor | none | x0.5 | x1 | x1.5 | x2 | x2.5 |
+
+- The count is the whole Pokedex of the save, so inside A Tale Across the Sea every region adds to it.
+- It helps a little: an Ultra Ball at a species of catch rate 45 with a fifth of its HP goes from 31% to between 32% and 39%. A legendary of rate 3 hardly changes.
+- A ball that cannot fail can still be a critical capture, for the show. Never with a Master Ball, in the catching lessons, or with a ball that catches on its own from another mod. In the Safari Zone, yes.
+
+### The chance
+
+CATCH CHANCE counts it: `c + (1 - c) * p`, with `c` the critical chance and `p` the four shakes'. Still 1% to 99%, and 100% only when it cannot fail. With the row off, the number is the one of today.
+
+### What it looks like
+
+1. The ball flies with a golden trail.
+2. It takes the Pokemon in, shuts, and stays in the air. The battle goes dark behind it.
+3. Three quick wiggles, each with more sparkles, then a flash.
+4. It falls and bounces as always, and shakes once.
+5. The click, with golden stars, and "A critical capture!" before "Gotcha!".
+
+Everything is drawn pixel by pixel on the game's 240x160 screen; no new image files. Sounds are the game's own: the ball's on each wiggle, the shiny's on the flash. Ruby and Sapphire have no click sound or stars in their own capture; the golden stars are there too.
+
+### Where it goes in
+
+- The roll: the engine's hook `catch.rate`, which gives the odds and the session and takes `caught, shakes` back. The hook is only answered when the critical roll comes out; if not, the call goes on to the next mod and the game.
+- The animation: the callbacks in `CatchSeq._cb` (`arcFlight`, `shrinkMon`, `initShake`, `doClick`), and `BallOpen.tick` and `BallOpen.draw` for the drawing. Each one calls the original when the throw is not critical.
+- The line: `CatchSeq.begin`, whose `pushMsg` gets the extra one.
+- Files: `CriticalCapture.lua` (the rule, pure), `CriticalShow.lua` (the ball's steps), `CriticalSparks.lua` (trail, sparkles, flash).
+
+### Checks
+
+- Unit tests: steps and odds; the number of CATCH CHANCE against many rolls, with the row on and off; a Master Ball and the lessons never critical.
+- Driver on the five games: a critical throw caught with one shake, its line, pictures of each step; a normal throw unchanged; the row off; the Safari Zone. Then with every Advance mod, and on Emerald with A Tale Across the Sea.
