@@ -23,7 +23,7 @@ An ADVANCE BATTLE page in OPTION, values per save, apart from the CHALLENGE page
 | LAST BALL | OFF / ON | ON |
 | CATCH CHANCE | OFF / ON | ON |
 
-Each row works without the others. With BATTLE HUD off, the ball's chip hangs under the foe's box of the game's own screen. With LAST BALL off and CATCH CHANCE on, the chip shows the ball and its chance without the SELECT key.
+Each row works without the others. With BATTLE HUD off, the ball's chip is in the top left corner of the game's own screen, over the foe's box and without touching it (gpicart), and the picker hangs from the chip, over that box while SELECT is held. With LAST BALL off and CATCH CHANCE on, the chip shows the ball and its chance without the SELECT key.
 
 ## The HUD
 
