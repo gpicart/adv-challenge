@@ -27,6 +27,23 @@ local BATTLE = {
   Runtime = "core.game3.runtime",
 }
 
+local BOXES = {
+  Anim = "core.game3.battle.anim", Healthbox = "core.game3.battle.healthbox", State = "core.game3.battle.state",
+  Pokemon = "core.game3.pokemon", ModBattle = "core.game3.battle.mod_registries", LevelDisplay = "ui.LevelDisplay",
+  RomText = "core.game3.rom_text", Runtime = "core.game3.runtime", BattleUi = "core.game3.battle.ui",
+}
+
+-- BATTLE HUD, on a Gen 3 boot.
+local function installHud(src, Engine, option)
+  local engine = Engine.parts(BOXES)
+  if not engine then return end
+  require(src .. "Boxes").new({
+    engine = engine, facts = require(src .. "BoxFacts").new(engine),
+    state = function() return engine.BattleUi._st end,
+    isOn = function() return option("hud") == "on" end,
+  }):install()
+end
+
 -- SELECT and the chip, on a Gen 3 boot.
 local function installBall(src, engine, lastBall, chanceOf, option)
   local pouch = require(src .. "BallPouch").new(engine, lastBall)
@@ -57,6 +74,7 @@ return function(mod)
   mod.exports = mod.exports or {}
   Settings.export(mod.exports, mod.save)
   mod.exports.lastBall, mod.exports.catchChance = lastBall, chanceOf
+  installHud(src, Engine, mod.exports.option)
   local engine = Engine.parts(BATTLE)
   if engine then mod.exports.ballTurn = installBall(src, engine, lastBall, chanceOf, mod.exports.option) end
 end

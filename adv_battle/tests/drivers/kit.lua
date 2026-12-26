@@ -83,6 +83,21 @@ function Kit.wild(species, level, opts)
   return Kit.toMenu(opts and opts.safari and "Safari battle" or "wild battle")
 end
 
+-- The first trainer of the game that fights so, with two Pokemon or more.
+function Kit.trainer(double)
+  local Trainers = require("src.core.game3.scripting.trainers")
+  local id
+  for key, row in pairs(Trainers.pack().trainers) do
+    local n = tonumber(key)
+    if n and n > 100 and (row.doubleBattle and true or false) == double and (not id or n < id) then
+      local foe = Trainers.foeFromId(n)
+      if foe and foe.party and #foe.party >= 2 then id = n end
+    end
+  end
+  M.Bridge.start(M.Runtime._mod, Kit.game, Trainers.foeFromId(id), { wild = false, trainerId = id, double = double })
+  return Kit.toMenu(double and "double battle" or "trainer battle")
+end
+
 -- Ends the battle without playing it.
 function Kit.stop()
   M.Bridge.finishPending("win")
