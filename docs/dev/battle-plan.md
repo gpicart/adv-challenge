@@ -4,7 +4,7 @@ A battle screen of our own for the Gen 3 games on gen1recomp (Ruby, Sapphire, Em
 
 **adv_battle** (Advance Battle) is one more mod of this repository, with the layout and version of the others (api 3, `"games": ["gen3"]`, `engine_internals`, gen1recomp v0.4.20). It works alone, inside A Tale Across the Sea, and with the other Advance mods.
 
-Status: approved 2026-12-26. Pull requests 1 and 2 done. Until the last one `adv_battle` is development-only in `tools/release.py`: no Release carries it half made.
+Status: approved 2026-12-26. Pull requests 1 to 3 done. Until the last one `adv_battle` is development-only in `tools/release.py`: no Release carries it half made.
 
 ## Decisions taken in the brainstorm
 

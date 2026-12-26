@@ -129,14 +129,7 @@ local function safari()
 end
 
 local function trainer()
-  local foe
-  local Trainers = require("src.core.game3.scripting.trainers")
-  for id = 1, 400 do
-    foe = foe or (Trainers.pack().trainers[id] or Trainers.pack().trainers[tostring(id)]) and Trainers.foeFromId(id)
-    if foe and not (foe.party and #foe.party > 0) then foe = nil end
-  end
-  M.Bridge.start(M.Runtime._mod, Kit.game, foe, { wild = false, trainerId = foe.trainerId or 1 })
-  if not Kit.toMenu("trainer battle") then return end
+  if not Kit.trainer(false) then return end
   Kit.tap("select", 10)
   Kit.equal(Kit.mode(), "menu", "SELECT does nothing")
   Kit.shot("trainer")
