@@ -129,7 +129,9 @@ extras({350}, { mon("GOLEM", { "EARTHQUAKE", "ROCK_SLIDE", "EXPLOSION", "DEFENSE
 -- RIVAL, ROUTE 22 EARLY (0 badges)
 local pidgey9 = mon("PIDGEY", { "TACKLE", "GUST", "SAND_ATTACK", "PURSUIT" })
 team({329}, { pidgey9, mon("SQUIRTLE", { "BUBBLE", "TACKLE", "TAIL_WHIP", "YAWN" }, ORAN) })
-team({330}, { pidgey9, mon("BULBASAUR", { "TACKLE", "MAGICAL_LEAF", "GROWL", "CHARM" }, ORAN) })
+-- Vine Whip comes at level 10 in the ROM's list, and he is at 9 (gpicart, 2026-12-26).
+team({330}, { pidgey9,
+  mon("BULBASAUR", { "TACKLE", "VINE_WHIP", "GROWL", "CHARM" }, { item = "ORAN_BERRY", early = "VINE_WHIP" }) })
 team({331}, { pidgey9, mon("CHARMANDER", { "EMBER", "SCRATCH", "BITE", "GROWL" }, ORAN) })
 extras({329, 330, 331}, {
   mon("RATTATA", { "TACKLE", "QUICK_ATTACK", "BITE", "TAIL_WHIP" }),

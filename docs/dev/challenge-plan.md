@@ -340,7 +340,9 @@ New moves (adv_moves; Pokemon and moves approved by gpicart as tables,
 - Swapped Pokemon: a table's `swap({trainers}, {{ "OLD", mon("NEW", {...}) }})`
   puts another species in the slot of one the ROM's team has
   (`Teams.swap`). A written set has only moves that are legal with adv_moves
-  and without it; `boss_report` checks each row.
+  and without it; `boss_report` checks each row. The one exception is written
+  in its row as `early`: the Vine Whip of the rival's Bulbasaur on Route 22, a
+  level before the ROM's list (gpicart, 2026-12-26).
 - The new moves are a rule (`src/Upgrade.lua`), not a table, so REGIONAL and
   NATIONAL share it and a set without adv_moves stays as written. A new move
   goes in as a status move for the species in `Upgrade.STATUS`, for an attack
