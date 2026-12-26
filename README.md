@@ -27,6 +27,10 @@ Advance Challenge is a pack of three mods. You can also install them one by one.
 | [Advance Scaling](https://github.com/gpicart/adv-challenge/blob/main/adv_scaling/README.md) | Level scaling and rematches |
 | [Advance Exp](https://github.com/gpicart/adv-challenge/blob/main/adv_exp/README.md) | Exp. Share, experience rate and level cap |
 
+## Also here: Advance Battle
+
+[Advance Battle](https://github.com/gpicart/adv-challenge/blob/main/adv_battle/README.md) is a separate mod, not a part of the pack: a new battle screen, SELECT to throw the last ball you used, and that ball's chance to catch. It does not change the difficulty. Download `adv_battle-<version>.zip` from the same Release.
+
 ## Installing
 
 You need gen1recomp 0.4.20 or later and your own ROM of the game.

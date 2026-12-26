@@ -17,9 +17,8 @@ INDEX_CATEGORIES = {"GAMEPLAY", "CONTENT", "BALANCE", "ART", "AUDIO", "UI", "QOL
                     "TOTAL_CONVERSION", "LIBRARY", "TOOL", "OTHER"}
 # From the repository's root into the mod's folder, unless it has its own.
 SHARED = ("LICENSE.md", "README.md", "CHANGELOG.md")
-# The mods that are never in a Release.  adv_battle until its last pull
-# request (docs/dev/battle-plan.md).
-DEV_ONLY = ("adv_battle",)
+# The mods that are never in a Release.
+DEV_ONLY = ()
 # What the listing takes from the manifest, so the two cannot disagree.
 FROM_MANIFEST = ("version", "api", "game_version", "profile", "permissions", "games")
 
