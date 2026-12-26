@@ -166,7 +166,7 @@ return function(game)
       if #moves < 3 then return #moves .. " moves" end
       for _, move in ipairs(moves) do
         local how = Legal.how(mon.species, mon.level, move, data)
-        if not how and not own[move] then return "cannot have " .. move end
+        if not how and not own[move] and (mon.adv_row or {}).early ~= move then return "cannot have " .. move end
         if how ~= "level" and not own[move] and move ~= tm
           and not ex.Known.allowed(move, { data = data, badges = badges }) then
           return move .. " too strong for " .. badges .. " badges"

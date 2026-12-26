@@ -3,7 +3,8 @@
 -- species, or a species it evolved from, learns by level up to its level,
 -- by TM or HM, from the game's move tutors, or as an egg move of its
 -- line's first species.  Its ability must be one of the species' two, its
--- nature a nature, its spread legal (src/Difficulty.lua).
+-- nature a nature, its spread legal (src/Difficulty.lua).  A row's `early`
+-- is the one move it may know before its level, chosen by hand.
 --
 -- Pure Lua: what the game knows comes in `data` (src/shared/GameData.lua on a
 -- real boot, a hand-made table in the tests):
@@ -67,7 +68,7 @@ function Legal.problems(row, level, data)
     seen[move] = true
     if not data.moveExists(move) then
       out[#out + 1] = "no move " .. tostring(move)
-    elseif not Legal.how(species, level, move, data) then
+    elseif move ~= row.early and not Legal.how(species, level, move, data) then
       out[#out + 1] = ("%s cannot learn %s by level %s"):format(species, move, tostring(level))
     end
   end

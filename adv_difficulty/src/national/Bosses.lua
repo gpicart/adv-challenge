@@ -172,6 +172,10 @@ are("frlg", "BRUNO", { 411, 736 })
 are("frlg", "AGATHA", { 412, 737 })
 are("frlg", "LANCE", { 413, 738 })
 
+-- Whose last Pokemon is the REGIONAL team's: the rival on Route 22, whose
+-- starter has softer moves there than its ladders give (gpicart, 2026-12-26).
+Bosses.keepsAce = { frlg = { [329] = true, [330] = true, [331] = true } }
+
 -- The TM each leader gives, which its Pokemon may know whatever its power.
 Bosses.leaderTm.emerald = {
   [265] = "ROCK_TOMB", [266] = "BULK_UP", [267] = "SHOCK_WAVE", [268] = "OVERHEAT", [269] = "FACADE",

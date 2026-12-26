@@ -139,6 +139,9 @@ local p = Legal.problems({ species = "GRAVELER", moves = { "EXPLOSION", "SHADOW_
   item = "MASTER_BALLZ", ability = "LEVITATE", nature = "SPICY", evs = { hp = 300 } }, 30, data)
 check(#p == 7, "seven problems: " .. table.concat(p, "; "))
 check(#Legal.problems({ species = "MISSINGNO" }, 5, data) == 1, "no such species")
+check(#Legal.problems({ species = "GRAVELER", moves = { "EXPLOSION" } }, 5, data) == 1
+  and #Legal.problems({ species = "GRAVELER", moves = { "EXPLOSION" }, early = "EXPLOSION" }, 5, data) == 0,
+  "a row's early move may come before its level")
 
 -- The step: only bosses, only Hard and Ultra, never an untouched battle.
 local trained = 0

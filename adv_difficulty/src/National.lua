@@ -10,7 +10,8 @@
 --   * its moves come from its ladders (src/national/Sets.lua): in each
 --     slot the first it can know at its level in the game being played
 --     (src/Legal.lua), a taught one no stronger than the badges allow.  Its
---     own moves in the game and the TM its leader gives are always fine.
+--     own moves in the game and the TM its leader gives are always fine;
+--   * a boss in Bosses.keepsAce keeps its REGIONAL ace, moves and all.
 --
 -- Pure Lua: no engine module.  Everything the game knows comes in `env`:
 --   env.game, env.badges
@@ -142,13 +143,20 @@ function National.row(mon, last, trainerId, own, env)
     moves = National.moves(mon, last, trainerId, own, env) }
 end
 
+-- Does the boss keep its REGIONAL ace?
+function National.keepsAce(env, trainerId)
+  return (Bosses.keepsAce[env.tableOf(env.game)] or {})[tonumber(trainerId) or trainerId] or false
+end
+
 -- Changes the REGIONAL team (party rows with names, in place) for the
 -- NATIONAL one, slot by slot.  `own` is National.own's, from before.
--- Returns how many were written: 0 for a boss with no team here.
+-- Returns how many slots it has: 0 for a boss with no team here.
 function National.apply(trainerId, party, own, env)
   local team = National.teamOf(env, trainerId)
   if not team then return 0 end
-  for slot, was in ipairs(party) do
+  local changed = National.keepsAce(env, trainerId) and #party - 1 or #party
+  for slot = 1, changed do
+    local was = party[slot]
     local last = slot == #party and team[#team] or team[slot]
     local species = National.stage(last, was.level, own, env.data)
     local row = National.row({ species = species, level = was.level }, last, trainerId, own, env)
