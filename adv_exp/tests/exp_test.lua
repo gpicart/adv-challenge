@@ -20,7 +20,7 @@ check(ExpRate.apply(1, "25") == 1, "never below 1")
 check(ExpRate.apply(0, "25") == 0, "nothing stays nothing")
 check(ExpRate.apply(81, nil) == 81, "no value: all of it")
 check(ExpRate.cut(81, ExpShare.REST.gen6) == 40, "GEN 6's rest: half")
-check(ExpRate.cut(81, ExpShare.REST.reduced) == 20, "REDUCED's rest: a quarter")
+check(ExpRate.cut(81, ExpShare.REST.reduced) == 20, "GEN 6 REDUCED's rest: a quarter")
 check(ExpRate.cut(81, nil) == 81, "a fighter: all of it")
 check(ExpShare.REST.game == nil, "GAME: the engine's own award")
 

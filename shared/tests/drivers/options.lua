@@ -7,7 +7,7 @@
 -- Phase 1 starts a new game, opens OPTIONS, finds the CHALLENGE row after
 -- BATTLE OPTIONS, opens its page, checks the ten rows and their defaults,
 -- sets DIFFICULTY to HARD, SCALE FROM to PARTY+BOX, LEVEL CAP to ON
--- (shown with its level), EXP SHARE to REDUCED, EXP RATE to 50% and REMATCH to TRAINERS with
+-- (shown with its level), EXP SHARE to GEN 6 REDUCED, EXP RATE to 50% and REMATCH to TRAINERS with
 -- the pad, closes and saves.  Phase 2 continues that save and checks
 -- those values came back and the rest kept their defaults.  Screenshots go to SHOT_DIR.  Prints
 -- PASS/FAIL lines and quits with the count.
@@ -72,7 +72,7 @@ return function(game)
       check(exports.option("levelScaling") == "off", "LEVEL SCALING kept OFF")
       check(exports.option("wildScaling") == "off", "WILD SCALING kept OFF")
       check(exports.option("levelCap") == "on", "LEVEL CAP came back ON")
-      check(exports.option("expShare") == "reduced", "EXP SHARE came back REDUCED")
+      check(exports.option("expShare") == "reduced", "EXP SHARE came back GEN 6 REDUCED")
       check(exports.option("expRate") == "50", "EXP RATE came back 50%")
       check(exports.option("rematch") == "all", "REMATCH came back ALL")
     else
@@ -122,7 +122,7 @@ return function(game)
     local values = {}
     for _, row in ipairs(p.rows) do values[#values + 1] = row.value and row.value({ game = game }) or "?" end
     local capText = "ON LV " .. tostring(exports.levelCap())
-    local want = PHASE == "2" and ("IMPROVED,HARD,NATIONAL,OFF,OFF,PARTY+BOX," .. capText .. ",REDUCED,50%,ALL")
+    local want = PHASE == "2" and ("IMPROVED,HARD,NATIONAL,OFF,OFF,PARTY+BOX," .. capText .. ",GEN 6 REDUCED,50%,ALL")
       or "IMPROVED,NORMAL,REGIONAL,OFF,OFF,PARTY,OFF,GAME,100%,OFF"
     check(table.concat(values, ",") == want, "values shown: " .. table.concat(values, ","))
     shot("phase" .. PHASE .. "-2-page")
@@ -146,7 +146,8 @@ return function(game)
       shot("phase1-3-changed")
       press("down")
       press("left")
-      check(exports.option("expShare") == "reduced", "LEFT on EXP SHARE sets REDUCED")
+      check(exports.option("expShare") == "reduced", "LEFT on EXP SHARE sets GEN 6 REDUCED")
+      shot("phase1-3b-share")
       press("down")
       press("right")
       press("right")

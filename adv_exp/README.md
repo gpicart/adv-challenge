@@ -9,7 +9,7 @@ It works alone, and it is one of the parts of [Advance Challenge](https://github
 | Option | Values | Default |
 | --- | --- | --- |
 | LEVEL CAP | OFF / ON | OFF |
-| EXP SHARE | GAME / GEN 6 / REDUCED | GAME |
+| EXP SHARE | GAME / GEN 6 / GEN 6 REDUCED | GAME |
 | EXP RATE | 100% / 75% / 50% / 25% | 100% |
 
 ## Level cap
@@ -47,9 +47,9 @@ EXP SHARE says who a battle pays:
 | --- | --- | --- |
 | GAME | the game's split | only with the held Exp. Share |
 | GEN 6 | the whole amount each, no split | half |
-| REDUCED | the whole amount each, no split | a quarter |
+| GEN 6 REDUCED | the whole amount each, no split | a quarter |
 
-- With GEN 6 and REDUCED the held Exp. Share does nothing, one line speaks for all the rest ("The rest of your team gained EXP. Points!"), and everyone paid gets the EVs whole. Fainted Pokemon and Eggs get nothing.
+- With GEN 6 and GEN 6 REDUCED the held Exp. Share does nothing, one line speaks for all the rest ("The rest of your team gained EXP. Points!"), and everyone paid gets the EVs whole. Fainted Pokemon and Eggs get nothing.
 - EXP RATE is the share of that EXP a battle pays, with EXP SHARE on GAME too. It is taken last (after the trainer, traded and Lucky Egg boosts), rounded down, never below 1.
 - LEVEL CAP holds for the rest too.
 
@@ -58,7 +58,7 @@ A whole party earns much more than one fighter. With one fighter and a party of 
 | | 100% | 75% | 50% | 25% |
 | --- | --- | --- | --- | --- |
 | GEN 6 | 3.5 | 2.63 | 1.75 | 0.88 |
-| REDUCED | 2.25 | 1.69 | 1.13 | 0.56 |
+| GEN 6 REDUCED | 2.25 | 1.69 | 1.13 | 0.56 |
 
 With Advance Challenge, LEVEL SCALING follows the party up, so a lower EXP RATE or LEVEL CAP keeps the levels from running away. No option turns another on.
 

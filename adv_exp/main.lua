@@ -21,6 +21,14 @@ local function installExp(mod, src, option, capNow)
   end)
 end
 
+-- The CHALLENGE page of OPTIONS, with the mod's rows.
+local function installPage(mod, src, Engine, Settings, capText)
+  local OptionsPage = require(src .. "shared.OptionsPage")
+  OptionsPage.add(mod, Engine.module("ui.game3.option_rows"), Settings, capText)
+  local screen = Engine.parts({ OptionMenu = "ui.game3.option_menu", BagChrome = "ui.game3.bag_chrome" })
+  if screen then require(src .. "PageArrows").install(screen.OptionMenu, screen.BagChrome, OptionsPage.LABEL) end
+end
+
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Engine, LevelCap = require(src .. "shared.Engine"), require(src .. "LevelCap")
@@ -35,7 +43,7 @@ return function(mod)
     local ok, cap = pcall(capNow)
     return ok and cap and ("LV " .. cap) or nil
   end
-  require(src .. "shared.OptionsPage").add(mod, Engine.module("ui.game3.option_rows"), Settings, capText)
+  installPage(mod, src, Engine, Settings, capText)
   if Engine.module("core.game3.battle.experience") then installExp(mod, src, option, capNow) end
 
   mod.exports = mod.exports or {}
