@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- With A Tale Across the Sea, the TODAY of its POKéPAD says how many GYM LEADERS of each region are left to fight that day, once that region's champion is beaten and with REMATCH on ALL.
+
 ## 1.0.1 (2026-12-26)
 
 - The row of balls before a trainer's battle shows as many as the trainer brings. On HARD and ULTRA it showed the game's own number: two for Brock, who has six on ULTRA.

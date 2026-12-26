@@ -10,14 +10,16 @@
 --     (src/WildLevels.lua);
 --   * REMATCH lets trainers already beaten fight again when talked to
 --     (src/Rematch.lua, src/RematchTalk.lua), and the gym leaders once a
---     day after the champion (src/LeaderRematch.lua).
+--     day after the champion (src/LeaderRematch.lua), which A Tale Across
+--     the Sea shows on its TODAY (src/LeaderToday.lua).
 --
 -- Its options are on the CHALLENGE page of OPTIONS.  Other mods read them
 -- through `mod.find("adv_scaling").exports.option(key)`;
 -- `exports.writtenRematch(trainerId)` says whether the battle being built is
 -- a leader's rematch with a team of src/teams/leaders.lua.
 
-local MODULES = { "Scaling", "TrainerLevels", "WildLevels", "Rematch", "RematchTalk", "LeaderRematch" }
+local MODULES = { "Scaling", "TrainerLevels", "WildLevels", "Rematch", "RematchTalk", "LeaderRematch",
+  "LeaderToday" }
 local SHARED = { "Engine", "OptionsPage", "Bosses", "SpeciesData", "GameData", "SplitMod", "FoeParty", "FoeSteps",
   "Regions" }
 
@@ -143,6 +145,14 @@ local function installRematch(app)
   })
 end
 
+-- The leaders of the day on A Tale Across the Sea's TODAY.
+local function installToday(app)
+  app.mod.events:on("game.ready", function()
+    local sea = app.mod.find(app.m.Regions.MOD)
+    app.m.LeaderToday.addTo(sea and sea.exports, app.mod.save, function() return app.option("rematch") == "all" end)
+  end)
+end
+
 local function export(exports, app)
   local m = app.m
   m.Settings.export(exports, app.mod.save)
@@ -159,6 +169,7 @@ return function(mod)
     function(foe) buildTeam(app, foe) end)
   installWild(app)
   installRematch(app)
+  installToday(app)
   mod.exports = mod.exports or {}
   export(mod.exports, app)
 end

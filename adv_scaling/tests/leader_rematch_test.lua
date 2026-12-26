@@ -56,6 +56,38 @@ check(not Leaders.done(store, 266), "only that leader")
 Leaders.today = function() return "2026-12-26" end
 check(not Leaders.done(store, 265), "the next day again")
 
+-- On TODAY, of A Tale Across the Sea.
+local LeaderToday = require("adv_scaling.src.LeaderToday")
+local NUMBERS = 1000 -- what that mod adds to a region's trainers
+local league, isOn, added = false, true, {}
+local sea = {
+  today = { add = function(event) added[#added + 1] = event end },
+  regions = function()
+    return {
+      { id = "kanto", family = "frlg", trainer = function(id) return id + NUMBERS end,
+        league = function() return league end },
+      { id = "hoenn", family = "rse", trainer = function(id) return id end, league = function() return false end },
+    }
+  end,
+}
+LeaderToday.addTo(nil, store)
+LeaderToday.addTo({ regions = sea.regions }, store)
+check(#added == 0, "TODAY: without that mod, or with one from before it")
+bucket = {}
+LeaderToday.addTo(sea, store, function() return isOn end)
+local kanto, hoenn = added[1], added[2]
+check(#added == 2 and kanto.region == "kanto" and hoenn.region == "hoenn", "TODAY: a row for each region")
+check(not kanto.known(), "TODAY: not before the champion")
+league = true
+check(kanto.known() == true and not hoenn.known(), "TODAY: after that region's")
+isOn = false
+check(not kanto.known(), "TODAY: only with REMATCH on ALL")
+check(kanto.state().status == "7 to fight" and hoenn.state().status == "8 to fight", "TODAY: how many are left")
+Leaders.won(store, 414 + NUMBERS)
+check(kanto.state().status == "6 to fight", "TODAY: one was beaten")
+for _, id in ipairs(WHO.frlg) do Leaders.won(store, id + NUMBERS) end
+check(kanto.state().done == true and not hoenn.state().done, "TODAY: all of them were")
+
 -- The team, written over the game's.
 local data = {
   random32 = function() return 1000 end,
