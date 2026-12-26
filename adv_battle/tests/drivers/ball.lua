@@ -51,7 +51,16 @@ local function sure()
   if not Kit.wild(CATERPIE, 3) then return end
   Kit.equal(Kit.mod.catchChance(1), 100, "a Master Ball")
   Kit.equal(last(), POKE, "still the last ball in the next battle")
+  Kit.mod.lastBall:pick(1)
+  Kit.tap("select", 4)
+  Kit.throwEnds()
+  Kit.check(not M.Battle.isActive(), "the Master Ball catches it")
+  Kit.balls({ [1] = 1, [POKE] = 1 })
+  if not Kit.wild(CATERPIE, 3) then return end
+  Kit.equal(last(), 1, "and is the last ball in the next battle")
+  Kit.shot("master")
   Kit.stop()
+  Kit.mod.lastBall:thrown(POKE)
 end
 
 local function count(ball) return M.Bag.get(Kit.session().bag, ball) end

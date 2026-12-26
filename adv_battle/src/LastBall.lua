@@ -1,7 +1,8 @@
 -- The ball SELECT throws: the last one thrown, or the one picked since.
 --
--- It is kept in the save.  A Master Ball is never kept, so that SELECT does
--- not throw it by surprise: picked by hand it is ready for that battle only.
+-- It is kept in the save.  A Master Ball is kept once thrown, as any other;
+-- only picked, it is ready for that battle and no more, so that SELECT does not
+-- throw it by surprise.
 -- With none kept, or none of it left, it is the first ball of the bag that is
 -- not a Master Ball.
 --
@@ -32,7 +33,7 @@ local function firstOf(rows)
 end
 
 local function keep(self, ball)
-  if ball ~= MASTER and ball ~= SAFARI then self.store:set(LastBall.KEY, ball) end
+  if ball ~= SAFARI then self.store:set(LastBall.KEY, ball) end
 end
 
 -- A ball was thrown, from the bag or with SELECT.
@@ -44,7 +45,7 @@ end
 -- Another one was picked, without throwing it.
 function LastBall:pick(ball)
   self.picked = ball
-  keep(self, ball)
+  if ball ~= MASTER then keep(self, ball) end
 end
 
 -- A battle is over, or one begins.

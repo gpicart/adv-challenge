@@ -39,7 +39,7 @@ Each row works without the others. With BATTLE HUD off, the ball's chip is in th
 - Only on the action menu, in single wild battles and the Safari Zone. In the list of moves SELECT goes on swapping two moves. In trainer battles there is no chip and SELECT does nothing.
 - A tap throws the ball shown, the same way as from the bag, with the same refusals (party and boxes full).
 - SELECT held for a quarter of a second, or with left or right, opens the picker: the balls with the chance of each. Letting go only leaves that one chosen. In the Safari Zone, or with one kind of ball, there is nothing to pick. L and R are not used: they open Help in FireRed and LeafGreen.
-- The last ball is kept in the save. A Master Ball never becomes the last one by itself. With none used yet, or none left, it is the first ball in the bag that is not a Master Ball; if there is no other, no chip.
+- The last ball is kept in the save. A Master Ball becomes the last one when it is thrown; only picked, it is ready for that battle and no more. With none used yet, or none left, it is the first ball in the bag that is not a Master Ball; if there is no other, no chip.
 - Off in the catching lessons, link battles and the Battle Pyramid, and against the Pokemon Tower's ghosts, which dodge every ball.
 
 ## The chance
