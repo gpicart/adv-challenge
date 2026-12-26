@@ -1,0 +1,18 @@
+{
+  "id": "adv_battle",
+  "name": "Advance Battle",
+  "version": "1.0.1",
+  "github": "gpicart/adv-challenge",
+  "api": 3,
+  "game_version": ">=0.4.20",
+  "entry": "main.lua",
+  "profile": "content",
+  "category": "UI",
+  "games": ["gen3"],
+  "priority": 100,
+  "dependencies": [],
+  "optional_dependencies": [],
+  "conflicts": [],
+  "permissions": ["engine_internals"],
+  "description": "A battle screen of its own, SELECT to throw the last ball you used, and that ball's chance to catch, for the Gen 3 games (Emerald, Ruby, Sapphire, FireRed, LeafGreen). Set per save on the ADVANCE BATTLE page of OPTIONS. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)."
+}

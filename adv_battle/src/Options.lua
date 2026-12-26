@@ -1,0 +1,15 @@
+-- BATTLE HUD, LAST BALL and CATCH CHANCE: the rows src/shared/Settings.lua
+-- and src/shared/OptionsPage.lua read, and the page they are on.
+local OFF_ON = { { "off", "OFF" }, { "on", "ON" } }
+
+return {
+  { key = "hud", label = "BATTLE HUD", place = 1, values = OFF_ON, default = "on" },
+  { key = "lastBall", label = "LAST BALL", place = 2, values = OFF_ON, default = "on" },
+  { key = "catchChance", label = "CATCH CHANCE", place = 3, values = OFF_ON, default = "on" },
+  page = {
+    id = "group.adv_battle",
+    label = "ADVANCE BATTLE",
+    prefix = "adv_battle.",
+    after = { "group.battle", "group.adv_challenge" },
+  },
+}
