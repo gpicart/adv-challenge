@@ -2,30 +2,30 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-**The Gen 3 games, as hard as you want them.** For Ruby, Sapphire, Emerald, FireRed and LeafGreen.
+Difficulty options for Ruby, Sapphire, Emerald, FireRed and LeafGreen.
 
-[See it in pictures](https://github.com/gpicart/adv-challenge/releases/latest/download/advance-challenge-pictures.png)
+[Pictures](https://github.com/gpicart/adv-challenge/releases/latest/download/advance-challenge-pictures.png)
 
-## What you get
+## Features
 
-- **Trainers who think.** They take the knock-out when it is there and weigh what each move does. On SHARP they also set up, and switch out of a bad matchup.
-- **Hard and Ultra.** Gym leaders, the League, your rival and the evil teams' bosses get teams of their own in each game, with better moves, held items, EVs, IVs and natures. Hard grows with your badges; Ultra brings six trained Pokemon from the first gym. The other trainers get tougher too.
-- **Pokemon of every region for the trainers**, if you want them: each boss has a second team, built around a plan.
-- **Levels that follow yours.** Bosses, every trainer and wild Pokemon can keep up with your party, evolving on the way.
-- **Rematches.** Talk to a trainer you have beaten and fight again, as often as you like. After the champion, the gym leaders do too, once a day.
-- **Experience your way.** Share it with the whole party, earn less of it, or stop at the next gym leader's best level with the level cap.
+- Better trainer AI. Trainers go for the knock-out when they have it. On SHARP they also use setup moves and switch out of bad matchups.
+- Hard and Ultra modes. Gym leaders, the League, your rival and the evil team bosses have new teams, with better moves, held items, EVs, IVs and natures. On Hard the teams grow with your badges. On Ultra they have six Pokemon from the first gym. The other trainers are harder too.
+- Trainers can use Pokemon from every region.
+- Level scaling for bosses, other trainers and wild Pokemon, based on your party. They evolve when they should.
+- Rematches with any trainer you have beaten, as many times as you want. After you become champion you can also rematch the gym leaders, once a day.
+- Exp. Share for the whole party, a lower experience rate, and a level cap set by the next gym leader.
 
-Trainers play better from the start; everything else is off until you turn it on, on the CHALLENGE page of OPTIONS. Each save keeps its own values.
+Only the better AI is on by default. You turn on the rest on the CHALLENGE page of OPTIONS, and each save has its own settings.
 
 ## The mods
 
-Advance Challenge is a pack of three mods, and each one also works alone. Their pages have all the details:
+Advance Challenge is a pack of three mods. You can also install them one by one. Each page has the details:
 
 | Mod | What it does |
 | --- | --- |
-| [Advance Difficulty](https://github.com/gpicart/adv-challenge/blob/main/adv_difficulty/README.md) | The trainer AI, Hard and Ultra, and the trainers' Pokemon |
-| [Advance Scaling](https://github.com/gpicart/adv-challenge/blob/main/adv_scaling/README.md) | Levels that follow yours, and rematches |
-| [Advance Exp](https://github.com/gpicart/adv-challenge/blob/main/adv_exp/README.md) | Shared experience, its rate, and the level cap |
+| [Advance Difficulty](https://github.com/gpicart/adv-challenge/blob/main/adv_difficulty/README.md) | Trainer AI, Hard and Ultra, and the trainers' Pokemon |
+| [Advance Scaling](https://github.com/gpicart/adv-challenge/blob/main/adv_scaling/README.md) | Level scaling and rematches |
+| [Advance Exp](https://github.com/gpicart/adv-challenge/blob/main/adv_exp/README.md) | Exp. Share, experience rate and level cap |
 
 ## Installing
 
@@ -36,13 +36,13 @@ You need gen1recomp 0.4.20 or later and your own ROM of the game.
 
 Want only one part? Download that mod's zip and leave the pack out.
 
-## Plays well with
+## Works with
 
-None of these is needed, and all of them work together:
+These are optional:
 
 - [Advance Moves](https://github.com/gpicart/adv-moves): the bosses use its new moves and held items.
-- [Advance Dex](https://github.com/gpicart/adv-dex): its wild Pokemon follow your levels too.
-- [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea): Kanto and Hoenn in one game, with every option at work in both.
+- [Advance Dex](https://github.com/gpicart/adv-dex): more wild Pokemon. Level scaling works on them too.
+- [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea): Kanto and Hoenn in the same save. The options work in both.
 
 What changed: [CHANGELOG.md](CHANGELOG.md). How to work on it: [CONTRIBUTING.md](CONTRIBUTING.md).
 
