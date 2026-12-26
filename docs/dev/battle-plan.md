@@ -1,0 +1,71 @@
+# Battle screen: plan
+
+A battle screen of our own for the Gen 3 games on gen1recomp (Ruby, Sapphire, Emerald, FireRed, LeafGreen), SELECT to throw the last ball used, and that ball's catch chance.
+
+**adv_battle** (Advance Battle) is one more mod of this repository, with the layout and version of the others (api 3, `"games": ["gen3"]`, `engine_internals`, gen1recomp v0.4.20). It works alone, inside A Tale Across the Sea, and with the other Advance mods.
+
+Status: look, repository and games settled 2026-12-26; nothing coded.
+
+## Decisions taken in the brainstorm
+
+- A mod of its own for the five games, not a part of A Tale Across the Sea (gpicart).
+- It lives in this repository and comes out with its Releases (gpicart).
+- The look of the POKéPAD: navy title bars, cream bodies, coloured buttons (gpicart, over dark see-through plates).
+- **Not a part of the Advance Challenge pack** (proposed): the pack makes the game harder, and whoever wants that may not want another screen. It is installed by itself, and the Complete cartridge of A Tale Across the Sea brings it.
+
+## Options
+
+An ADVANCE BATTLE page in OPTION, values per save, apart from the CHALLENGE page.
+
+| Row | Values | Default |
+| --- | --- | --- |
+| BATTLE HUD | OFF / ON | ON |
+| LAST BALL | OFF / ON | ON |
+| CATCH CHANCE | OFF / ON | ON |
+
+Each row works without the others. With BATTLE HUD off, the ball's chip hangs under the foe's box of the game's own screen. With LAST BALL off and CATCH CHANCE on, the chip shows the ball and its chance without the SELECT key.
+
+## The HUD
+
+- Boxes: name, gender, level, HP bar, status; caught mark for wild Pokemon, star for a shiny, an arrow when a stat is up or down. The player's also has HP in numbers and the EXP bar.
+- Panel: dark, because the engine writes the messages in white. FIGHT, BAG, POKéMON and RUN as coloured buttons.
+- Moves: a button in the colour of its type with a thin PP bar, and a card with type, PP and adv_split's category mark when it is installed. Fairy comes from adv_fairy.
+- Doubles: four short boxes. START goes on swapping bars and numbers.
+- Safari Zone: Hoenn's and Kanto's four actions, and the balls left.
+- What the engine animates (HP, EXP, boxes sliding in) is read from it, not timed again.
+
+## The last ball
+
+- Only on the action menu, in single wild battles and the Safari Zone. In the list of moves SELECT goes on swapping two moves. In trainer battles there is no chip and SELECT does nothing.
+- A tap throws the ball shown, the same way as from the bag, with the same refusals (party and boxes full).
+- SELECT held with left or right changes the ball and shows the chance of each. Letting go only leaves it chosen. L and R are not used: they open Help in FireRed and LeafGreen.
+- The last ball is kept in the save. A Master Ball never becomes the last one by itself. With none used yet, or none left, it is the first ball in the bag that is not a Master Ball; if there is no other, no chip.
+- Off in the catching lessons, link battles and the Battle Pyramid.
+
+## The chance
+
+- The engine's own formula (`Catching.catchOdds` and its four shakes), so ball, HP, status, level and turn count. A whole number, from 1% to 99%; 100% only when it cannot fail.
+- A mod that changes the roll through `catch.rate` is not seen by it. No Advance mod does.
+
+## Where it goes in
+
+- `Healthbox.draw`, `BattleChrome.drawPanel` and `Ui.drawMenuFrames` are replaced; `Ui.draw` is wrapped so that the game's own menus are not drawn. With BATTLE HUD off each one calls the original.
+- The throw is the bag's own command (`Ui._pendingCommand`).
+
+## Pull requests
+
+| # | What |
+| --- | --- |
+| 1 | Mod skeleton in this repository's tests and release tooling, outside the pack; options page, the chance (pure, with tests), the last ball in the save |
+| 2 | SELECT: chip, throw and picker on the game's own screen; Safari Zone |
+| 3 | HUD: boxes for single and double battles, on the five games |
+| 4 | HUD: panel, buttons, moves, messages, Safari; the chip in its place; adv_split and adv_fairy |
+| 5 | Closing: with all the Advance mods and A Tale Across the Sea, README, index entry; a pull request in adv-across-the-sea for the Complete cartridge |
+
+3 can go in parallel with 2. Every pull request with a screen goes with pictures of the five games.
+
+## Checks
+
+- Unit tests: chance against the engine's roll over many throws, which ball is chosen, options.
+- Drivers: wild, trainer, double, Safari; tap, hold, full boxes, last ball spent, Master Ball only; each row off.
+- Not looked at yet: LeafGreen and Sapphire (the prototype ran on Emerald, FireRed and Ruby), link battles.
