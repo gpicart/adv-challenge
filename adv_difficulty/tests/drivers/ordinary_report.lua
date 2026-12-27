@@ -128,7 +128,7 @@ local function checkMon(ex, mon, rom, state, where)
   checkMoves(ex, mon, rom and rom.moves, state.badges, where)
   rule(mon.heldItem and data.itemExists(mon.heldItem), "holds an item", where)
   rule(not LUCK[mon.heldItem or ""] or (rom and rom.heldItem == mon.heldItem), "no item of luck", where)
-  local side = D.side(data.moves(mon), data.base(mon.species), data.categoryOf)
+  local side = ex.Side.of(mon, data)
   local full, first = D.fullSpread(data.base(mon.species), side)
   local want = D.atShare(full, D.ordinaryShare(state.difficulty, state.badges), first)
   for _, key in ipairs(D.STATS) do

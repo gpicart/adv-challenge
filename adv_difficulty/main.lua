@@ -32,7 +32,7 @@
 -- `mod.find("adv_difficulty").exports.option(key)`.
 
 local MODULES = {
-  "BossStep", "Difficulty", "BossItems", "BossBag", "BallTray",
+  "BossStep", "Difficulty", "Side", "BossItems", "BossBag", "BallTray",
   "Teams", "NewMoves", "Known", "Upgrade",
   "Legal", "AiFlags", "TurnCount", "TurnChoice", "ScriptFixes", "Field", "Switches", "Heals",
   "Screens", "Weather", "Spent", "NewMovesAi", "Finish", "Categories",
@@ -197,6 +197,7 @@ local function exportTeams(exports, app)
   local m = app.m
   exports.bosses = app.bosses
   exports.Difficulty = m.Difficulty
+  exports.Side = m.Side
   exports.Teams = m.Teams
   exports.BossItems = m.BossItems
   exports.BossBag = m.BossBag

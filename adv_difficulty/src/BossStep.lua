@@ -26,6 +26,7 @@
 --   ctx.late                  is the boss fought far above the game's levels
 --                             (src/Late.lua)?  Then also ctx.zones, ctx.seed
 local Difficulty = require((...):gsub("BossStep$", "Difficulty"))
+local Side = require((...):gsub("BossStep$", "Side"))
 local Teams = require((...):gsub("BossStep$", "Teams"))
 local BossItems = require((...):gsub("BossStep$", "BossItems"))
 local National = require((...):gsub("BossStep$", "National"))
@@ -43,7 +44,7 @@ local function giveItems(party, difficulty, data)
     base = data.base,
     moves = data.moves,
     categoryOf = data.categoryOf,
-    side = function(mon) return Difficulty.side(data.moves(mon), data.base(mon.species), data.categoryOf) end,
+    side = function(mon) return Side.of(mon, data) end,
     types = data.types,
     moveType = data.moveType,
     itemExists = data.itemExists,
@@ -97,6 +98,8 @@ function BossStep.apply(trainerId, classId, party, ctx)
     base = data.base,
     moves = data.moves,
     categoryOf = data.categoryOf,
+    moveType = data.moveType,
+    types = data.types,
     shiny = data.shiny,
     random32 = data.random32,
     abilitySlot = function(mon)

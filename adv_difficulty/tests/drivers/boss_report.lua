@@ -271,7 +271,7 @@ return function(game)
               end
               if not row.nature and not row.evs then
                 local base = data.base(mon.species)
-                local side = D.side(data.moves(mon), base, data.categoryOf)
+                local side = ex.Side.of(mon, data)
                 if mon.personality % 25 ~= D.natureFor(side, D.fullSpread(base, side)) then
                   bad[#bad + 1] = tag .. ": nature not the rule's"
                 end
