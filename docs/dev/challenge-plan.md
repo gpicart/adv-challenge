@@ -221,6 +221,15 @@ a Lucky Egg, a fainted Pokemon, an Egg, and LEVEL CAP on.
   nothing. A sixteenth from weather does not count as something. Simulated
   on SHARP: useless moves 685 to 268 in 2,134 battles; the hail team's wins
   46% to 65%, the stall team's 51% to 60%, the other twelve within 5 points.
+- `src/SetUps.lua` (IMPROVED and SHARP): SETUP_FIRST_TURN adds 2 to any
+  set-up on the first turn, so on HARD, against a Ralts, 11 of the 13
+  Pokemon with Focus Energy that moved opened with it. It loses 10 while
+  the user has an attack that hurts; so does a one-stage rise of Attack or
+  Sp. Atk, or a drop of Defense or Sp. Def, that does not make the target
+  fall in fewer turns, itself counted. Simulated on Emerald, HARD, 777
+  battles before and after: Focus Energy 11 to 0 first turns, set-ups on the
+  first turn 95 to 64 against a Ralts line and 115 to 87 against the stock
+  team; wins stay level (528 to 527, 48 to 49).
 - `src/Finish.lua` (IMPROVED and SHARP), the last rule to
   score: a sure knock-out this turn goes first; Focus Punch in the open and
   attacks that charge in the open lose 10. `src/Field.lua` gives
