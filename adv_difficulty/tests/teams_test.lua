@@ -59,7 +59,7 @@ do
   local johto = require("adv_difficulty.src.teams.johto")
   local HARD_SIZE = { FALKNER = 3, BUGSY = 4, WHITNEY = 4, MORTY = 6, CHUCK = 6, JASMINE = 6, PRYCE = 6, CLAIR = 6,
     ["SILVER 16"] = 4, ["SILVER 22"] = 6, ["SILVER 32"] = 6, ["SILVER 38"] = 6, ["SILVER 45"] = 6, ["SILVER 50"] = 6,
-    ["PETREL 24"] = 5, ["ARIANA 25"] = 5, PROTON = 5, ["PETREL 32"] = 6, ["ARIANA 32"] = 5, ARCHER = 6,
+    ["PETREL 24"] = 5, PROTON = 5, ["PETREL 32"] = 6,
     WILL = 6, KOGA = 6, BRUNO = 6, KAREN = 6, LANCE = 6 }
   for name, size in pairs(HARD_SIZE) do
     local extras = johto.extras[name] or {}
@@ -67,7 +67,10 @@ do
     for _, row in ipairs(extras) do count = count + (row.hard and 1 or 0) end
     check(count == size and all == 6, ("%s: %d on HARD, %d on ULTRA"):format(name, count, all))
   end
-  for name in pairs(johto.teams) do check(HARD_SIZE[name], name .. " is one of them") end
+  -- Who fights beside another brings three, which is all that a battle of two takes.
+  local DUOS = { ["ARIANA 25"] = true, ["GRUNT 22"] = true, ["ARIANA 32"] = true, ARCHER = true }
+  for name in pairs(DUOS) do check(#johto.teams[name] == 3 and not johto.extras[name], name .. " brings three") end
+  for name in pairs(johto.teams) do check(HARD_SIZE[name] or DUOS[name], name .. " is one of them") end
 end
 
 Teams.register("johto", require("adv_difficulty.src.teams.johto"))

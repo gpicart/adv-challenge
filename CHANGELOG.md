@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- With A Tale Across the Sea, ARIANA and her GRUNT (beside LANCE and you) and ARCHER and ARIANA fight two at a time in Johto, with three each on HARD and ULTRA, out of the teams they had.
 - On HARD and ULTRA the bosses use the new items of Advance Items, when its version has them: Flame Orb for one with Guts, Air Balloon or a Berry against the type that hits them four times harder, Big Root, Wide Lens, weather rocks, Light Clay, Power Herb and Weakness Policy. They hold different things more often; they are about as hard as before.
 
 ## 1.1.0 (2026-12-27)
