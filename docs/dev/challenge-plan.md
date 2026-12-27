@@ -321,6 +321,14 @@ How the tables are written (approved by gpicart, 2026-12-24):
   last Pokemon first; berries and type items before the third badge
   (gpicart's pick), the strong ones from it on; an item that suits two of the
   team goes to both, never to a third.
+- Advance Items' things (`src/ModernItems.lua`) come in two lists, before and
+  after the Leftovers, measured with the AI simulator item by item: 30
+  battles each against three random Pokemon. The Leftovers beat Light Clay,
+  the weather rocks, Weakness Policy and the Berries; the Air Balloon and the
+  Flame Orb beat what was there. Toxic Orb is out: with it Milotic knocked out
+  a quarter less. Whole ULTRA battles came out even (Emerald 112 wins of 215
+  before, 114 after; FireRed 140 of 210 before, 139 after): the items bring
+  variety, not difficulty.
 - No extras for Wally in Mauville (his one Ralts) nor for Maxie and Tabitha
   in Mossdeep (a double battle takes three from each).
 

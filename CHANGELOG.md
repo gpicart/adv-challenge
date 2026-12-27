@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- On HARD and ULTRA the bosses use the new items of Advance Items, when its version has them: Flame Orb for one with Guts, Air Balloon or a Berry against the type that hits them four times harder, Big Root, Wide Lens, weather rocks, Light Clay, Power Herb and Weakness Policy. They hold different things more often; they are about as hard as before.
+
 ## 1.1.0 (2026-12-27)
 
 - Advance Battle has critical captures, with a CRITICAL CATCH option, on by default. The more species you have caught, the likelier one is; it always catches, the ball flies with a golden trail and wiggles in the air, and it shakes only once. CATCH CHANCE counts it.

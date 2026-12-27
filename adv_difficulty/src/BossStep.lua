@@ -39,6 +39,12 @@ local FoeParty = require((...):gsub("BossStep$", "shared.FoeParty"))
 
 local BossStep = {}
 
+-- A written ability, or the one of its personality's slot.
+local function abilityOf(mon, data)
+  local own = data.abilities(mon.species)
+  return mon.adv_row and mon.adv_row.ability or own[(mon.personality or 0) % 2 + 1] or own[1]
+end
+
 local function giveItems(party, difficulty, data)
   BossItems.give(party, {
     share = Difficulty.share(difficulty, data.itemBadges()),
@@ -51,6 +57,9 @@ local function giveItems(party, difficulty, data)
     moveType = data.moveType,
     itemExists = data.itemExists,
     evolves = function(species) return #data.evolutions(species) > 0 end,
+    weakTo = data.weakTo,
+    ability = function(mon) return abilityOf(mon, data) end,
+    move = data.move,
   })
 end
 
