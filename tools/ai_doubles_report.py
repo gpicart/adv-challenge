@@ -41,6 +41,9 @@ class Choice:
             return max(self.hit) >= 100
         return self.at is not None and self.hit[self.at] >= 100
 
+    def takes_side(self, side):
+        return self.hit[side] >= 100 and (self.name in BOTH or self.at == side)
+
     def single(self):
         return self.name not in BOTH and self.at is not None and self.hit[self.at] > 0
 
@@ -51,12 +54,19 @@ class Choice:
         return all(self.best(side) >= 0 for side in (0, 1))
 
 
-def count_move(m, choice, last):
+def left_to(first, choice):
+    """The only knock-outs on offer are of those the first foe takes."""
+    return first is not None and all(first.takes_side(s) for s in (0, 1) if choice.best(s) >= 100)
+
+
+def count_move(m, choice, last, first):
     m["moves"] += 1
     free = choice.row["target"] != ""  # else a locked move, or a turn to recharge
     if free and choice.offers():
         m["KO on offer"] += 1
-        if not choice.takes() and choice.name not in NOT_NOW:
+        if not choice.takes() and left_to(first, choice):
+            m["KO left to the first foe"] += 1
+        elif not choice.takes() and choice.name not in NOT_NOW:
             m["KO not taken"] += 1
             m["of them, right move at the wrong one"] += max(choice.hit) >= 100
     if choice.name in STALLS:
@@ -110,9 +120,10 @@ def read(out, rows):
             m[row["act"]] += 1
             continue
         choice, who = Choice(row), (row["id"], row["eSpecies"])
-        count_move(m, choice, last.get(who))
+        second = row["id"] == "3" and first is not None and first.row["turn"] == row["turn"]
+        count_move(m, choice, last.get(who), first if second else None)
         last[who] = choice.name
-        if row["id"] == "3" and first and first.row["turn"] == row["turn"]:
+        if second:
             count_pair(m, first, choice)
         first = choice if row["id"] == "1" else None
 
@@ -121,6 +132,7 @@ LINES = [
     ("battles", None), ("ai wins", "battles"), ("player KOs", "battles"), ("player HP lost", "battles"),
     ("moves", None), ("switch", None), ("item", None),
     ("KO on offer", "moves"), ("KO not taken", "KO on offer"), ("of them, right move at the wrong one", None),
+    ("KO left to the first foe", None),
     ("stalls", "moves"), ("stalls right after another", None),
     ("hits its partner", None), ("knocks its partner out", None),
     ("both attack one", None), ("both on the same", "both attack one"),
