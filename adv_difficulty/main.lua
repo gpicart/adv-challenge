@@ -16,8 +16,9 @@
 --   * TRAINER AI: the game's own AI scripts raised per trainer
 --     (src/AiFlags.lua), and the port's script commands that read the
 --     battle wrong fixed so the scripts' own rules fire (src/TurnCount.lua,
---     src/ScriptFixes.lua); on IMPROVED and SHARP, no move that would do
---     nothing now (src/Spent.lua) and the knock-out first
+--     src/ScriptFixes.lua), and the foe's choice made before the player's
+--     item works, not after (src/TurnChoice.lua); on IMPROVED and SHARP, no
+--     move that would do nothing now (src/Spent.lua) and the knock-out first
 --     (src/Finish.lua), and adv_moves' new moves judged
 --     (src/NewMovesAi.lua); on SHARP,
 --     switches under threat and a better pick after a knock-out
@@ -33,7 +34,7 @@
 local MODULES = {
   "BossStep", "Difficulty", "BossItems", "BossBag", "BallTray",
   "Teams", "NewMoves", "Known", "Upgrade",
-  "Legal", "AiFlags", "TurnCount", "ScriptFixes", "Field", "Switches", "Heals",
+  "Legal", "AiFlags", "TurnCount", "TurnChoice", "ScriptFixes", "Field", "Switches", "Heals",
   "Screens", "Weather", "Spent", "NewMovesAi", "Finish", "Categories",
   "Sets", "Extras", "OrdinaryItems", "OrdinaryStep", "Zones", "National", "Foreign", "Late",
 }
@@ -78,6 +79,10 @@ local function installAi(app)
     m.TurnCount.install(AiCmds)
     m.ScriptFixes.install(AiCmds)
   end
+  m.TurnChoice.install(m.Engine.parts({
+    Battle = "core.game3.battle.init", BattleItems = "core.game3.battle.items",
+    Commands = "core.game3.battle.commands", State = "core.game3.battle.state",
+  }))
   local function sharpFor(st)
     return m.AiFlags.level(app.option) == "sharp" and m.AiFlags.eligible(st)
   end

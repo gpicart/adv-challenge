@@ -64,6 +64,18 @@ same choice as IMPROVED in every one of 5273 Emerald decisions.
 it is the ROM's behaviour). Double battles already read 0 and are left
 alone. It should go once the engine is fixed.
 
+## When the foe chooses
+
+pret asks every Pokemon for its action as the turn opens
+(`HandleTurnActionSelectionState`), so the AI never knows of the item the
+player uses that turn. gen1recomp v0.4.20 asks the foe after the player's
+choice, and a medicine or an X item works inside the bag
+(`BattleItems.use` from `bag_menu.lua`): the AI saw the HP, status and stats
+after it. `src/TurnChoice.lua` makes the foe choose right before the item
+works and hands that choice out when the engine asks, at every level. Moves,
+switches and balls were never seen early. It should go once the engine is
+fixed. Driver: `adv_difficulty/tests/drivers/turn_choice.lua`.
+
 ## What is left for PRs 3 and 4
 
 What the native scripts still get wrong, from these runs:
