@@ -7,7 +7,8 @@
 --     and evolves it on the way (src/Scaling.lua, src/TrainerLevels.lua),
 --     before Advance Difficulty works on it (src/shared/FoeSteps.lua);
 --   * WILD SCALING raises wild Pokemon where the engine starts the battle
---     (src/WildLevels.lua);
+--     (src/WildLevels.lua), or where Vivid Worlds puts them on the map
+--     (src/SeenWild.lua);
 --   * REMATCH lets trainers already beaten fight again when talked to
 --     (src/Rematch.lua, src/RematchTalk.lua), and the gym leaders once a
 --     day after the champion (src/LeaderRematch.lua), which A Tale Across
@@ -16,10 +17,12 @@
 -- Its options are on the CHALLENGE page of OPTIONS.  Other mods read them
 -- through `mod.find("adv_scaling").exports.option(key)`;
 -- `exports.writtenRematch(trainerId)` says whether the battle being built is
--- a leader's rematch with a team of src/teams/leaders.lua.
+-- a leader's rematch with a team of src/teams/leaders.lua;
+-- `exports.rolledSpecies(encounter)` what a wild one that evolved on the map
+-- was before, for Advance DexNav's chain.
 
 local MODULES = { "Scaling", "TrainerLevels", "WildLevels", "Rematch", "RematchTalk", "LeaderRematch",
-  "LeaderToday" }
+  "LeaderToday", "SeenWild" }
 local SHARED = { "Engine", "OptionsPage", "Bosses", "SpeciesData", "GameData", "SplitMod", "FoeParty", "FoeSteps",
   "Regions" }
 
@@ -103,7 +106,13 @@ local function installWild(app)
       TrainerLevels = m.TrainerLevels,
     }
   end
-  m.WildLevels.install(engine("core.game3.battle_bridge"), app.wildOptions)
+  app.seen = m.SeenWild.install(app.mod, function(encounter, mapId)
+    local opts = app.wildOptions()
+    local wild = app.mod.find("adv_wild")
+    opts.mapId, opts.guestsOf = mapId, wild and wild.exports and wild.exports.guestsOf
+    m.WildLevels.apply(encounter, nil, opts)
+  end)
+  m.WildLevels.install(engine("core.game3.battle_bridge"), app.wildOptions, app.seen.raised)
 end
 
 -- Has the player beaten the champion, the leader's region's where there are
@@ -159,7 +168,7 @@ local function export(exports, app)
   exports.writtenRematch = function(trainerId) return writtenRematch(app, trainerId) end
   exports.bosses = app.bosses
   for _, name in ipairs(MODULES) do exports[name] = m[name] end
-  exports.wildOptions = app.wildOptions
+  exports.wildOptions, exports.rolledSpecies = app.wildOptions, app.seen.rolledSpecies
 end
 
 return function(mod)

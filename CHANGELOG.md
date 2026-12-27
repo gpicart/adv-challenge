@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 (2026-12-27)
+
+- With Vivid Worlds and WILD SCALING on, the wild Pokemon on the map are raised when they appear, so the one you see is the one you fight. They were raised as the battle started: you touched a Zubat and a Golbat came out.
+
 ## 1.1.0 (2026-12-27)
 
 - Advance Battle has critical captures, with a CRITICAL CATCH option, on by default. The more species you have caught, the likelier one is; it always catches, the ball flies with a golden trail and wiggles in the air, and it shakes only once. CATCH CHANCE counts it.

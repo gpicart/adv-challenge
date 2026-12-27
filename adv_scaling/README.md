@@ -30,6 +30,7 @@ WILD SCALING raises wild Pokemon when the battle starts, from the same reference
 - An area (a map's grass or cave, its water, its Rock Smash rocks, or each rod's part of its fishing) goes up so that its highest level is the reference - 10. Every Pokemon of the area goes up by the same amount, at most to 100; levels never go down.
 - A rare slot evolves as a trainer's Pokemon does; a common one evolves ten levels later, so first stages still turn up in the middle of the game.
 - A scripted wild battle (a legendary, Snorlax, Sudowoodo, the Electrode in item balls, Kecleon...) goes up to the reference - 10, never evolved. Roamers, the Battle Pyramid, the Battle Pike, the first battle and the catching tutorials are left alone.
+- With [Vivid Worlds](https://github.com/poooooby/wilds-of-hoenn), the Pokemon on the map are raised when they appear, so the one you see is the one you fight.
 
 ## Rematches
 
