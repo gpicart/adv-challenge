@@ -148,6 +148,10 @@ local function newReader(eng)
     local ok, limits = pcall(eng.Engine.moveLimitations, battler, eng.Battle._adapter)
     return ok and type(limits) == "table" and limits or {}
   end
+  -- In a double battle a move at both of a side does half to each.
+  local function halved(st, defender, m)
+    return st.double and tonumber(m.target) == 8 and eng.State.countPresentOnSide(st, defender.side) == 2
+  end
   -- `high`: the highest roll, else the lowest.  0 for a move of NOT_A_KO.
   function R.damage(st, attacker, defender, num, high)
     local m = R.moveRow(num)
@@ -155,7 +159,7 @@ local function newReader(eng)
     local ok, d = pcall(eng.Damage.calc, attacker, defender, num, {
       forceCrit = false, forceRoll = high and 100 or 85,
       rng = function(lo, hi) return high and (hi or lo) or lo end,
-      adapter = eng.Battle._adapter, st = st,
+      adapter = eng.Battle._adapter, st = st, spread = halved(st, defender, m),
     })
     return ok and tonumber(d) or 0
   end
@@ -499,9 +503,24 @@ local function sayStats(challenge, level)
     say("stats heals %s: kept to finish %d, kept as wasted %d", level, hs.finish or 0, hs.wasted or 0)
   end
   if sc then say("stats screens %s: moves set to 0 %d", level, sc.zeroed or 0) end
+  local db = stats("doubleStats")
+  if db then
+    say("stats doubles %s: chosen %d, other than the game's %d, to finish %d", level,
+      db.chosen, db.changed, db.finished)
+  end
+end
+
+-- An error in the mod's rules only shows here: the game's choice plays on.
+local function countAiErrors(run)
+  local errors = run.challenge and run.challenge.aiErrors and run.challenge.aiErrors() or {}
+  for name, why in pairs(errors) do
+    say("AI error in %s: %s", name, tostring(why))
+    run.counts.errors = run.counts.errors + 1
+  end
 end
 
 local function sayTotals(run)
+  countAiErrors(run)
   local c = run.counts
   say("stats battles %d, stalled %d, errors %d, skipped %s %d, no team %d", c.battles, c.stalled,
     c.errors, run.config.doubles and "singles" or "doubles", c.skipped, c.empty)

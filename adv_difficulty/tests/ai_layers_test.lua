@@ -176,14 +176,11 @@ Screens.apply(senv, st, b, st.player, scores, {})
 check(scores[1] == 0, "split on: a special attacker of a physical type, Reflect 0")
 split = false
 
--- Unusable or already-zero moves are left alone; doubles too.
+-- Unusable or already-zero moves are left alone.
 st, b = sbattle({ 115, 33 }, { 55 })
 scores = { 100, 100, 0, 0 }
 Screens.apply(senv, st, b, st.player, scores, { true })
 check(scores[1] == 100, "a move the engine bars is left alone")
-st.double = true
-Screens.apply(senv, st, b, st.player, scores, {})
-check(scores[1] == 100, "doubles left alone")
 check(Screens.useless(205, { special = true }, { physical = true }) == false, "Tickle helps if either side fits")
 check(Screens.useless(205, { special = true }, { special = true }) == true, "Tickle useless if neither")
 

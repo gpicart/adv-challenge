@@ -11,8 +11,8 @@ return function(kit)
   local Doubles = {}
 
   Doubles.COLUMNS = { "game", "ai", "trainer", "class", "name", "romFlags", "flags", "turn", "act", "id",
-    "eSpecies", "eHp", "chosen", "power", "target", "moves", "scores", "grid", "partner", "result", "pFainted",
-    "eFainted", "eAlive", "into", "pHpLost" }
+    "eSpecies", "eLevel", "eHp", "chosen", "power", "target", "moves", "scores", "grid", "partner", "result",
+    "pFainted", "eFainted", "eAlive", "into", "pHpLost" }
 
   local FOES, OURS = { 1, 3 }, { 0, 2 }
 
@@ -58,7 +58,7 @@ return function(kit)
     local row = kit.newRow(fight)
     kit.fillDecision(run.R, st, row, act)
     row.turn, row.id, row.target = fight.turn, id, act.target
-    row.eSpecies, row.eHp = run.R.speciesName(user.mon.species), kit.pct(user)
+    row.eSpecies, row.eLevel, row.eHp = run.R.speciesName(user.mon.species), user.mon.level, kit.pct(user)
     row.moves, row.grid = table.concat(kit.moveNames(run.R, user.mon), ","), grid(run, st, user)
     local partner = standing(run, st, 4 - id)
     if partner and act.kind == "move" and act.move then

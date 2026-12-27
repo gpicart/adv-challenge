@@ -42,5 +42,19 @@ check(damage("WONDER_GUARD", 165) == 50, "and Struggle")
 damage(nil, 1, { expReflectTurns = 2 })
 check(seen.weather == "RAIN" and seen.reflect and not seen.lightScreen, "the weather and the screens go in")
 
+-- Two on the defender's side.
+env.field.pair = function(st) return st.two end
+local function inTwos(two, target)
+  MOVES[2].target = target
+  Switches.damage(env, { weather = "RAIN", double = true, two = two }, {}, {}, 2)
+  return seen.doubleScreens or false, seen.spread or false
+end
+local screens, spread = inTwos(true, 8)
+check(screens and spread, "a move at both does half, a screen stops a third")
+screens, spread = inTwos(true, 0)
+check(screens and not spread, "a move at one does it all")
+screens, spread = inTwos(false, 8)
+check(not screens and not spread, "one alone is as in a single battle")
+
 print(("%d checks, %d failures"):format(checks, failures))
 os.exit(failures == 0 and 0 or 1)

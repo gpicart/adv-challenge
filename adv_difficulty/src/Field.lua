@@ -15,6 +15,7 @@ function Field.env()
     Rules = require("src.core.game3.battle.rules"),
     Types = require("src.core.game3.battle.types"),
     sounds = require("src.core.game3.battle.abilities").SOUND_MOVES or {},
+    pair = function(st, b) return require("src.core.game3.battle.state").countPresentOnSide(st, b.side) == 2 end,
   }
 end
 
@@ -30,12 +31,21 @@ function Field.stopped(env, adapter, defender, num, moveType)
   return not (flags and flags.super)
 end
 
--- Adds the weather and the defender's screens to Damage.calc's options.
-function Field.fill(env, st, adapter, defender, opts)
+-- The move target that reaches both Pokemon of the other side.
+local BOTH = 8
+
+-- Adds the weather, the defender's screens and, in a double battle, what two
+-- on its side change (a screen stops a third, a move at both does half) to
+-- Damage.calc's options.  `row` is the move's.
+function Field.fill(env, st, adapter, defender, opts, row)
   local side = adapter:ownSide(defender) or {}
   opts.weather = env.Rules.weather.effective(st, adapter)
   opts.reflect = (tonumber(side.expReflectTurns) or 0) > 0
   opts.lightScreen = (tonumber(side.expLightScreenTurns) or 0) > 0
+  if st.double and env.pair(st, defender) then
+    opts.doubleScreens = true
+    opts.spread = tonumber(row and row.target) == BOTH
+  end
   return opts
 end
 

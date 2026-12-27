@@ -70,9 +70,6 @@ check(score(E.PROTECT, { expProtectStreak = 1, last = 1000 }, { status = "TOX" }
   "after another move it is new")
 check(score(E.ENDURE) == 100 and score(E.ENDURE, { expProtectStreak = 1, last = E.PROTECT }) == 0,
   "Endure after Protect")
-
--- Where the rules stay out.
-check(score(E.TAUNT, nil, { expTauntedTurns = 1 }, { double = true }) == 100, "single battles only")
 check(score(E.TAUNT, nil, { expTauntedTurns = 1 }, { bad = { true } }) == 100, "not a move it can't use")
 
 print(("%d checks, %d failures"):format(checks, failures))

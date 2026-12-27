@@ -210,18 +210,18 @@ a Lucky Egg, a fainted Pokemon, an Egg, and LEVEL CAP on.
   none; `if_would_go_first` compared bare Speeds instead of `Engine.speedOf`.
   Every TRAINER AI level. The foe's item stays unknown: the port keeps no item
   history. The ROM's rule for Spikes is one layer.
-- `src/Weather.lua` (SHARP, single battles): a weather move goes first when
+- `src/Weather.lua` (SHARP): a weather move goes first when
   two or more of the enemy's standing Pokemon gain from it, another weather
   or none is on, the user has half its HP, and no knock-out is on offer to it
   or, from a faster Pokemon, against it.
-- `src/Spent.lua` (IMPROVED and SHARP, single battles): a move that is sure
+- `src/Spent.lua` (IMPROVED and SHARP): a move that is sure
   to fail by what the trainer can see scores 0 (the ROM's scripts only check
   some of the reasons). Protect, Detect and Endure score 0 right after one
   that worked; Protect and Detect lose 10 when the turn they pass brings
   nothing. A sixteenth from weather does not count as something. Simulated
   on SHARP: useless moves 685 to 268 in 2,134 battles; the hail team's wins
   46% to 65%, the stall team's 51% to 60%, the other twelve within 5 points.
-- `src/Finish.lua` (IMPROVED and SHARP, single battles), the last rule to
+- `src/Finish.lua` (IMPROVED and SHARP), the last rule to
   score: a sure knock-out this turn goes first; Focus Punch in the open and
   attacks that charge in the open lose 10. `src/Field.lua` gives
   `Switches.damage` the weather, the screens and the abilities that stop an
@@ -233,7 +233,7 @@ a Lucky Egg, a fainted Pokemon, an Egg, and LEVEL CAP on.
   lives through the hit comes in. Simulated: turns stuck that way 254 to 160
   in 3,254 battles (70 of the 160 are one Pokemon held by Ingrain), and 43
   to 12 in 255 boss battles on ULTRA. Wins stay level.
-- `src/NewMovesAi.lua` (IMPROVED and SHARP, single battles): adv_moves' moves
+- `src/NewMovesAi.lua` (IMPROVED and SHARP): adv_moves' moves
   all have battle effect 0, so the scripts can't judge them; Shell Smash,
   Hone Claws, Roost and Sucker Punch get a rule. `Switches.speed` and
   `if_would_go_first` turn around under Trick Room (`st.advTrickRoom`).

@@ -23,6 +23,7 @@ local env = {
   ownAttacks = function(b) return b.mon.moves end,
   threatMoves = function(st) return { st.threat or NUM.WEAK } end,
   lastMove = function(b) return b.last or 0 end,
+  foes = function(st, _, target) return st.pair and { target, target } or { target } end,
 }
 -- The first move's score, from 100, beside `other`.
 local function score(name, opts, other)
@@ -30,7 +31,7 @@ local function score(name, opts, other)
   local moves = { NUM[name], NUM[other or "WEAK"] }
   local user = { stages = opts.stages, mon = { hp = opts.hp or 100, maxHp = 100, moves = moves } }
   local player = { last = opts.last, mon = { hp = 200 } }
-  local st = { threat = opts.threat, double = opts.double }
+  local st = { threat = opts.threat, pair = opts.pair }
   local out = { 100, 100, 0, 0 }
   NewMovesAi.apply(env, st, user, player, out, opts.bad)
   check(out[2] == 100, "the move beside it keeps its score")
@@ -48,7 +49,8 @@ check(score("SUCKER_PUNCH") == 100 and score("SUCKER_PUNCH", { last = NUM.HIT })
 check(score("SUCKER_PUNCH", { last = NUM.GROWL }) == 90, "not after a status move")
 check(score("DRACO_METEOR", nil, "STRONG") == 100, "a cost alone takes nothing off")
 check(NewMovesAi.cost("DRACO_METEOR") == 2 and not NewMovesAi.cost("HIT"), "it counts between two knock-outs")
-check(score("SHELL_SMASH", { double = true }) == 100, "single battles only")
+check(score("SHELL_SMASH", { threat = NUM.HIT }) == 102
+  and score("SHELL_SMASH", { threat = NUM.HIT, pair = true }) == 90, "the hits of two add up")
 check(NewMovesAi.notNow(env, "PHANTOMFORCE", {}) and not NewMovesAi.notNow(env, "HIT", {}), "Phantom Force lands later")
 check(NewMovesAi.notNow(env, "SUCKER_PUNCH", { last = NUM.GROWL }), "Sucker Punch is not sure after a status move")
 
