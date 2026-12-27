@@ -26,7 +26,9 @@ team("NORMAN", "DUNSPARCE TAUROS VIGOROTH MILTANK KANGASKHAN", "SLAKING")
 -- Jumpluff's sleep and Leech Seed, Swellow hits, Altaria closes.
 team("WINONA", "SWELLOW JUMPLUFF GYARADOS SKARMORY XATU", "ALTARIA")
 -- double: Earthquake beside partners that float or fly.
-team("TATE_AND_LIZA", "CLAYDOL XATU LUNATONE STARMIE GARDEVOIR", "SOLROCK")
+team("TATE_AND_LIZA", "CLAYDOL XATU LUNATONE GENGAR CHIMECHO", "SOLROCK")
+-- Ruby and Sapphire's Claydol has no Earthquake: nobody there needs to float.
+team("TATE_AND_LIZA_RS", "CLAYDOL XATU LUNATONE STARMIE GARDEVOIR", "SOLROCK")
 -- wears down: sleep, Yawn and recovery.
 team("JUAN", "POLITOED VAPOREON LANTURN STARMIE QUAGSIRE", "KINGDRA")
 -- Wallace as the eighth leader: wears down, as Juan.
@@ -145,7 +147,7 @@ are("rs", "NORMAN", { 269 })
 are("rs", "COURTNEY", { 599, 600 })
 are("rs", "SHELLY", { 32, 33 })
 are("rs", "WINONA", { 270 })
-are("rs", "TATE_AND_LIZA", { 271 })
+are("rs", "TATE_AND_LIZA_RS", { 271 })
 are("rs", "WALLACE_GYM", { 272 })
 are("rs", "WALLY", { 519, 657, 658, 659, 660 })
 are("rs", "SIDNEY", { 261 })
