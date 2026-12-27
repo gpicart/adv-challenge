@@ -29,6 +29,7 @@ local Difficulty = require((...):gsub("BossStep$", "Difficulty"))
 local Side = require((...):gsub("BossStep$", "Side"))
 local Teams = require((...):gsub("BossStep$", "Teams"))
 local BossItems = require((...):gsub("BossStep$", "BossItems"))
+local Legal = require((...):gsub("BossStep$", "Legal"))
 local National = require((...):gsub("BossStep$", "National"))
 local Late = require((...):gsub("BossStep$", "Late"))
 local Upgrade = require((...):gsub("BossStep$", "Upgrade"))
@@ -67,13 +68,15 @@ local function writeTeam(trainerId, classId, party, difficulty, ctx)
   local data = ctx.data
   local game, romId = ctx.game or data.game(), ctx.romId or trainerId
   local env = { game = game, evolutions = data.evolutions, evolvesAt = data.evolvesAt,
-    build = data.build }
+    build = data.build,
+    canKnow = function(species, level, move) return Legal.how(species, level, move, data) ~= nil end }
   local national = { game = game, romId = romId, badges = data.badges(), data = data, tableOf = Teams.tableOf }
   local own = ctx.national and National.own(party, data)
   if not ctx.written then
     Teams.apply(romId, party, env)
     Teams.fill(romId, party, env, difficulty ~= Difficulty.ULTRA)
     Teams.swap(romId, party, env)
+    Teams.better(party, env)
     if ctx.late then fitLate(trainerId, classId, party, ctx, national) end
   end
   if ctx.national then
