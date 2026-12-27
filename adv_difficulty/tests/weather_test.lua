@@ -40,7 +40,7 @@ local function scores(user, bench, more)
   local st = { player = battler({ 4 }), team = { user, unpack(bench) } }
   for k, v in pairs(more or {}) do st[k] = v end
   local out = { 100, 104, 100, 0 }
-  Weather.apply(env, st, user, out, st.bad)
+  Weather.apply(env, st, user, st.player, out, st.bad)
   return table.concat(out, " ")
 end
 local FIRST, SAME = "105 104 100 0", "100 104 100 0"

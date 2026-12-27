@@ -333,7 +333,7 @@ function Switches.install(hooks, Engine, sharpFor, env)
     local bag = Heals and Heals.snapshot(st)
     local native = nextFn(st, ...)
     if Heals then
-      local okHeal, why = pcall(Heals.why, Switches.healEnv(env), st, native)
+      local okHeal, why = pcall(Heals.why, Switches.healEnv(env), st, native, st.enemy, st.player)
       if okHeal and why then
         Heals.restore(st, bag)
         Heals.stats[why] = Heals.stats[why] + 1

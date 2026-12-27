@@ -30,9 +30,9 @@ local function score(name, opts, other)
   local moves = { NUM[name], NUM[other or "WEAK"] }
   local user = { stages = opts.stages, mon = { hp = opts.hp or 100, maxHp = 100, moves = moves } }
   local player = { last = opts.last, mon = { hp = 200 } }
-  local st = { player = player, threat = opts.threat, double = opts.double }
+  local st = { threat = opts.threat, double = opts.double }
   local out = { 100, 100, 0, 0 }
-  NewMovesAi.apply(env, st, user, out, opts.bad)
+  NewMovesAi.apply(env, st, user, player, out, opts.bad)
   check(out[2] == 100, "the move beside it keeps its score")
   return out[1]
 end

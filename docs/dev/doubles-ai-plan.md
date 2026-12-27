@@ -2,7 +2,7 @@
 
 Advance Difficulty's own AI rules only play single battles. This plan takes them to double battles, makes two foes play as a team on SHARP, and gives the same AI to whoever fights beside the player.
 
-Status: proposed 2026-12-27, no code yet. Engine: gen1recomp v0.4.20. The single battle rules are in [challenge-plan.md](challenge-plan.md), section "AI", and [ai-baseline.md](ai-baseline.md).
+Status: approved 2026-12-27. Pull request 1 coded. Engine: gen1recomp v0.4.20. The single battle rules are in [challenge-plan.md](challenge-plan.md), section "AI", and [ai-baseline.md](ai-baseline.md).
 
 ## Decisions taken in the brainstorm (gpicart)
 
@@ -58,7 +58,7 @@ The worst with Protect are ROXANNE, BRAWLY and WATTSON in their rematches, which
 
 ## Pull requests
 
-1. **Simulator and targets.** `tools/ai_audit.lua` plays doubles, with a table of the measures above. The rules take a target. No change in play: single battles must come out identical, row by row, with the same seeds.
+1. **Simulator and targets.** `tools/ai_report.sh --doubles` plays the double battles and prints the measures above. The rules that score moves, and the one for heals, take a target; those of the switches do in pull request 3. No change in play: single battles must come out identical, row by row, with the same seeds.
 2. **Each foe by itself.** `DoubleChoice.lua`, with the sure knock-out, useless moves and new moves from IMPROVED, and screens and weather on SHARP. All five games.
 3. **Switches, replacements and heals** in doubles, on SHARP.
 4. **Teamwork**, on SHARP.
