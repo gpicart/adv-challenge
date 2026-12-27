@@ -35,7 +35,7 @@ Advance Challenge is a pack of three mods. You can also install them one by one.
 - SELECT throws the last ball you used, and you see its chance to catch before you throw it.
 - Critical captures, as in the later games. The more species you have caught, the likelier they are. This is the only part that changes a rule: it makes catching a little easier, and you can turn it off.
 
-Download `adv_battle-<version>.zip` from Release 1.1.0 or later. The [CHANGELOG](CHANGELOG.md) says which version brings the critical captures.
+Download `adv_battle-<version>.zip` from the same Release.
 
 ## Installing
 

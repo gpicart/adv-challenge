@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0 (2026-12-27)
 
 - Advance Battle has critical captures, with a CRITICAL CATCH option, on by default. The more species you have caught, the likelier one is; it always catches, the ball flies with a golden trail and wiggles in the air, and it shakes only once. CATCH CHANCE counts it.
 - On HARD and ULTRA, the rival's Bulbasaur on Route 22 (FireRed and LeafGreen) has Vine Whip in place of Magical Leaf. With TRAINER DEX on NATIONAL his starter has the same moves there as on REGIONAL.
@@ -8,9 +8,6 @@
 - Trainers no longer see the item you use before they choose. The game's own trainers choose as the turn opens; gen1recomp asks them after your medicine or X item has worked, so one could put a Pokemon you had just woken back to sleep in the same turn. Fixed at every TRAINER AI level and in double battles.
 - On HARD and ULTRA a Pokemon is trained for its hardest move. Those with one strong move and two weak ones of the other kind were trained for the weak ones: Lt. Surge's Electabuzz had its EVs in Attack and a nature that lowered its Shock Wave, and Flannery's Torkoal its Overheat.
 - On HARD and ULTRA Lt. Surge has something for Ground types: Raichu has Thunderbolt and Dig, Pikachu Surf, and Electabuzz Ice Punch and Brick Break. Without Advance Moves Pikachu cannot learn Surf, and has Seismic Toss.
-
-## 1.1.0 (2026-12-26)
-
 - New mod, Advance Battle (`adv_battle`), installed by itself and not a part of the pack. It has its own ADVANCE BATTLE page in OPTIONS, with three options that work apart, all on by default:
   - BATTLE HUD: a new battle screen, with boxes, coloured buttons, each move in its type's colour with its PP, and a card with the stats of a new level.
   - LAST BALL: SELECT throws the last ball you used; held, it lets you choose another.
@@ -18,9 +15,6 @@
 - With A Tale Across the Sea, the TODAY of its POKéPAD says how many GYM LEADERS of each region are left to fight that day, once that region's champion is beaten and with REMATCH on ALL.
 - EXP SHARE's REDUCED is called GEN 6 REDUCED. It works the same, and saves keep it.
 - In FireRed and LeafGreen the arrows of the CHALLENGE page are between the names and the values, and no longer cover a value.
-
-## 1.0.1 (2026-12-26)
-
 - The row of balls before a trainer's battle shows as many as the trainer brings. On HARD and ULTRA it showed the game's own number: two for Brock, who has six on ULTRA.
 
 ## 1.0.0 (2026-12-25)
