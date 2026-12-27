@@ -1,7 +1,7 @@
 -- Advance Battle: a battle screen of its own, SELECT to throw the last ball
--- used, that ball's chance to catch, and critical captures, for the Gen 3 games
--- (docs/dev/battle-plan.md).  It is not one of the Advance Challenge pack's
--- mods, and it needs none of them.
+-- used, that ball's chance to catch, critical captures, and how each move fares
+-- against the foe, for the Gen 3 games (docs/dev/battle-plan.md).  It is not
+-- one of the Advance Challenge pack's mods, and it needs none of them.
 --
 -- Its options are on the ADVANCE BATTLE page of OPTIONS.  Other mods read
 -- them through `mod.find("adv_battle").exports.option(key)`;
@@ -23,9 +23,11 @@ local function playing(Engine)
 end
 
 local ENGINE = {
-  Anim = "core.game3.battle.anim", Bag = "core.game3.bag", BagMenu = "ui.game3.bag_menu",
+  Adapter = "core.game3.battle.adapter", Anim = "core.game3.battle.anim",
+  Bag = "core.game3.bag", BagMenu = "ui.game3.bag_menu",
   BattleText = "core.game3.battle.battle_text", BattleUi = "core.game3.battle.ui",
   Chrome = "ui.game3.battle_chrome", Commands = "core.game3.battle.commands",
+  Dex = "core.game3.dex", EffectIds = "core.game3.battle.effect_ids", Rules = "core.game3.battle.rules",
   Healthbox = "core.game3.battle.healthbox", LevelDisplay = "ui.LevelDisplay",
   ModBattle = "core.game3.battle.mod_registries", Moves = "core.game3.battle.moves",
   Pokemon = "core.game3.pokemon", Profile = "core.game3.battle.profile", RomText = "core.game3.rom_text",
@@ -70,8 +72,23 @@ local function newBallTurn(src, engine, lastBall, chanceOf, option)
   })
 end
 
+-- EFFECTIVENESS: what the player knows of the foes, and the moves' marks.
+local function newMarks(mod, src, engine, Engine)
+  local known = require(src .. "KnownFoes").new(mod.save, function(species)
+    local session = engine.Runtime.getSession()
+    return session and session.dex and engine.Dex.isCaught(session.dex, species)
+  end)
+  known:listen(engine.Adapter)
+  local BoxFacts = require(src .. "BoxFacts")
+  return require(src .. "MoveMarks").new({
+    engine = engine, known = known, matchup = require(src .. "Matchup").new(engine), option = mod.exports.option,
+    adapter = function() return Engine.module("core.game3.battle.init")._adapter end,
+    isVeiled = function(state, id) return BoxFacts.isVeiled(state, id, engine.Anim.present(id)) end,
+  })
+end
+
 -- BATTLE HUD: the boxes, and the panel with its menus.
-local function installHud(src, engine, turn, option, find)
+local function installHud(src, engine, turn, option, find, marks)
   local function isOn() return option("hud") == "on" end
   local function split()
     local mod = find("adv_split")
@@ -84,7 +101,7 @@ local function installHud(src, engine, turn, option, find)
   require(src .. "Menus").new({
     BattleUi = engine.BattleUi, Chrome = engine.Chrome, isOn = isOn,
     actions = require(src .. "ActionMenu").new(engine, function() return turn:shown(true) ~= nil end),
-    moves = require(src .. "MoveMenu").new(engine, split),
+    moves = require(src .. "MoveMenu").new(engine, split, marks), marks = marks,
     isPicking = function() return turn.key.picking end,
   }):install()
 end
@@ -114,11 +131,12 @@ return function(mod)
   local engine = Engine.parts(ENGINE)
   if not engine then return end
   local turn = newBallTurn(src, engine, lastBall, chanceOf, mod.exports.option)
-  installHud(src, engine, turn, mod.exports.option, mod.find)
+  local marks = newMarks(mod, src, engine, Engine)
+  installHud(src, engine, turn, mod.exports.option, mod.find, marks)
   turn:install()
   local level = Engine.parts(LEVEL)
   if level then
     require(src .. "LevelCard").new(level, function() return mod.exports.option("hud") == "on" end):install()
   end
-  mod.exports.ballTurn = turn
+  mod.exports.ballTurn, mod.exports.moveMarks = turn, marks
 end

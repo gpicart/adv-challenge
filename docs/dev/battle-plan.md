@@ -23,6 +23,7 @@ An ADVANCE BATTLE page in OPTION, values per save, apart from the CHALLENGE page
 | LAST BALL | OFF / ON | ON |
 | CATCH CHANCE | OFF / ON | ON |
 | CRITICAL CATCH | OFF / ON | ON |
+| EFFECTIVENESS | OFF / KNOWN / ALWAYS | KNOWN |
 
 Each row works without the others. With BATTLE HUD off, the ball's chip is in the top left corner of the game's own screen, over the foe's box and without touching it (gpicart), and the picker hangs from the chip, over that box while SELECT is held. With LAST BALL off and CATCH CHANCE on, the chip shows the ball and its chance without the SELECT key.
 
@@ -119,21 +120,21 @@ Everything is drawn pixel by pixel on the game's 240x160 screen; no new image fi
 
 ## Effectiveness (added 2026-12-27)
 
-How a move fares against the foe, before it is used. Status: proposed; asked for by gpicart, who wants the marks on the moves and no tag under the foe. No code until the new pictures are approved.
+How a move fares against the foe, before it is used. Status: approved 2026-12-27; gpicart picked the marks on the moves, with no tag under the foe, and no question mark for a foe not known. Done in one pull request.
 
 ### The rule
 
 - One more row on the ADVANCE BATTLE page: EFFECTIVENESS, OFF / KNOWN / ALWAYS, KNOWN by default. It works with BATTLE HUD on or off.
 - KNOWN: only against a species you have caught, or of which one has fainted in front of you in this save. The Pokedex tells the first; the second is a list of the mod's own in the save, so in a save from before it starts empty.
-- Against a species not known yet, a question mark. Without it, nothing on the move could mean either "normal damage" or "not known".
+- Against a species not known yet, no mark, as with normal damage (gpicart).
 - Super effective, not very effective, no effect. Normal damage and status moves have no mark. x4 and x1/4 have a double arrow.
 
 ### What counts
 
 - The types as the battle has them now (Color Change, Conversion, Transform, Foresight) and the table the engine is using, so Fairy and any other mod's types count.
-- Weather Ball by the weather. Hidden Power has no mark: the game calls it NORMAL, and a mark would tell its real type. Future Sight and Doom Desire have none, for they have no type.
+- Weather Ball by the weather. Hidden Power has no mark: the game calls it NORMAL, and a mark would tell its real type. Future Sight, Doom Desire, Beat Up and Bide have none, for their damage has no type.
 - Fixed damage (Sonic Boom, Seismic Toss, Super Fang...), Counter, Mirror Coat and the one-hit knock-outs only have the cross.
-- Abilities are not given away: Earthquake at a Levitate goes by the types until the battle names that Pokemon's ability. From then on, in that battle, Levitate, Wonder Guard, Water Absorb, Volt Absorb, Flash Fire and Lightning Rod count.
+- Abilities are not given away: Earthquake at a Levitate goes by the types until the battle names that Pokemon's ability. From then on, in that battle, Levitate, Wonder Guard, Water Absorb, Volt Absorb and Flash Fire count.
 - An Air Balloon counts from the start: it is said as its holder comes in.
 - Nothing against the Pokemon Tower's ghosts until they are unveiled.
 
@@ -146,12 +147,10 @@ How a move fares against the foe, before it is used. Status: proposed; asked for
 ### Where it goes in
 
 - `Matchup.lua` (pure): move, foe's types, ability if known, weather: the answer.
-- `KnownFoes.lua`: the Pokedex, the save's list (event `battle.fainted`), the abilities named in this battle (the `defAbility` of the adapter's `sayText`).
-- `MatchupMarks.lua`: the marks and the target's card. Drawn from `MoveMenu` with the HUD on and after `Ui.drawMenuFrames` with it off.
+- `KnownFoes.lua`: the Pokedex, the save's list (the adapter's `emitFaint`; the event `battle.fainted` has no species number), the abilities named in this battle (the `defAbility` of the adapter's `sayText`).
+- `MoveMarks.lua`: which marks each move has. `MarkArt.lua`: their drawing and the target's card. Drawn from `MoveMenu` with the HUD on and after `Ui.drawMenuFrames` with it off.
 
 ### Checks
 
 - Unit tests: each multiplier, fixed damage, Hidden Power, Weather Ball, Foresight, a type of another mod, an ability before and after it is named, the three values of the option.
 - Driver on the five games: single, double, target, unknown and then known after it faints, BATTLE HUD off, each value; the mark against what the battle then says. Then with every Advance mod, and on Emerald with A Tale Across the Sea.
-
-One pull request.

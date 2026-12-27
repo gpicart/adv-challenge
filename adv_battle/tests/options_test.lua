@@ -34,7 +34,7 @@ end
 t.check(opened and opened.title == "ADVANCE BATTLE", "A opens ADVANCE BATTLE")
 local labels = {}
 for i, row in ipairs(opened and opened.rows or {}) do labels[i] = row.label .. " " .. row.value() end
-t.check(table.concat(labels, ",") == "BATTLE HUD ON,LAST BALL ON,CATCH CHANCE ON,CRITICAL CATCH ON",
+t.check(table.concat(labels, ",") == "BATTLE HUD ON,LAST BALL ON,CATCH CHANCE ON,CRITICAL CATCH ON,EFFECTIVENESS KNOWN",
   table.concat(labels, ","))
 opened.rows[1].step(nil, 1)
 t.check(ours.get(store, "hud") == "off" and ours.get(store, "lastBall") == "on", "RIGHT turns off that one alone")
