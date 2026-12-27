@@ -75,8 +75,7 @@ function NewMovesAi.change(env, st, user, target, num)
 end
 
 -- Rescores the enemy's moves (the engine's `scores`, slots 1..4) in place.
-function NewMovesAi.apply(env, st, user, scores, bad)
-  local target = st.player
+function NewMovesAi.apply(env, st, user, target, scores, bad)
   if st.double or hp(target) <= 0 or hp(user) <= 0 then return end
   for slot = 1, 4 do
     local num = tonumber(user.mon.moves and user.mon.moves[slot]) or 0
@@ -122,7 +121,7 @@ function NewMovesAi.install(ModBattle, raisedFor, env)
   ModBattle.applyLayers = function(st, b, target, rng, scores, bad)
     original(st, b, target, rng, scores, bad)
     if type(st) ~= "table" or type(scores) ~= "table" or not raisedFor(st) then return end
-    local ok, why = pcall(NewMovesAi.apply, env, st, b, scores, bad)
+    local ok, why = pcall(NewMovesAi.apply, env, st, b, target, scores, bad)
     if not ok then NewMovesAi.lastError = why end
   end
   return true

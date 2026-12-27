@@ -34,7 +34,7 @@
 local MODULES = {
   "BossStep", "Difficulty", "Side", "ModernItems", "BossItems", "BossBag", "BallTray",
   "Teams", "NewMoves", "Known", "Upgrade",
-  "Legal", "AiFlags", "TurnCount", "TurnChoice", "ScriptFixes", "Field", "Switches", "Heals",
+  "Legal", "AiFlags", "TurnCount", "TurnChoice", "ScriptFixes", "Field", "Sides", "Switches", "Heals",
   "Screens", "Weather", "Spent", "NewMovesAi", "Finish", "Categories",
   "Sets", "Extras", "OrdinaryItems", "OrdinaryStep", "Zones", "National", "Foreign", "Late",
 }
@@ -93,11 +93,11 @@ local function installAi(app)
   if Engine and Ai then m.Switches.install(mod.hooks, Engine, sharpFor) end
   local ModBattle = engine("core.game3.battle.mod_registries")
   if ModBattle then
-    m.Spent.install(ModBattle, raisedFor, m.Spent.env(m.Switches.note, m.Switches.shownMoves))
+    m.Spent.install(ModBattle, raisedFor, m.Spent.env(m.Switches.note, m.Switches.shownMoves, m.Sides))
     local categories = m.Categories.new(m.SplitMod.new(mod.find))
     m.Screens.install(ModBattle, sharpFor,
       m.Screens.env(categories.of, categories.splitOn, m.Switches.threatMoves))
-    local weatherEnv = m.Weather.env(m.Switches)
+    local weatherEnv = m.Weather.env(m.Switches, m.Sides)
     m.Weather.install(ModBattle, sharpFor, weatherEnv)
     local newMovesEnv = m.NewMovesAi.env(weatherEnv)
     m.NewMovesAi.install(ModBattle, raisedFor, newMovesEnv)

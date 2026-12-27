@@ -63,12 +63,14 @@ local function noLastMove(env, _, _, target) return env.lastMove(target) == 0 en
 local RULES = {
   [E.YAWN] = function(env, _, _, target) return turns(target.expYawnTurns) or env.status(target) end,
   [E.TAUNT] = function(_, _, _, target) return turns(target.expTauntedTurns) end,
-  [E.WISH] = function(_, st) return pending(st.enemySide, "EXP_WISH") end,
-  [E.FUTURE_SIGHT] = function(_, st) return pending(st.playerSide, "EXP_FUTURE_SIGHT") end,
-  [E.REFLECT] = function(_, st) return turns(st.enemySide and st.enemySide.expReflectTurns) end,
-  [E.LIGHT_SCREEN] = function(_, st) return turns(st.enemySide and st.enemySide.expLightScreenTurns) end,
-  [E.SAFEGUARD] = function(_, st) return turns(st.enemySide and st.enemySide.expSafeguardTurns) end,
-  [E.MIST] = function(_, st) return turns(st.enemySide and st.enemySide.expMistTurns) end,
+  [E.WISH] = function(env, st, user) return pending(env.sides.own(st, user), "EXP_WISH") end,
+  [E.FUTURE_SIGHT] = function(env, st, user)
+    return pending(env.sides.other(st, user), "EXP_FUTURE_SIGHT")
+  end,
+  [E.REFLECT] = function(env, st, user) return turns(env.sides.own(st, user).expReflectTurns) end,
+  [E.LIGHT_SCREEN] = function(env, st, user) return turns(env.sides.own(st, user).expLightScreenTurns) end,
+  [E.SAFEGUARD] = function(env, st, user) return turns(env.sides.own(st, user).expSafeguardTurns) end,
+  [E.MIST] = function(env, st, user) return turns(env.sides.own(st, user).expMistTurns) end,
   [E.INGRAIN] = function(_, _, user) return user.rooted or user.expIngrain or false end,
   [E.CAMOUFLAGE] = function(env, st, user) return hasType(user, env.terrainType(st)) end,
   [E.CONVERSION] = nothingToConvert,
@@ -102,7 +104,7 @@ function Spent.turnPays(env, st, user, target)
   if status == "PSN" or status == "TOX" or status == "BRN" then return true end
   if target.leechSeed or target.cursed or target.expNightmare or target.perishSong then return true end
   if turns(target.expYawnTurns) or turns(target.expTrapTurns) then return true end
-  return pending(st.enemySide, "EXP_WISH") or user.rooted or env.leftovers(user) or false
+  return pending(env.sides.own(st, user), "EXP_WISH") or user.rooted or env.leftovers(user) or false
 end
 
 local function stalls(effect) return effect == E.PROTECT or effect == E.ENDURE end
@@ -113,8 +115,7 @@ local function justStalled(env, user)
 end
 
 -- Rescores the enemy's moves (the engine's `scores`, slots 1..4) in place.
-function Spent.apply(env, st, user, scores, bad)
-  local target = st.player
+function Spent.apply(env, st, user, target, scores, bad)
   if st.double or not target or not target.mon or not user or not user.mon then return end
   for slot = 1, 4 do
     local num = tonumber(user.mon.moves and user.mon.moves[slot]) or 0
@@ -133,7 +134,7 @@ end
 
 -- What the rules read, on the engine: `note` and `shownMoves` keep and list
 -- the moves the player's Pokemon has used (src/Switches.lua).
-function Spent.env(note, shownMoves)
+function Spent.env(note, shownMoves, Sides)
   local Moves = require("src.core.game3.battle.moves")
   local HeldItems = require("src.core.game3.battle.held_items")
   local function row(num)
@@ -142,6 +143,7 @@ function Spent.env(note, shownMoves)
   end
   return {
     note = note,
+    sides = Sides,
     shownMoves = shownMoves,
     effect = function(num) return tonumber(row(num).effect) or 0 end,
     type = function(num) return tonumber(row(num).type) or 0 end,
@@ -175,7 +177,7 @@ function Spent.install(ModBattle, raisedFor, env)
     original(st, b, target, rng, scores, bad)
     if type(st) ~= "table" or type(scores) ~= "table" or not raisedFor(st) then return end
     pcall(env.note, st)
-    local ok, why = pcall(Spent.apply, env, st, b, scores, bad)
+    local ok, why = pcall(Spent.apply, env, st, b, target, scores, bad)
     if not ok then Spent.lastError = why end
   end
   return true

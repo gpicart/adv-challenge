@@ -2,6 +2,7 @@
 -- root with luajit adv_difficulty/tests/spent_test.lua.
 package.path = "./?.lua;" .. package.path
 local Spent = require("adv_difficulty.src.Spent")
+local Sides = require("adv_difficulty.src.Sides")
 
 local failures, checks = 0, 0
 local function check(cond, msg)
@@ -11,6 +12,7 @@ end
 
 -- A move's number is its effect here, but for attacks of a type: 1000 + type.
 local env = {
+  sides = Sides,
   effect = function(num) return num < 1000 and num or 0 end,
   type = function(num) return num >= 1000 and num - 1000 or 0 end,
   moves = function(b) return b.mon.moves end,
@@ -27,9 +29,8 @@ local function score(effect, user, target, st, extra)
   user.mon = { moves = extra or { effect, 1000 } }
   user.type1 = user.type1 or 0
   target.mon = { status = target.status }
-  st.player, st.enemySide, st.playerSide = target, st.enemySide or {}, st.playerSide or {}
   local out = { 100, 100, 0, 0 }
-  Spent.apply(env, st, user, out, st.bad)
+  Spent.apply(env, st, user, target, out, st.bad)
   check(st.bad or out[2] == 100, "the attack beside it keeps its score")
   return out[1]
 end

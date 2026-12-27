@@ -45,7 +45,7 @@ local function rescore(moves, left, opts)
   local target = opts.target or {}
   target.mon = { hp = left }
   local out = opts.scores or { 100, 100, 100, 100 }
-  Finish.apply(env, { player = target, weather = opts.weather, double = opts.double }, user, out, opts.bad)
+  Finish.apply(env, { weather = opts.weather, double = opts.double }, user, target, out, opts.bad)
   return out
 end
 local function first(moves, left, opts)

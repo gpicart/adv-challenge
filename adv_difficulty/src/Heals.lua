@@ -57,11 +57,10 @@ function Heals.healedHp(act, b, param)
   return math.min(top, hp(b) + amount)
 end
 
--- Why the heal is wasted ("finish" or "wasted"), or nil.
+-- Why the heal of `e`, facing `p`, is wasted ("finish" or "wasted"), or nil.
 --   env  { damage(st, attacker, defender, move) at the lowest roll,
 --          speed(st, b), ownAttacks(b), shownMoves(st, p), param(item) }
-function Heals.why(env, st, act)
-  local e, p = st.enemy, st.player
+function Heals.why(env, st, act, e, p)
   if st.double or type(act) ~= "table" or act.kind ~= "item" then return nil end
   if not e or not p or not e.mon or not p.mon or hp(p) <= 0 then return nil end
   local healed = Heals.healedHp(act, e, env.param)

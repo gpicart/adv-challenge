@@ -154,7 +154,7 @@ end
 local st, b = sbattle({ 115, 43, 113, 33 }, { 55, { power = 80, type = 11 } })
 local scores = { 100, 100, 100, 100 }
 Screens.resetStats()
-Screens.apply(senv, st, b, scores, {})
+Screens.apply(senv, st, b, st.player, scores, {})
 check(scores[1] == 0, "Reflect vs a special-only player: 0")
 check(scores[2] == 100, "Leer kept: the enemy has Tackle")
 check(scores[3] == 100, "Light Screen kept vs special")
@@ -163,7 +163,7 @@ check(Screens.stats.zeroed == 1, "one move set to 0")
 -- A Normal STAB is physical by type with the split off.
 st, b = sbattle({ 115, 43, 113, 55 }, { { power = 80, type = 0 } })
 scores = { 100, 100, 100, 100 }
-Screens.apply(senv, st, b, scores, {})
+Screens.apply(senv, st, b, st.player, scores, {})
 check(scores[1] == 100, "Reflect kept vs a Normal type (split off)")
 check(scores[2] == 0, "Leer: the enemy has nothing physical")
 check(scores[3] == 0, "Light Screen vs a physical-only player: 0")
@@ -172,17 +172,17 @@ check(scores[3] == 0, "Light Screen vs a physical-only player: 0")
 split = true
 st, b = sbattle({ 115, 33 }, { { power = 80, type = 0 } }, { attack = 50, spAtk = 120 })
 scores = { 100, 100, 0, 0 }
-Screens.apply(senv, st, b, scores, {})
+Screens.apply(senv, st, b, st.player, scores, {})
 check(scores[1] == 0, "split on: a special attacker of a physical type, Reflect 0")
 split = false
 
 -- Unusable or already-zero moves are left alone; doubles too.
 st, b = sbattle({ 115, 33 }, { 55 })
 scores = { 100, 100, 0, 0 }
-Screens.apply(senv, st, b, scores, { true })
+Screens.apply(senv, st, b, st.player, scores, { true })
 check(scores[1] == 100, "a move the engine bars is left alone")
 st.double = true
-Screens.apply(senv, st, b, scores, {})
+Screens.apply(senv, st, b, st.player, scores, {})
 check(scores[1] == 100, "doubles left alone")
 check(Screens.useless(205, { special = true }, { physical = true }) == false, "Tickle helps if either side fits")
 check(Screens.useless(205, { special = true }, { special = true }) == true, "Tickle useless if neither")
@@ -207,12 +207,13 @@ local full = { kind = "item", item = 19, aiItemType = Heals.FULL_RESTORE }
 check(Heals.healedHp(potion, hbattle(20, 10, 100).enemy, henv.param) == 40, "Potion heals 20")
 check(Heals.healedHp(full, hbattle(20, 10, 100).enemy, henv.param) == 100, "Full Restore heals to full")
 
+local function why(battle, act) return Heals.why(henv, battle, act, battle.enemy, battle.player) end
 DMG = { P = { [89] = 60 }, E = { [33] = 30 } }
-check(Heals.why(henv, hbattle(20, 10, 100), potion) == "wasted", "Potion to 40 vs a shown 60: wasted")
-check(Heals.why(henv, hbattle(20, 10, 100), full) == nil, "Full Restore to 100 vs 60: heals")
-check(Heals.why(henv, hbattle(20, 60, 25), potion) == "finish", "faster and KOs: attacks instead")
-check(Heals.why(henv, hbattle(20, 10, 25), full) == nil, "slower: the KO doesn't come first")
-check(Heals.why(henv, hbattle(20, 10, 100), { kind = "switch", slot = 2 }) == nil, "a switch is left alone")
+check(why(hbattle(20, 10, 100), potion) == "wasted", "Potion to 40 vs a shown 60: wasted")
+check(why(hbattle(20, 10, 100), full) == nil, "Full Restore to 100 vs 60: heals")
+check(why(hbattle(20, 60, 25), potion) == "finish", "faster and KOs: attacks instead")
+check(why(hbattle(20, 10, 25), full) == nil, "slower: the KO doesn't come first")
+check(why(hbattle(20, 10, 100), { kind = "switch", slot = 2 }) == nil, "a switch is left alone")
 
 local hst = { _aiHistory = { items = { 13, 13, 0, 0 } } }
 local bag = Heals.snapshot(hst)
