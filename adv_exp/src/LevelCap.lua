@@ -6,13 +6,14 @@
 --   * 8 badges: the champion's ace, for the whole League (the owner's pick:
 --     the Elite Four is fought in a row, the margin is welcome);
 --   * after the champion (FLAG_SYS_GAME_CLEAR): no cap.
--- With two regions in one game (src/shared/Regions.lua) the badges of both
+-- With more regions in one game (src/shared/Regions.lua) the badges of all
 -- count, so the second region starts from the level the first one ended at:
 --   * up to 8 badges and no champion beaten: as above, by the leaders of the
 --     region the player is in or has badges of, whichever is higher;
---   * from there: the champion's ace, and a ninth of the way to Lv 100 more
---     for each badge past the eighth and for the first champion;
---   * after both champions: no cap.
+--   * from there: the champion's ace, and a step of the way to Lv 100 more for
+--     each badge past the eighth and for each champion but the last (nine
+--     steps with two regions, eighteen with three);
+--   * after all the champions: no cap.
 -- At the cap a battle pays no EXP (EXP stops at the cap's first point, so
 -- the game shows no "gained" line), and a Rare Candy has no effect.  EVs
 -- are still earned.  The Day-Care is left alone.
@@ -112,9 +113,10 @@ local function constants()
 end
 
 -- The 9 ace levels of the running game, or of a `region` in it (a row of
--- src/shared/Regions.lua), read once each.
+-- src/shared/Regions.lua), read once each; one read from no game says its own.
 local acesOf = {}
 function LevelCap.aces(region)
+  if region and region.aces then return region.aces end
   local key, C = constants()
   if region then key = engine("constants").gameKey(region.game) end
   if acesOf[key] then return acesOf[key] end

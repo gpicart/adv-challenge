@@ -3,6 +3,12 @@
 -- sets of badges.  This asks that mod for its regions (its
 -- src/RegionRows.lua says what a row has).  Without it there are none, and
 -- everything goes by the game being played.
+--
+-- A region of that mod may be read from no game, as Johto: its trainers are in
+-- no list of constants.  Such a one is not among the rows: `drawn()` has it,
+-- with what the mod says of it: `here()`, `badges()`, `league()`, `aces` (the
+-- levels of its eight leaders' best and its champion's) and `trainer(id)`,
+-- { boss, untouched } for one of its own.
 local Regions = {}
 Regions.__index = Regions
 
@@ -18,6 +24,30 @@ function Regions:rows()
   local exports = type(found) == "table" and found.exports
   if not exports or type(exports.regions) ~= "function" then return {} end
   return exports.regions()
+end
+
+-- The regions read from no game.
+function Regions:drawn()
+  local found = type(self.find) == "function" and self.find(Regions.MOD)
+  local exports = type(found) == "table" and found.exports
+  if not exports or type(exports.drawnRegions) ~= "function" then return {} end
+  return exports.drawnRegions()
+end
+
+-- All of them, the player's first.
+function Regions:all()
+  local out = {}
+  for i, row in ipairs(self:rows()) do out[i] = row end
+  for _, row in ipairs(self:drawn()) do table.insert(out, row.here() and 1 or #out + 1, row) end
+  return out
+end
+
+-- What is said of a trainer of a region read from no game; nil for the rest.
+function Regions:drawnTrainer(id)
+  for _, row in ipairs(self:drawn()) do
+    local trainer = row.trainer(tonumber(id))
+    if trainer then return trainer end
+  end
 end
 
 -- The region a trainer is from and their number in its game; nil and the same
