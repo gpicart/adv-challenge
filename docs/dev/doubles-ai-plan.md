@@ -104,6 +104,8 @@ Pull request 5: `tests/drivers/doubles.lua` plays whole battles on screen on HAR
 
 The simulator also found that gen1recomp stops with an error when a move at several Pokemon goes on after an ability absorbed it (Surf at a Water Absorb with another beside it). `src/SpreadAbsorb.lua` fixes it.
 
+After a report by gpicart (2026-12-27): with nobody about to fall, the scripts give nothing for a super effective move, so both targets tied and a die chose: a Bellsprout hit Aron with Mudkip beside it. `hurtsMore` in `src/DoubleChoice.lua` breaks the tie by the share of HP the attack takes. Attacks that would have hurt the other one more, before and after: 319 of 1,275 -> 121 of 1,305 in Emerald on HARD (seeds 1 to 4), 104 of 304 -> 8 of 297 in FireRed. What is left is spread moves, a Pokemon the partner is about to knock out, and a better score.
+
 ## Out of this plan
 
 - Set combos between two Pokemon.
