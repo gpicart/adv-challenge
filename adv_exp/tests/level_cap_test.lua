@@ -41,6 +41,17 @@ do
   check(over(8, 8) == 63 + math.floor(37 * 8 / 9), "16 badges and no champion")
   check(over(8, 8, true, true) == nil, "both champions: no cap")
   check(LevelCap.capOver({ { badges = 9, league = false } }) == nil, "no tables: no cap")
+
+  local JOHTO = { 9, 16, 20, 25, 30, 35, 31, 40, 50 }
+  check(LevelCap.aces({ id = "johto", aces = JOHTO }) == JOHTO, "a region read from no game says its own aces")
+  local function three(johto, kanto, hoenn, champions)
+    return LevelCap.capOver({ { badges = johto, league = champions > 0, aces = JOHTO },
+      { badges = kanto, league = champions > 1, aces = KANTO },
+      { badges = hoenn, league = champions > 2, aces = aces } })
+  end
+  check(three(0, 0, 0, 0) == 9 and three(3, 0, 0, 0) == 25 and three(8, 0, 0, 0) == 50, "three regions: Johto first")
+  check(three(8, 8, 8, 2) == 100 and three(8, 8, 8, 3) == nil, "100 before the last champion, then none")
+  check(three(8, 8, 0, 2) < 100, "two regions are not all of them")
 end
 
 -- A medium-fast table: level n needs n^3.

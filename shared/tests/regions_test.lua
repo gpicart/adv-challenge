@@ -31,10 +31,10 @@ local rows = {
   { id = "hoenn", game = "emerald", trainerClass = function(name) return emerald.trainer_classes.byName[name] end,
     ownTrainer = function(id) return id and id < MOVED and id or nil end },
 }
-local installed = true
+local installed, drawn = true, nil
 local regions = Regions.new(function(id)
   if id ~= "adv_across_the_sea" or not installed then return nil end
-  return { exports = { regions = function() return rows end } }
+  return { exports = { regions = function() return rows end, drawnRegions = drawn and function() return drawn end } }
 end)
 
 local row, own = regions:trainer(8414)
@@ -63,8 +63,20 @@ t.check(b:keepsBag(emerald.trainers.byName.TRAINER_WALLY_MAUVILLE), "Wally's bag
 t.check(b:isLeader(classIn("TRAINER_CLASS_LEADER")) and not b:isLeader(boss), "leaders by class")
 t.check(b:trainerName(8414) == "TRAINER_LEADER_BROCK", "names")
 
+-- One read from no game says who its trainers are.
+local DRAWN = { [1] = { boss = true, untouched = true }, [2] = { boss = false }, [3] = { boss = true } }
+local isThere = false
+drawn = { { id = "johto", here = function() return isThere end, trainer = function(id) return DRAWN[id - 12000] end } }
+t.check(b:isBoss(12003, 1024) and not b:untouched(12003), "a leader of it")
+t.check(not b:isBoss(12002, classIn("TRAINER_CLASS_LEADER")), "not whoever it says is not")
+t.check(b:untouched(12001) and not b:isBoss(12001, rival), "its first rival battle untouched")
+t.check(b:trainerName(12003) == false and not b:keepsBag(12003), "no name")
+t.check(#regions:rows() == 2 and regions:all()[3].id == "johto", "not among the rows, after them")
+isThere = true
+t.check(regions:all()[1].id == "johto" and regions:all()[2] == rows[1], "first when the player is there")
+
 installed = false
 row, own = regions:trainer(265)
 t.check(#regions:rows() == 0 and row == nil and own == 265, "without the mod: no regions")
-t.check(#Regions.new(nil):rows() == 0, "nor without mod.find")
+t.check(#regions:all() == 0 and #Regions.new(nil):rows() == 0, "nor without mod.find")
 t.finish()

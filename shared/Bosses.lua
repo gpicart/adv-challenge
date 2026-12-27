@@ -137,8 +137,9 @@ function Resolver:keepsBag(trainerId)
 end
 
 -- The same answers over several regions (src/shared/Regions.lua), each
--- trainer by their own region's list.  One who is from neither region is that
--- mod's own: the rival both share, of the class of Hoenn's.
+-- trainer by their own region's list, and those of a region read from no game
+-- by what that mod says of them.  One who is from none is that mod's own: the
+-- rival all share, of the class of Hoenn's.
 local Joined = {}
 Joined.__index = Joined
 Joined.RIVAL = "TRAINER_CLASS_RIVAL"
@@ -167,6 +168,8 @@ function Joined:isBoss(trainerId, classId)
     local row = trainerId
     trainerId, classId = row.id or row.trainerId, row.class or row.trainerClass
   end
+  local drawn = self.regions:drawnTrainer(trainerId)
+  if drawn then return drawn.boss == true and not drawn.untouched end
   local list, own = self:of(trainerId)
   return list:isBoss(own, classId)
 end
@@ -174,6 +177,8 @@ end
 for _, name in ipairs({ "trainerName", "untouched", "keepsBag" }) do
   Joined[name] = function(self, trainerId)
     if type(trainerId) == "table" then trainerId = trainerId.id or trainerId.trainerId end
+    local drawn = self.regions:drawnTrainer(trainerId)
+    if drawn then return drawn[name] or false end
     local list, own = self:of(trainerId)
     return list[name](list, own)
   end

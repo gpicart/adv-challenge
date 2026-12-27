@@ -35,7 +35,7 @@ return function(mod)
   local Settings = require(src .. "shared.Settings").new(require(src .. "Options"))
   local function option(key) return Settings.get(mod.save, key) end
   local regions = require(src .. "shared.Regions").new(mod.find)
-  local function capNow() return LevelCap.current(option("levelCap") == "on", regions:rows()) end
+  local function capNow() return LevelCap.current(option("levelCap") == "on", regions:all()) end
 
   -- LEVEL CAP's row says the level too.
   local function capText(key)
