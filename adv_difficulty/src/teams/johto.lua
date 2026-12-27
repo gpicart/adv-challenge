@@ -168,9 +168,10 @@ team({ "ARIANA 25" }, {
   mon("GLOOM", { "SLEEP_POWDER", "RAZOR_LEAF", "ACID", "SYNTHESIS" }),
   mon("MURKROW", { "WING_ATTACK", "PURSUIT", "ICY_WIND", "CONFUSE_RAY" }),
 })
-extras({ "ARIANA 25" }, {
-  mon("HOUNDOUR", { "EMBER", "PURSUIT", "SWIFT", "TAUNT" }, H),
-  mon("SNEASEL", { "BITE", "ICY_WIND", "AERIAL_ACE", "QUICK_ATTACK" }, H),
+-- The GRUNT beside her: the two bring three each against the player and LANCE.
+team({ "GRUNT 22" }, {
+  mon("HOUNDOUR", { "EMBER", "PURSUIT", "SWIFT", "TAUNT" }),
+  mon("SNEASEL", { "BITE", "ICY_WIND", "AERIAL_ACE", "QUICK_ATTACK" }),
   mon("WEEPINBELL", { "BULLET_SEED", "ACID", "STUN_SPORE", "WRAP" }),
 })
 
@@ -212,28 +213,18 @@ team({ "PETREL 32" }, {
   mon("KOFFING", { "SLUDGE", "SHADOW_BALL", "TOXIC", "DESTINY_BOND" }),
 })
 
--- ARIANA, RADIO TOWER (7 badges)
+-- ARIANA, RADIO TOWER (7 badges).  She and ARCHER fight together, three each.
 team({ "ARIANA 32" }, {
   mon("ARBOK", { "POISON_FANG", "DIG", "ROCK_SLIDE", "GLARE" }),
   mon("VILEPLUME", { "SLEEP_POWDER", "GIGA_DRAIN", "ACID", "MOONLIGHT" }),
   mon("MURKROW", { "DRILL_PECK", "SHADOW_BALL", "CONFUSE_RAY", "THUNDER_WAVE" }),
 })
-extras({ "ARIANA 32" }, {
-  mon("SNEASEL", { "ICE_PUNCH", "BRICK_BREAK", "SHADOW_BALL", "QUICK_ATTACK" }, H),
-  mon("HYPNO", { "CONFUSION", "FIRE_PUNCH", "ICE_PUNCH", "THUNDER_WAVE" }, H),
-  mon("VICTREEBEL", { "RAZOR_LEAF", "ACID", "STUN_SPORE", "SWORDS_DANCE" }),
-})
 
 -- ARCHER, RADIO TOWER (7 badges)
 team({ "ARCHER" }, {
   mon("GENGAR", { "SHADOW_BALL", "THUNDERPUNCH", "ICE_PUNCH", "HYPNOSIS" }),
-  mon("KOFFING", { "SLUDGE", "SHOCK_WAVE", "WILL_O_WISP", "SELFDESTRUCT" }),
+  mon("GYARADOS", { "WATERFALL", "BITE", "STRENGTH", "THUNDER_WAVE" }),
   mon("HOUNDOOM", { "EMBER", "BITE", "SHADOW_BALL", "WILL_O_WISP" }),
-})
-extras({ "ARCHER" }, {
-  mon("PUPITAR", { "ROCK_SLIDE", "DIG", "BRICK_BREAK", "DRAGON_DANCE" }, H),
-  mon("GYARADOS", { "WATERFALL", "BITE", "STRENGTH", "THUNDER_WAVE" }, H),
-  mon("PORYGON2", { "PSYBEAM", "SHADOW_BALL", "THUNDER_WAVE", "RECOVER" }, H),
 })
 
 -- SILVER, VICTORY ROAD (8 badges)
