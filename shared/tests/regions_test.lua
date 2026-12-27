@@ -31,10 +31,11 @@ local rows = {
   { id = "hoenn", game = "emerald", trainerClass = function(name) return emerald.trainer_classes.byName[name] end,
     ownTrainer = function(id) return id and id < MOVED and id or nil end },
 }
-local installed, drawn = true, nil
+local installed, drawn, badges = true, nil, nil
 local regions = Regions.new(function(id)
   if id ~= "adv_across_the_sea" or not installed then return nil end
-  return { exports = { regions = function() return rows end, drawnRegions = drawn and function() return drawn end } }
+  return { exports = { badges = badges, regions = function() return rows end,
+    drawnRegions = drawn and function() return drawn end } }
 end)
 
 local row, own = regions:trainer(8414)
@@ -76,7 +77,12 @@ t.check(#regions:rows() == 2 and regions:all()[3].id == "johto", "not among the 
 isThere = true
 t.check(regions:all()[1].id == "johto" and regions:all()[2] == rows[1], "first when the player is there")
 
+t.check(regions:badgeCount() == nil, "a version that does not count the badges")
+badges = { count = function() return 11 end }
+t.check(regions:badgeCount() == 11, "the badges of every region")
+
 installed = false
+t.check(regions:badgeCount() == nil, "none without the mod")
 row, own = regions:trainer(265)
 t.check(#regions:rows() == 0 and row == nil and own == 265, "without the mod: no regions")
 t.check(#regions:all() == 0 and #Regions.new(nil):rows() == 0, "nor without mod.find")

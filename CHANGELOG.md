@@ -3,6 +3,8 @@
 ## Unreleased
 
 - With A Tale Across the Sea, Johto's eight gym leaders have teams of their own on HARD and ULTRA, as those of Hoenn and Kanto: six Pokemon on ULTRA, and on HARD more as the badges grow (Falkner three, Bugsy and Whitney four, the others six). On ULTRA Falkner had two. Bugsy has Butterfree and Beedrill in place of Metapod and Kakuna, and Jasmine Magneton and Skarmory in place of her two Magnemite. With LEVEL SCALING on, Johto's bosses reached late also evolve and have moves for their level.
+- In Johto, SILVER, TEAM ROCKET's EXECUTIVES, the Elite Four and LANCE have teams of their own on HARD and ULTRA too: six Pokemon on ULTRA, and on HARD four for SILVER in Azalea and five or six for the rest. PETREL, who plays GIOVANNI in the Radio Tower, opens with PERSIAN and NIDOKING; BRUNO has STEELIX in place of ONIX, KOGA TENTACRUEL in place of ARIADOS, and LANCE KINGDRA in place of one of his three DRAGONITE. SILVER's first battle stays the game's.
+- With A Tale Across the Sea, what trainers hold on HARD and ULTRA goes by the badges of every region, as the clerk who sells you those items. With its REGION LOCK on it went by the badges of that region alone: with three badges of Kanto you could buy a Life Orb, and Roxanne had one berry. Their EVs still go by the region's badges there.
 
 ## 1.1.0 (2026-12-27)
 

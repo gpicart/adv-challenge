@@ -104,6 +104,7 @@ local function setsAndItems(party, ctx, seed)
       mon.moves, mon.moveIds = Sets.build(mon, env), nil
     end
   end
+  env.badges = ctx.data.itemBadges()
   OrdinaryItems.give(party, env)
 end
 

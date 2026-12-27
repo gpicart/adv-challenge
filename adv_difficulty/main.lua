@@ -138,7 +138,12 @@ local function addGameLookups(app)
   app.regions = m.Regions.new(app.mod.find)
   app.bosses = m.Bosses.finder(app.regions)
   function app.gameData()
-    if not data and app.optionRows then data = m.GameData.new(m.SplitMod.new(app.mod.find)) end
+    if not data and app.optionRows then
+      data = m.GameData.new(m.SplitMod.new(app.mod.find))
+      -- What the teams hold goes by the badges of every region, as the clerk of
+      -- Advance Items; with REGION LOCK on, badges() has only those of one.
+      function data.itemBadges() return app.regions:badgeCount() or data.badges() end
+    end
     return data
   end
   addZones(app)
@@ -164,7 +169,8 @@ local function addRegion(ctx, app, foe)
   if region then
     ctx.game, ctx.romId = region.game, romId
   else
-    ctx.game, ctx.romId, ctx.anyDex = drawn.region, rom and rom.name, true
+    ctx.game, ctx.anyDex = drawn.region, true
+    ctx.romId = rom and app.m.Teams.keyOf(drawn.region, rom.name, rom.party)
   end
   ctx.late = app.m.Late.is(foe.party, rom and rom.party)
 end

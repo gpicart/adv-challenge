@@ -51,6 +51,14 @@ function Regions:drawnTrainer(id)
   end
 end
 
+-- How many badges the player has, of every region: that mod's own count, which
+-- is not less while REGION LOCK is on.  nil without the mod.
+function Regions:badgeCount()
+  local found = type(self.find) == "function" and self.find(Regions.MOD)
+  local badges = type(found) == "table" and found.exports and found.exports.badges
+  return badges and badges.count() or nil
+end
+
 -- The region a trainer is from and their number in its game; nil and the same
 -- number without the mod.
 function Regions:trainer(id)

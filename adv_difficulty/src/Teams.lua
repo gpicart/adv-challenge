@@ -13,6 +13,9 @@
 -- rule.  A row marked `hard = true` in a boss's `extras` joins on HARD
 -- too; the other extras only on ULTRA, up to six.
 --
+-- `oneOf = { row, ... }` in a team's row: the one of the species that the game
+-- has in that slot, or of what it evolves from; the row itself for any other.
+--
 -- `better = { SEISMIC_TOSS = "SURF" }` in a row: the second move in place of
 -- the first where the Pokemon can learn it (Advance Moves teaches more).
 --
@@ -62,6 +65,16 @@ function Teams.of(gameId, trainerId) return rowsOf("teams", gameId, trainerId) e
 function Teams.extrasOf(gameId, trainerId) return rowsOf("extras", gameId, trainerId) end
 function Teams.swapsOf(gameId, trainerId) return rowsOf("swaps", gameId, trainerId) end
 
+-- What a trainer who goes by name is called in a table: with the level of the
+-- best of `party`, the game's own, when the table has them that way, as who
+-- is fought more than once ("SILVER 16"); if not, the name.
+function Teams.keyOf(gameId, name, party)
+  local best = 0
+  for _, mon in ipairs(party or {}) do best = math.max(best, tonumber(mon.level) or 0) end
+  local key = tostring(name) .. " " .. best
+  return (Teams.of(gameId, key) or Teams.extrasOf(gameId, key)) and key or name
+end
+
 -- Is `species` the same as `wanted` or an evolution of it?
 -- `evolutions(name)` lists the species names it evolves into.
 local function evolvedFrom(evolutions, wanted, species, depth)
@@ -83,6 +96,14 @@ local function build(env, row, species, level, template)
   return mon
 end
 
+-- The row for a slot: of a `oneOf`, that of the species which is there.
+local function rowFor(row, mon, env)
+  for _, one in ipairs(mon and row.oneOf or {}) do
+    if evolvedFrom(env.evolutions, one.species, mon.species) then return one end
+  end
+  return row
+end
+
 -- Replaces the team (in place) with its written rows.
 --   env.game                the game's id ("emerald", "firered"...)
 --   env.evolutions(name)    species names a species evolves into
@@ -93,8 +114,9 @@ function Teams.apply(trainerId, party, env)
   if not rows or type(party) ~= "table" or #party == 0 then return 0 end
   local template = party[1]
   local lastLevel = tonumber(template.level) or 5
-  for i, row in ipairs(rows) do
+  for i, written in ipairs(rows) do
     local mon = party[i]
+    local row = rowFor(written, mon, env)
     local level = mon and tonumber(mon.level) or lastLevel
     lastLevel = level
     local species = row.species
