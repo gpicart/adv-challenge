@@ -86,10 +86,12 @@ extras({270}, {
   mon("SWELLOW", { "AERIAL_ACE", "QUICK_ATTACK", "FACADE", "STEEL_WING" }, { ability = "GUTS", hard = true }),
 })
 
--- TATE & LIZA (6 badges, double battle)
+-- TATE & LIZA (6 badges, double battle): Claydol's Earthquake beside partners
+-- that float or fly.  Chimecho floats, and Icy Wind slows both in front
+-- (gpicart approved it, 2026-12-27).
 extras({271}, {
   mon("MEDICHAM", { "HI_JUMP_KICK", "FAKE_OUT", "ROCK_SLIDE", "SHADOW_BALL" }, H),
-  mon("GRUMPIG", { "PSYBEAM", "SHADOW_BALL", "CONFUSE_RAY", "CALM_MIND" }, H),
+  mon("CHIMECHO", { "HYPNOSIS", "ICY_WIND", "SHOCK_WAVE", "CONFUSION" }, H),
 })
 
 -- JUAN (7 badges)
@@ -283,7 +285,7 @@ extras({790}, {
   mon("SWELLOW", { "AERIAL_ACE", "FACADE", "STEEL_WING", "QUICK_ATTACK" }, { ability = "GUTS", hard = true }),
 })
 extras({794}, {
-  mon("GRUMPIG", { "PSYCHIC", "SHADOW_BALL", "CALM_MIND", "CONFUSE_RAY" }, H),
+  mon("CHIMECHO", { "HYPNOSIS", "PSYCHIC", "ICY_WIND", "SHOCK_WAVE" }, H),
 })
 extras({798, 799}, {
   mon("STARMIE", { "SURF", "PSYCHIC", "THUNDERBOLT", "RECOVER" }, H),
@@ -367,12 +369,15 @@ swap({790}, {  -- Winona
 swap({791}, {  -- Winona
   { "HOOTHOOT", mon("NOCTOWL", { "PSYCHIC", "AERIAL_ACE", "SHADOW_BALL", "FEATHERDANCE" }) },
 })
-swap({794, 796}, {  -- Tate&Liza
+swap({794}, {  -- Tate&Liza
   { "SLOWPOKE", mon("SLOWBRO", { "SURF", "PSYCHIC", "THUNDER_WAVE", "CALM_MIND" }) },
 })
-swap({795}, {  -- Tate&Liza
-  { "DROWZEE", mon("HYPNO", { "HYPNOSIS", "PSYCHIC", "DREAM_EATER", "CALM_MIND" }) },
+swap({795, 796}, {  -- Tate&Liza: 795 has Drowzee, 796 Hypno
+  { "DROWZEE", mon("CHIMECHO", { "HYPNOSIS", "PSYCHIC", "ICY_WIND", "SHOCK_WAVE" }) },
   { "SLOWPOKE", mon("SLOWBRO", { "SURF", "PSYCHIC", "THUNDER_WAVE", "CALM_MIND" }) },
+})
+swap({797}, {  -- Tate&Liza
+  { "HYPNO", mon("CHIMECHO", { "HYPNOSIS", "PSYCHIC", "ICY_WIND", "SHOCK_WAVE" }) },
 })
 swap({798}, {  -- Juan
   { "POLIWAG", mon("POLITOED", { "SURF", "HYPNOSIS", "ICE_BEAM", "RAIN_DANCE" }) },
