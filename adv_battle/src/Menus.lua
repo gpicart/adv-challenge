@@ -10,7 +10,8 @@ Menus.__index = Menus
 
 local OURS = { menu = true, moves = true, target = true }
 
--- `parts`: BattleUi, Chrome, actions (ActionMenu), moves (MoveMenu),
+-- `parts`: BattleUi, Chrome, actions (ActionMenu), moves (MoveMenu), marks
+-- (MoveMarks, which the game's own window has too with the HUD off),
 -- isPicking(), isOn().
 function Menus.new(parts) return setmetatable(parts, Menus) end
 
@@ -32,7 +33,8 @@ function Menus:installPanel()
   end
   Ui.drawMenuFrames = function(...)
     if self.isOn() and Ui._st then return self:drawMenu() end
-    return ownFrames(...)
+    ownFrames(...)
+    if Ui._st and (Ui._mode == "moves" or Ui._mode == "target") then self.marks:drawPlain(Ui._st) end
   end
 end
 

@@ -34,17 +34,22 @@ Ui.draw = function()
   Ui.drawMenuFrames()
   if broken then error("broken", 0) end
 end
+local plain = 0
+local marks = { drawPlain = function() plain = plain + 1 end }
 local menu = { draw = function() drawn = drawn + 1 end }
-Menus.new({ BattleUi = Ui, Chrome = { drawPanel = function() end }, actions = menu, moves = menu,
+Menus.new({ BattleUi = Ui, Chrome = { drawPanel = function() end }, actions = menu, moves = menu, marks = marks,
   isPicking = function() return false end, isOn = function() return on end }):install()
 Ui.draw()
-t.check(seen == "none" and Ui._mode == "moves" and drawn == 1, "ours in its place")
+t.check(seen == "none" and Ui._mode == "moves" and drawn == 1 and plain == 0, "ours in its place")
 broken = true
 local ok, why = pcall(Ui.draw)
 t.check(not ok and why == "broken" and Ui._mode == "moves", "an error goes up, and the mode is back")
 broken, on = false, false
 Ui.draw()
-t.check(seen == "moves" and drawn == 2, "OFF: the engine's own")
+t.check(seen == "moves" and drawn == 2 and plain == 1, "OFF: the engine's own, with the marks of the moves")
+Ui._mode = "menu"
+Ui.draw()
+t.check(plain == 1, "and none on the menu with FIGHT")
 on, Ui._mode = true, "none"
 Ui.draw()
 t.check(drawn == 2, "a message: no menu")

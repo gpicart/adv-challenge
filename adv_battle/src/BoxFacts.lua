@@ -31,7 +31,7 @@ function BoxFacts:gender(mon)
 end
 
 -- The Pokemon Tower's ghost says nothing but GHOST until it is unveiled.
-local function isVeiled(state, id, present)
+function BoxFacts.isVeiled(state, id, present)
   return id == 1 and state.ghostBattle and not state.ghostUnveiled and not (present and present.ghostUnveiled)
 end
 
@@ -54,7 +54,7 @@ end
 function BoxFacts:of(state, id, battler)
   local engine, mon = self.engine, battler.mon or {}
   local present = engine.Anim.present(id)
-  local veiled = isVeiled(state, id, present)
+  local veiled = BoxFacts.isVeiled(state, id, present)
   local _, hp, max = engine.Anim.displayHpRatio(id, battler)
   local up, down = BoxFacts.stages(battler)
   return {
