@@ -10,6 +10,10 @@
 - With A Tale Across the Sea, ARIANA and her GRUNT (beside LANCE and you) and ARCHER and ARIANA fight two at a time in Johto, with three each on HARD and ULTRA, out of the teams they had.
 - On HARD and ULTRA the bosses use the new items of Advance Items, when its version has them: Flame Orb for one with Guts, Air Balloon or a Berry against the type that hits them four times harder, Big Root, Wide Lens, weather rocks, Light Clay, Power Herb and Weakness Policy. They hold different things more often; they are about as hard as before.
 
+## 1.1.1 (2026-12-27)
+
+- With Vivid Worlds and WILD SCALING on, the wild Pokemon on the map are raised when they appear, so the one you see is the one you fight. They were raised as the battle started: you touched a Zubat and a Golbat came out.
+
 ## 1.1.0 (2026-12-27)
 
 - Advance Battle has critical captures, with a CRITICAL CATCH option, on by default. The more species you have caught, the likelier one is; it always catches, the ball flies with a golden trail and wiggles in the air, and it shakes only once. CATCH CHANCE counts it.

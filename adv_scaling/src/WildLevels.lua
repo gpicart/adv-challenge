@@ -10,6 +10,9 @@
 -- every kind of roll, where the `encounter.*` hooks would need one each
 -- (and Rock Smash and the scripted battles have none).
 --
+-- The ones Vivid Worlds shows on the map are raised when they appear, and
+-- left as they are here (src/SeenWild.lua).
+--
 -- The engine hands the encounter as { species = <number>, level, item };
 -- the slot it came from is found back in the map's encounter table
 -- (Scaling.findSlot): its area's highest level and whether it is rare.
@@ -32,10 +35,10 @@ local function leftAlone(encounter, opts)
   return false
 end
 
--- The map the player stands on, and its encounter table.
-local function currentMap()
+-- The map the player stands on (or `mapId`), and its encounter table.
+local function currentMap(mapId)
   local session = engine("runtime").getSession()
-  local mapId = session and session.map
+  mapId = mapId or session and session.map
   if not mapId then
     local Map = package.loaded["src.core.game3.map"]
     mapId = Map and Map.current
@@ -44,10 +47,22 @@ local function currentMap()
   return mapId, ok and areas or nil
 end
 
+-- The table its slot is looked for in: the map's own or, for a guest of
+-- Advance Wild's, the guests' (`fields`: the lists of slots by area).
+local function tableOf(Scaling, areas, fields, species, level)
+  if not fields or Scaling.findSlot(areas, species, level) then return areas end
+  local guests = {}
+  for area, slots in pairs(fields) do guests[area] = { slots = slots } end
+  return guests
+end
+
 -- Raise an encounter (changed in place).
 --   opts.on          WILD SCALING
 --   opts.scaleFrom   SCALE FROM
 --   opts.Scaling, opts.TrainerLevels, opts.data
+--   opts.mapId, opts.guestsOf   for one that appears on the map: where, and
+--                    the guests' slots of a map's table (in a battle Advance
+--                    Wild puts them in the table itself)
 -- Returns true when it was raised.
 function WildLevels.apply(encounter, battleOpts, opts)
   if not opts.on or type(encounter) ~= "table" or leftAlone(encounter, battleOpts) then return false end
@@ -55,10 +70,10 @@ function WildLevels.apply(encounter, battleOpts, opts)
   local level = tonumber(encounter.level)
   if not (species and level) then return false end
   local Scaling = opts.Scaling
-  local mapId, areas = currentMap()
+  local mapId, areas = currentMap(opts.mapId)
   local roll = { species = species, level = level, personality = encounter.personality }
   local raised = Scaling.raiseWild(roll, {
-    areas = areas,
+    areas = tableOf(Scaling, areas, areas and opts.guestsOf and opts.guestsOf(areas), species, level),
     scripted = (battleOpts and (battleOpts.wildScripted or battleOpts.legendary))
       or encounter.wildScripted or encounter.legendary or encounter.specialWild,
     reference = opts.TrainerLevels.reference(opts.scaleFrom, Scaling),
@@ -81,12 +96,14 @@ function WildLevels.apply(encounter, battleOpts, opts)
 end
 
 -- Wraps BattleBridge.startWild once.  `options()` answers the opts of
--- WildLevels.apply for the battle being started.
-function WildLevels.install(BattleBridge, options)
+-- WildLevels.apply for the battle being started; `raised(battleOpts)`,
+-- whether its Pokemon was raised on the map.
+function WildLevels.install(BattleBridge, options, raised)
   if type(BattleBridge) ~= "table" or type(BattleBridge.startWild) ~= "function" then return false end
   local original = BattleBridge._advScalingStartWild or BattleBridge.startWild
   BattleBridge._advScalingStartWild = original
   BattleBridge.startWild = function(mod, game, encounter, battleOpts, ...)
+    if raised(battleOpts) then return original(mod, game, encounter, battleOpts, ...) end
     local ok, err = pcall(WildLevels.apply, encounter, battleOpts, options())
     if not ok then print("[adv_scaling] wild level left as rolled: " .. tostring(err)) end
     return original(mod, game, encounter, battleOpts, ...)
