@@ -29,7 +29,13 @@ Advance Challenge is a pack of three mods. You can also install them one by one.
 
 ## Also here: Advance Battle
 
-[Advance Battle](https://github.com/gpicart/adv-challenge/blob/main/adv_battle/README.md) is a separate mod, not a part of the pack: a new battle screen, SELECT to throw the last ball you used, and that ball's chance to catch. It does not change the difficulty. Download `adv_battle-<version>.zip` from the same Release.
+[Advance Battle](https://github.com/gpicart/adv-challenge/blob/main/adv_battle/README.md) is a separate mod, not a part of the pack. It works with or without the rest.
+
+- A new battle screen, with each move in its type's colour and its PP in sight.
+- SELECT throws the last ball you used, and you see its chance to catch before you throw it.
+- Critical captures, as in the later games. The more species you have caught, the likelier they are. This is the only part that changes a rule: it makes catching a little easier, and you can turn it off.
+
+Download `adv_battle-<version>.zip` from the same Release.
 
 ## Installing
 
