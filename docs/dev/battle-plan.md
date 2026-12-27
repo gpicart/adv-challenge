@@ -119,40 +119,39 @@ Everything is drawn pixel by pixel on the game's 240x160 screen; no new image fi
 
 ## Effectiveness (added 2026-12-27)
 
-How a move fares against the foe, before it is used. Status: proposed; asked for by gpicart, the look waits for their pick (B below is the one recommended). No code until then.
+How a move fares against the foe, before it is used. Status: proposed; asked for by gpicart, who wants the marks on the moves and no tag under the foe. No code until the new pictures are approved.
 
 ### The rule
 
 - One more row on the ADVANCE BATTLE page: EFFECTIVENESS, OFF / KNOWN / ALWAYS, KNOWN by default. It works with BATTLE HUD on or off.
 - KNOWN: only against a species you have caught, or of which one has fainted in front of you in this save. The Pokedex tells the first; the second is a list of the mod's own in the save, so in a save from before it starts empty.
-- Against a species not known yet, a "Not known yet" tag. Without it, nothing on the screen could mean either "normal damage" or "not known".
-- Super effective, not very effective, no effect. Normal damage and status moves have no tag. x4 and x1/4 have a double arrow and the same words.
+- Against a species not known yet, a question mark. Without it, nothing on the move could mean either "normal damage" or "not known".
+- Super effective, not very effective, no effect. Normal damage and status moves have no mark. x4 and x1/4 have a double arrow.
 
 ### What counts
 
 - The types as the battle has them now (Color Change, Conversion, Transform, Foresight) and the table the engine is using, so Fairy and any other mod's types count.
-- Weather Ball by the weather. Hidden Power has no tag: the game calls it NORMAL, and a tag would tell its real type. Future Sight and Doom Desire have none, for they have no type.
-- Fixed damage (Sonic Boom, Seismic Toss, Super Fang...), Counter, Mirror Coat and the one-hit knock-outs only say "No effect".
+- Weather Ball by the weather. Hidden Power has no mark: the game calls it NORMAL, and a mark would tell its real type. Future Sight and Doom Desire have none, for they have no type.
+- Fixed damage (Sonic Boom, Seismic Toss, Super Fang...), Counter, Mirror Coat and the one-hit knock-outs only have the cross.
 - Abilities are not given away: Earthquake at a Levitate goes by the types until the battle names that Pokemon's ability. From then on, in that battle, Levitate, Wonder Guard, Water Absorb, Volt Absorb, Flash Fire and Lightning Rod count.
 - An Air Balloon counts from the start: it is said as its holder comes in.
 - Nothing against the Pokemon Tower's ghosts until they are unveiled.
 
 ### What it looks like
 
-- Single battles: a tag with the words under the foe's box, for the move under the cursor, and a small mark on the corner of each of the four moves: an arrow up on green, down on red, a cross on grey. The shapes tell them apart without the colours.
-- Double battles: a mark beside each foe's box, for the move under the cursor, so a move that hits both shows both. While a target is chosen, the card says its name and the words.
-- BATTLE HUD off: the same tag and marks beside the game's own boxes; its windows are not touched.
-- The other look, A: a band in the move's card. It is 71 pixels wide and "Not very effective" takes 89, so the words go shortened, and there is no room for it with BATTLE HUD off.
+- A small mark on the corner of each of the four moves: an arrow up on green, down on red, a cross on grey. The shapes tell them apart without the colours.
+- Double battles: a move that hits both foes has two marks, in the order they stand on the screen, with a dash for normal damage. The others have theirs while the target is chosen, for the foe pointed at; the card then says that foe's name and the words ("Super effective").
+- BATTLE HUD off: the same marks, without a plate, after each name in the game's own window. In double battles only while the target is chosen: there is no room for two.
 
 ### Where it goes in
 
 - `Matchup.lua` (pure): move, foe's types, ability if known, weather: the answer.
 - `KnownFoes.lua`: the Pokedex, the save's list (event `battle.fainted`), the abilities named in this battle (the `defAbility` of the adapter's `sayText`).
-- `MatchupTags.lua`: tag, marks and the target's card. Drawn from `MoveMenu` with the HUD on and after `Ui.drawMenuFrames` with it off.
+- `MatchupMarks.lua`: the marks and the target's card. Drawn from `MoveMenu` with the HUD on and after `Ui.drawMenuFrames` with it off.
 
 ### Checks
 
 - Unit tests: each multiplier, fixed damage, Hidden Power, Weather Ball, Foresight, a type of another mod, an ability before and after it is named, the three values of the option.
-- Driver on the five games: single, double, target, unknown and then known after it faints, BATTLE HUD off, each value; the tag against what the battle then says. Then with every Advance mod, and on Emerald with A Tale Across the Sea.
+- Driver on the five games: single, double, target, unknown and then known after it faints, BATTLE HUD off, each value; the mark against what the battle then says. Then with every Advance mod, and on Emerald with A Tale Across the Sea.
 
 One pull request.
