@@ -182,5 +182,15 @@ for _, mon in ipairs(party) do
   if mon.personality == nil then check(false, "every Pokemon has a personality") end
 end
 
+-- Rows with a better move for a Pokemon that can learn it.
+local function better(can)
+  local mon = { species = "PIKACHU", level = 18, moves = { "SHOCK_WAVE", "SEISMIC_TOSS" },
+    adv_row = { better = { SEISMIC_TOSS = "SURF" } } }
+  Teams.better({ mon, { species = "RAICHU", moves = { "DIG" }, adv_row = {} } },
+    { canKnow = function() return can end })
+  return table.concat(mon.moves, " ")
+end
+check(better(true) == "SHOCK_WAVE SURF" and better(false) == "SHOCK_WAVE SEISMIC_TOSS", "the better move, if it can")
+
 print(("%d/%d checks passed"):format(checks - failures, checks))
 os.exit(failures == 0 and 0 or 1)

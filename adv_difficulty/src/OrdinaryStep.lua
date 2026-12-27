@@ -14,6 +14,7 @@
 --   ctx.difficulty, ctx.data (src/shared/GameData.lua's), ctx.isBoss(id, classId),
 --   ctx.untouched(id), ctx.zones (src/Zones.lua's), ctx.seed(classId, id),
 --   ctx.national (is TRAINER DEX on NATIONAL?)
+local Side = require((...):gsub("OrdinaryStep$", "Side"))
 local Difficulty = require((...):gsub("OrdinaryStep$", "Difficulty"))
 local Extras = require((...):gsub("OrdinaryStep$", "Extras"))
 local FoeParty = require((...):gsub("OrdinaryStep$", "shared.FoeParty"))
@@ -111,7 +112,7 @@ local function train(party, ctx)
   local share = Difficulty.ordinaryShare(ctx.difficulty, data.badges())
   for _, mon in ipairs(party) do
     local base = data.base(mon.species)
-    local side = Difficulty.side(data.moves(mon), base, data.categoryOf)
+    local side = Side.of(mon, data)
     local full, first = Difficulty.fullSpread(base, side)
     mon.evs = Difficulty.atShare(full, share, first)
   end

@@ -13,6 +13,9 @@
 -- rule.  A row marked `hard = true` in a boss's `extras` joins on HARD
 -- too; the other extras only on ULTRA, up to six.
 --
+-- `better = { SEISMIC_TOSS = "SURF" }` in a row: the second move in place of
+-- the first where the Pokemon can learn it (Advance Moves teaches more).
+--
 -- The level is the ROM's: a written row takes its slot's level, an extra
 -- the team's lowest.  LEVEL SCALING raises (and evolves) the written team
 -- after, like any other.  A Pokemon that already evolved from the row's
@@ -169,6 +172,19 @@ function Teams.swap(trainerId, party, env)
     end
   end
   return count
+end
+
+-- Puts each row's `better` moves in (in place).
+--   env.canKnow(species, level, move)
+function Teams.better(party, env)
+  for _, mon in ipairs(party) do
+    local better, moves = mon.adv_row and mon.adv_row.better, {}
+    for i, move in ipairs(better and mon.moves or {}) do
+      local wanted = better[move]
+      moves[i] = wanted and env.canKnow(mon.species, mon.level, wanted) and wanted or move
+    end
+    if #moves > 0 then mon.moves, mon.moveIds = moves, nil end
+  end
 end
 
 return Teams

@@ -25,13 +25,8 @@ check(D.share("hard", 2) == 2, "Hard: two thirds with 2")
 check(D.share("hard", 3) == 3 and D.share("hard", 8) == 3, "Hard: all from 3")
 check(D.share("ultra", 0) == 3, "Ultra: all from the first boss")
 
--- The side: the moves vote, a tie to the higher base.
 local cat = { EARTHQUAKE = "physical", SURF = "special", ICE_BEAM = "special", PROTECT = "status" }
 local function categoryOf(m) return cat[m] end
-check(D.side({ "EARTHQUAKE", "SURF", "ICE_BEAM" }, {}, categoryOf) == "spa", "two special moves win")
-check(D.side({ "EARTHQUAKE", "PROTECT" }, { spa = 100 }, categoryOf) == "atk", "one physical move wins")
-check(D.side({ "PROTECT" }, { atk = 50, spa = 90 }, categoryOf) == "spa", "no damaging move: higher base")
-check(D.side(nil, { atk = 90, spa = 90 }, categoryOf) == "atk", "tie: Attack")
 
 -- The full spread.
 local swampert = { hp = 100, atk = 110, def = 90, spe = 60, spa = 85, spd = 90 }

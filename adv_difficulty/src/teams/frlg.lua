@@ -36,15 +36,17 @@ extras({415}, {
   mon("HORSEA", { "WATER_PULSE", "BUBBLE", "SMOKESCREEN", "DRAGONBREATH" }),
 })
 
--- LT. SURGE (2 badges)
+-- LT. SURGE (2 badges): something for the Ground types his attacks do not
+-- touch (gpicart, 2026-12-27).
 team({416}, {
   mon("VOLTORB", { "SHOCK_WAVE", "SPARK", "SCREECH", "THUNDER_WAVE" }),
-  mon("PIKACHU", { "SHOCK_WAVE", "QUICK_ATTACK", "THUNDER_WAVE", "ENCORE" }),
-  mon("RAICHU", { "SHOCK_WAVE", "QUICK_ATTACK", "THUNDER_WAVE", "DOUBLE_TEAM" }, SITRUS),
+  mon("PIKACHU", { "SHOCK_WAVE", "SEISMIC_TOSS", "THUNDER_WAVE", "QUICK_ATTACK" },
+    { better = { SEISMIC_TOSS = "SURF" } }),
+  mon("RAICHU", { "THUNDERBOLT", "DIG", "THUNDER_WAVE", "QUICK_ATTACK" }, SITRUS),
 })
 extras({416}, {
   mon("MAGNEMITE", { "SHOCK_WAVE", "THUNDER_WAVE", "SUPERSONIC", "TACKLE" }, H),
-  mon("ELECTABUZZ", { "SHOCK_WAVE", "QUICK_ATTACK", "KARATE_CHOP", "THUNDER_WAVE" }, H),
+  mon("ELECTABUZZ", { "SHOCK_WAVE", "ICE_PUNCH", "THUNDER_WAVE", "BRICK_BREAK" }, H),
   mon("JOLTEON", { "SHOCK_WAVE", "THUNDER_WAVE", "SAND_ATTACK", "CHARM" }),
 })
 

@@ -6,6 +6,8 @@
 - On HARD and ULTRA, the rival's Bulbasaur on Route 22 (FireRed and LeafGreen) has Vine Whip in place of Magical Leaf. With TRAINER DEX on NATIONAL his starter has the same moves there as on REGIONAL.
 - With A Tale Across the Sea, Johto counts too: its leaders, its League, SILVER and TEAM ROCKET's EXECUTIVES are bosses, SILVER's first battle is never touched, and LEVEL CAP goes by its leaders and by the badges of the three regions.
 - Trainers no longer see the item you use before they choose. The game's own trainers choose as the turn opens; gen1recomp asks them after your medicine or X item has worked, so one could put a Pokemon you had just woken back to sleep in the same turn. Fixed at every TRAINER AI level and in double battles.
+- On HARD and ULTRA a Pokemon is trained for its hardest move. Those with one strong move and two weak ones of the other kind were trained for the weak ones: Lt. Surge's Electabuzz had its EVs in Attack and a nature that lowered its Shock Wave, and Flannery's Torkoal its Overheat.
+- On HARD and ULTRA Lt. Surge has something for Ground types: Raichu has Thunderbolt and Dig, Pikachu Surf, and Electabuzz Ice Punch and Brick Break. Without Advance Moves Pikachu cannot learn Surf, and has Seismic Toss.
 
 ## 1.1.0 (2026-12-26)
 

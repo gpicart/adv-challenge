@@ -13,7 +13,7 @@
 --
 -- The spread is always legal (Gen 3's own rule): 510 in all, 252 a stat,
 -- never 252 in all six.  Without a written spread a Pokemon gets 252 in the
--- side it attacks with, 252 in Speed when it is fast or in HP when it is
+-- side it attacks with (src/Side.lua), 252 in Speed when it is fast or in HP when it is
 -- not, and the six left over; a slow wall with little attack gets HP and
 -- its better defence.
 --
@@ -29,6 +29,7 @@
 -- Nothing is stored: every number is worked out when the team is built,
 -- so the option can change in the middle of a game.
 local Personality = require((...):gsub("Difficulty$", "shared.Personality"))
+local Side = require((...):gsub("Difficulty$", "Side"))
 
 local Difficulty = {}
 
@@ -84,24 +85,6 @@ Difficulty.STATS = { "hp", "atk", "def", "spe", "spa", "spd" }
 Difficulty.FAST = 80
 -- A wall: its better attack below this, its better defence at least WALL_DEFENCE.
 Difficulty.WALL_ATTACK, Difficulty.WALL_DEFENCE = 70, 90
-
--- The side a Pokemon attacks with: "atk" or "spa".  Its damaging moves vote
--- by category (`categoryOf(move)` answers "physical", "special" or
--- "status", or nil for a move it does not know); a tie, or no damaging
--- move, goes to the higher base stat.
-function Difficulty.side(moves, base, categoryOf)
-  local physical, special = 0, 0
-  for _, move in ipairs(moves or {}) do
-    local cat = categoryOf and categoryOf(move)
-    if cat == "physical" then physical = physical + 1
-    elseif cat == "special" then special = special + 1 end
-  end
-  if physical > special then return "atk" end
-  if special > physical then return "spa" end
-  base = base or {}
-  if (base.spa or 0) > (base.atk or 0) then return "spa" end
-  return "atk"
-end
 
 -- The full spread for one Pokemon (six keys, 510 in all) and its stats in
 -- the order they keep their EVs, the biggest first.
@@ -261,7 +244,8 @@ end
 --   env.difficulty, env.badges
 --   env.base(species)          its base stats (hp, atk, def, spe, spa, spd)
 --   env.moves(mon)             its move list as the battle will have it
---   env.categoryOf(move)       "physical", "special", "status" or nil
+--   env.categoryOf(move), env.moveType(move), env.types(species)
+--                              what src/Side.lua reads
 --   env.shiny(mon, p)          optional: would personality p be shiny?
 --   env.random32()             optional: a personality for a row with none
 --   env.abilitySlot(mon)       optional: 0 or 1, the written ability's slot
@@ -275,7 +259,7 @@ function Difficulty.trainTeam(party, env)
   for _, mon in ipairs(party) do
     if type(mon) == "table" and not mon.isEgg then
       local base = env.base(mon.species) or {}
-      local side = Difficulty.side(env.moves(mon), base, env.categoryOf)
+      local side = Side.of(mon, env)
       local row = type(mon.adv_row) == "table" and mon.adv_row or {}
       local full, first
       if type(row.evs) == "table" then
