@@ -145,7 +145,10 @@ return function(game)
     local function homeOf(id)
       local region, own = regions:trainer(id)
       local drawn = not region and regions:drawnTrainer(id)
-      if drawn then return drawn.region, Trainers.get(id).name end
+      if drawn then
+        local t = Trainers.get(id)
+        return drawn.region, Teams.keyOf(drawn.region, t.name, t.party)
+      end
       return region and region.game or VERSION, own
     end
 
@@ -353,10 +356,12 @@ return function(game)
     for id, list in pairs(tdata.teams) do
       local t = Trainers.get(id)
       for slot, row in ipairs(list) do
-        rows = rows + 1
         local level = t and t.party[math.min(slot, #t.party)] and t.party[math.min(slot, #t.party)].level or 100
-        for _, p in ipairs(Legal.problems(newMoves(row, (romTeams[id] or {})[slot]), level, data)) do
-          illegal[#illegal + 1] = id .. ": " .. p
+        for _, one in ipairs(row.oneOf or { row }) do
+          rows = rows + 1
+          for _, p in ipairs(Legal.problems(newMoves(one, (romTeams[id] or {})[slot]), level, data)) do
+            illegal[#illegal + 1] = id .. ": " .. p
+          end
         end
       end
     end

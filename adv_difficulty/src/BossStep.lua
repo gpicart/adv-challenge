@@ -47,8 +47,8 @@ end
 
 local function giveItems(party, difficulty, data)
   BossItems.give(party, {
-    share = Difficulty.share(difficulty, data.badges()),
-    badges = data.badges(),
+    share = Difficulty.share(difficulty, data.itemBadges()),
+    badges = data.itemBadges(),
     base = data.base,
     moves = data.moves,
     categoryOf = data.categoryOf,

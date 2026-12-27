@@ -38,7 +38,7 @@ On HARD and ULTRA the bosses also have teams of their own, written for each game
 
 - HARD: a boss gets about one more Pokemon for each badge you have when you usually fight it, up to six.
 - ULTRA: six Pokemon for every boss.
-- With A Tale Across the Sea, Johto's eight gym leaders have theirs too.
+- With A Tale Across the Sea, Johto's leaders, SILVER, TEAM ROCKET's EXECUTIVES and the League have theirs too.
 - Better moves, only ones the Pokemon can learn in that game. How strong a taught move may be grows with the badges: 60 power before the fifth, 80 before the eighth, any from there. Level-up moves, the moves the Pokemon has in the game and the TM a leader gives are always fine.
 - Held items: on HARD a third of the team holds one with no badge or one, two thirds with two, everyone from three on; on ULTRA everyone from the first boss. Before the third badge they are berries and the items that raise a type; from it on Leftovers, Choice Band, Scope Lens and the like too. An item that suits two of the team goes to both. No items of luck (Quick Claw, King's Rock, BrightPowder, Focus Band), but for Shedinja's BrightPowder.
 - With Advance Items installed, from the third badge they also use its items: Life Orb, Eviolite, Assault Vest, Focus Sash, Expert Belt, Muscle Band, Wise Glasses and Rocky Helmet, one of each a team (two Life Orbs at most). With a version of Advance Items that has them, also: Flame Orb for one with Guts, Air Balloon or a Berry for one that a type hits four times harder, Big Root for one that drains, Wide Lens for one whose attacks miss, and, for those left without Leftovers, the weather rocks when the weather is good for the rest of the team, Light Clay, Power Herb and Weakness Policy. Nobody holds the Toxic Orb: it cost its holder more than it gave.
@@ -71,7 +71,7 @@ The rival's first battle is never changed. Wally in Mauville keeps his one Pokem
 
 ## With A Tale Across the Sea
 
-With [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea), Kanto and Hoenn are one game and each keeps its own teams, classes and Pokedex: Brock has his FireRed teams, Roxanne her Emerald ones. What grows with the badges counts those of both regions.
+With [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea), Kanto and Hoenn are one game and each keeps its own teams, classes and Pokedex: Brock has his FireRed teams, Roxanne her Emerald ones. What grows with the badges counts those of every region. With its FRESH START on, EVs and healing items go by the badges of the region you are in, and held items still by all of them, as the clerk who sells them to you.
 
 The second region starts with your team at Lv 60 or so. If LEVEL SCALING raises a boss 20 levels or more over the game's, on HARD and ULTRA their Pokemon come evolved for that level and with moves to match, not with the ones written for the start of a game.
 

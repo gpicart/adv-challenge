@@ -29,7 +29,10 @@ end
 for _, name in ipairs({ "emerald", "rs", "frlg", "johto" }) do
   local data = require("adv_difficulty.src.teams." .. name)
   check(next(data.teams) and next(data.extras), name .. ".lua has teams and extras")
-  for id, rows in pairs(data.teams) do checkRows(name .. " " .. id, rows, 6) end
+  for id, rows in pairs(data.teams) do
+    checkRows(name .. " " .. id, rows, 6)
+    for _, row in ipairs(rows) do checkRows(name .. " " .. id .. ", one of", row.oneOf or { row }, 3) end
+  end
   check(next(data.swaps) or name == "johto", name .. ".lua has swaps")
   for id, swaps in pairs(data.swaps) do
     local rows = {}
@@ -50,15 +53,41 @@ end
 check(Teams.tableOf("ruby") == "rs" and Teams.tableOf("leafgreen") == "frlg"
   and Teams.tableOf("emerald") == "emerald" and Teams.tableOf("johto") == "johto", "games to tables")
 
--- Johto's leaders have six on ULTRA, and on HARD their own and one a badge.
+-- Johto's bosses have six on ULTRA; on HARD the leaders have their own and one a
+-- badge, and the others four at SILVER's first, five or six after it.
 do
   local johto = require("adv_difficulty.src.teams.johto")
-  local HARD_SIZE = { FALKNER = 3, BUGSY = 4, WHITNEY = 4, MORTY = 6, CHUCK = 6, JASMINE = 6, PRYCE = 6, CLAIR = 6 }
+  local HARD_SIZE = { FALKNER = 3, BUGSY = 4, WHITNEY = 4, MORTY = 6, CHUCK = 6, JASMINE = 6, PRYCE = 6, CLAIR = 6,
+    ["SILVER 16"] = 4, ["SILVER 22"] = 6, ["SILVER 32"] = 6, ["SILVER 38"] = 6, ["SILVER 45"] = 6, ["SILVER 50"] = 6,
+    ["PETREL 24"] = 5, ["ARIANA 25"] = 5, PROTON = 5, ["PETREL 32"] = 6, ["ARIANA 32"] = 5, ARCHER = 6,
+    WILL = 6, KOGA = 6, BRUNO = 6, KAREN = 6, LANCE = 6 }
   for name, size in pairs(HARD_SIZE) do
-    local count, all = #johto.teams[name], #johto.teams[name] + #johto.extras[name]
-    for _, row in ipairs(johto.extras[name]) do count = count + (row.hard and 1 or 0) end
+    local extras = johto.extras[name] or {}
+    local count, all = #johto.teams[name], #johto.teams[name] + #extras
+    for _, row in ipairs(extras) do count = count + (row.hard and 1 or 0) end
     check(count == size and all == 6, ("%s: %d on HARD, %d on ULTRA"):format(name, count, all))
   end
+  for name in pairs(johto.teams) do check(HARD_SIZE[name], name .. " is one of them") end
+end
+
+Teams.register("johto", require("adv_difficulty.src.teams.johto"))
+-- Who is fought more than once goes by the level of their best too.
+check(Teams.keyOf("johto", "SILVER", { { level = 12 }, { level = 16 }, { level = 14 } }) == "SILVER 16",
+  "SILVER's second")
+check(Teams.keyOf("johto", "SILVER", { { level = 5 } }) == "SILVER" and Teams.of("johto", "SILVER") == nil,
+  "his first has no team")
+check(Teams.keyOf("johto", "LANCE", { { level = 50 } }) == "LANCE", "LANCE by his name alone")
+
+-- A slot that is one Pokemon or another goes by the game's.
+for _, case in ipairs({ { "QUILAVA", "QUILAVA", "EMBER" }, { "CROCONAW", "CROCONAW", "WATER_PULSE" },
+  { "TYPHLOSION", "TYPHLOSION", "EMBER" }, { "PIDGEY", "BAYLEEF", "RAZOR_LEAF" } }) do
+  local party = { { species = "GASTLY", level = 12 }, { species = "ZUBAT", level = 14 },
+    { species = case[1], level = 16 } }
+  Teams.apply("SILVER 16", party, {
+    game = "johto", evolutions = function(s) return s == "QUILAVA" and { "TYPHLOSION" } or {} end,
+    build = function(row, species, level) return { species = species, level = level, moves = row.moves } end,
+  })
+  check(party[3].species == case[2] and party[3].moves[1] == case[3], "SILVER with " .. case[1])
 end
 
 -- A made-up table.
@@ -160,6 +189,7 @@ local stepData = {
   game = function() return "firered" end,
   evolutions = env.evolutions, build = env.build,
   badges = function() return 8 end,
+  itemBadges = function() return 8 end,
   base = function() return { hp = 80, atk = 100, def = 100, spe = 40, spa = 40, spd = 50 } end,
   moves = function(mon) trained = trained + 1; return mon.moves or {} end,
   categoryOf = function() return "physical" end,
@@ -194,6 +224,22 @@ check(#party == 6 and party[6].ivs.hp == 31, "Ultra boss: six, IVs 31")
 for _, mon in ipairs(party) do
   if mon.personality == nil then check(false, "every Pokemon has a personality") end
 end
+
+-- What they hold goes by the badges of every region, their EVs by those the
+-- region has (A Tale Across the Sea's FRESH START).
+local function evsAndItems(items)
+  stepData.badges, stepData.itemBadges = function() return 0 end, function() return items end
+  stepData.itemExists, stepData.evolutions = function() return true end, env.evolutions
+  local team, held, evs = rom(), 0, 0
+  BossStep.apply(414, 84, team, ctx("hard", true, false))
+  for _, mon in ipairs(team) do held = held + (mon.heldItem and 1 or 0) end
+  for _, value in pairs(team[1].evs) do evs = evs + value end
+  return held, evs
+end
+local few, evsOfFew = evsAndItems(0)
+local all, evsOfAll = evsAndItems(3)
+check(few < 4 and all == 4, ("%d hold something with no badge, %d with three elsewhere"):format(few, all))
+check(evsOfFew == evsOfAll and evsOfAll < 510, "and the EVs are the same")
 
 -- Rows with a better move for a Pokemon that can learn it.
 local function better(can)
