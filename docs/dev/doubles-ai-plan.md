@@ -2,7 +2,7 @@
 
 Advance Difficulty's own AI rules only play single battles. This plan takes them to double battles, makes two foes play as a team on SHARP, and gives the same AI to whoever fights beside the player.
 
-Status: approved 2026-12-27. Pull requests 1 to 4 coded. Engine: gen1recomp v0.4.20. The single battle rules are in [challenge-plan.md](challenge-plan.md), section "AI", and [ai-baseline.md](ai-baseline.md).
+Status: approved 2026-12-27. All five pull requests coded. Engine: gen1recomp v0.4.20. The single battle rules are in [challenge-plan.md](challenge-plan.md), section "AI", and [ai-baseline.md](ai-baseline.md).
 
 ## Decisions taken in the brainstorm (gpicart)
 
@@ -99,6 +99,8 @@ Pull request 4, the same battles, before and after:
 | Battles the AI wins | 95 | 96 |
 
 A Pokemon is left to the first foe only when that one is also faster than it: without that, the second gave up knock-outs that the first one did not live to take.
+
+Pull request 5: `tests/drivers/doubles.lua` plays whole battles on screen on HARD: a common pair in Emerald, FireRed and Ruby, TATE and LIZA, and MAXIE and TABITHA with STEVEN. A Tale Across the Sea's own driver played ARIANA and her GRUNT with LANCE beside the player. Every choice was one its Pokemon could make, and no rule failed. The simulator has no battle with an ally, so how much stronger the ally is has not been measured.
 
 The simulator also found that gen1recomp stops with an error when a move at several Pokemon goes on after an ability absorbed it (Surf at a Water Absorb with another beside it). `src/SpreadAbsorb.lua` fixes it.
 

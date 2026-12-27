@@ -26,6 +26,7 @@ local function envOf(table_, more)
     limits = function() return more and more.bad or {} end,
     targetByte = function(num) return BYTES[num] end,
     scoresPartner = function() return more and more.partner or false end,
+    ally = function() return more and more.ally or false end,
     brain = function() return more and more.brain or false end,
     danger = function(_, foe) return foe.danger or 0 end,
   }
@@ -76,7 +77,13 @@ raised = true
 st = battle()
 st.double = false
 check(Ai.chooseAction(st, 1) == GAMES, "a single battle: the game's")
-check(Ai.chooseAction(battle(), 2) == GAMES, "not the player's side")
+check(Ai.chooseAction(battle(), 2) == GAMES, "not the player's own side")
+local foes = { [1] = { 100, 100, 105, 0 }, [3] = { 100, 104, 0, 0 } }
+check(chosen(foes, nil, nil, 2) == "3>1", "the player's ally against the two foes")
+env.ally = function() return true end
+env.scores = function(_, _, target) return foes[target.id] or FLAT end
+check(Ai.chooseAction(battle(), 2).slot == 3, "and through the engine's function")
+env.scores = function(_, _, target) return ({ [0] = FLAT, [2] = { 90, 104, 100, 100 } })[target.id] end
 st = battle()
 st.battlers[1].expLockedMove = 1
 check(Ai.chooseAction(st, 1) == GAMES, "a locked move goes on")

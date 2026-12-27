@@ -1,4 +1,4 @@
--- A foe's move and target in a double battle (docs/dev/doubles-ai-plan.md).
+-- A trainer's move and target in a double battle (docs/dev/doubles-ai-plan.md).
 --
 -- The game chooses with its scripts alone: Emerald the best score over the
 -- other three, the other games a random one of the player's two and then the
@@ -13,6 +13,11 @@
 --
 -- On SHARP the two play as a team besides (src/Teamwork.lua): the first to
 -- choose is told apart by what it answered this same turn.
+--
+-- Whoever fights beside the player (STEVEN in Emerald, LANCE in A Tale Across
+-- the Sea) chooses in the same way against the two foes, and as a team with
+-- the player from IMPROVED up: the player has chosen by then.  It never knows
+-- what the foes will do, nor they what the player's side will.
 --
 -- On Emerald's rules the partner is scored too, by the scripts alone (Skill
 -- Swap, a Fire move into Flash Fire), and only counts from 100 up.
@@ -113,7 +118,8 @@ end
 
 -- Where the engine wants a move aimed (battle/ai.lua, choose_move_core).
 local function aim(st, id, at, byte)
-  if has(byte, BOTH) then return st.absent and st.absent[0] and 2 or 0 end
+  local first = 1 - id % 2
+  if has(byte, BOTH) then return st.absent and st.absent[first] and first + 2 or first end
   return has(byte, SELF) and id or at
 end
 
@@ -133,15 +139,14 @@ function DoubleChoice.apply(env, st, id, act)
   return out
 end
 
--- Is this a move the foe was free to choose?
+-- Is this a move a foe, or the player's ally, was free to choose?
 local function ours(env, st, id, act)
   if type(st) ~= "table" or not st.double or type(st.battlers) ~= "table" then return false end
   if type(act) ~= "table" or act.kind ~= "move" or not act.slot then return false end
   local user = st.battlers[id]
-  if not user or not user.mon or user.side ~= "enemy" or user.expLockedMove or user.expMustRecharge then
-    return false
-  end
-  return not env.brain(st)
+  if not user or not user.mon or user.expLockedMove or user.expMustRecharge then return false end
+  if user.side == "enemy" then return not env.brain(st) end
+  return env.ally(st, id)
 end
 
 -- The game's scripts over the four moves, as the engine's run_scripts does.
@@ -158,7 +163,7 @@ local function runScripts(AiVm, pack, flags, opts)
 end
 
 -- env.scores on the engine: the scripts, then the rules (not for a partner).
-local function scorer(Ai, ModBattle, rng)
+local function scorer(Ai, ModBattle, Sides, rng)
   local AiVm = require("src.core.game3.battle.ai_vm")
   return function(st, user, target, bad, partner)
     local scores, simulated = {}, {}
@@ -169,7 +174,7 @@ local function scorer(Ai, ModBattle, rng)
     local flags = Ai.flagsFor(st)
     if flags ~= 0 then
       runScripts(AiVm, Ai.loadPack(), flags, { pack = Ai.loadPack(), st = st, user = user, target = target,
-        userSide = st.enemySide, targetSide = partner and st.enemySide or st.playerSide,
+        userSide = Sides.own(st, user), targetSide = Sides.own(st, target),
         scores = scores, simulatedRNG = simulated, rng = rng })
     end
     if not partner then ModBattle.applyLayers(st, user, target, rng, scores, bad) end
@@ -178,10 +183,11 @@ local function scorer(Ai, ModBattle, rng)
 end
 
 -- What the partner of `id` answered this turn: { user, num, target }, nil when
--- it has not, or it is no move.
-local function firstOf(st, id)
+-- it has not, or it is no move.  `chosen` is what the player chose.
+local function firstOf(st, id, chosen)
   local mate = (id + 2) % 4
   local row = (st._advActs or {})[mate]
+  if mate == 0 then row = chosen and { turn = st.turn, act = chosen } end
   local num = row and row.turn == st.turn and row.act.kind == "move" and tonumber(row.act.move)
   local user = num and st.battlers[mate]
   if not user or hp(user) <= 0 or st.absent and st.absent[mate] then return nil end
@@ -195,11 +201,13 @@ local function remember(st, id, act)
 end
 
 -- env.team on the engine: src/Teamwork.lua's rules with what the first one is
--- going to do, on SHARP; nil when each plays by itself.
-function DoubleChoice.teams(Teamwork, env, sharpFor)
+-- going to do, on SHARP; nil when each plays by itself.  The player's ally
+-- (id 2) always plays with the player, whose choice `chosen()` gives.
+function DoubleChoice.teams(Teamwork, env, sharpFor, chosen)
   return function(st, id)
-    if not sharpFor(st) then return nil end
-    local first = firstOf(st, id)
+    local ally = id == 2
+    if not ally and not sharpFor(st) then return nil end
+    local first = firstOf(st, id, ally and chosen())
     return {
       adjust = function(s, user, target, scores) Teamwork.adjust(env, s, user, target, scores, first) end,
       join = function(s, user, target, scores, bad) return Teamwork.join(env, s, user, target, scores, bad, first) end,
@@ -208,16 +216,24 @@ function DoubleChoice.teams(Teamwork, env, sharpFor)
   end
 end
 
+-- What the player chose this turn for its own Pokemon beside an ally's.
+function DoubleChoice.playerChose()
+  local Battle = require("src.core.game3.battle.init")
+  return Battle._dblSel and Battle._dblSel.chosen[0]
+end
+
 -- What the choice reads, on the engine; `base` is Weather.env's, `team` what
--- DoubleChoice.teams gives.
-function DoubleChoice.env(Ai, ModBattle, base, team)
+-- DoubleChoice.teams gives, `Sides` src/Sides.lua.
+function DoubleChoice.env(Ai, ModBattle, base, team, Sides)
+  local Kinds = require("src.core.game3.battle.kinds")
   local BattleProfile = require("src.core.game3.battle.profile")
   local Moves = require("src.core.game3.battle.moves")
   local rng = require("src.core.game3.rng").compat
   return {
     roll = rng,
     team = team,
-    scores = scorer(Ai, ModBattle, rng),
+    scores = scorer(Ai, ModBattle, Sides, rng),
+    ally = function(st, id) return Kinds.controllerOf(st, id) == "aiPartner" end,
     limits = base.limits,
     targetByte = function(num) return tonumber(Moves.get(num).target) or 0 end,
     scoresPartner = function(st) return BattleProfile.rule(st, "aiDoubles") == "per_target" end,
@@ -237,7 +253,8 @@ function DoubleChoice.env(Ai, ModBattle, base, team)
   }
 end
 
--- Wraps the engine's Ai.chooseAction, which every foe's turn goes through:
+-- Wraps the engine's Ai.chooseAction, which the turns of the foes and of the
+-- player's ally go through:
 -- no hook reaches the target, hence the patch (permission engine_internals).
 -- `raisedFor` is a function(st) -> true when this battle plays IMPROVED or
 -- SHARP.
