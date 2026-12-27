@@ -134,6 +134,18 @@ function Finish.pick(env, st, user, target, list)
   if top then return top.slot, top.both end
 end
 
+-- For src/Teamwork.lua: the least a move takes from the target this turn, 0
+-- when it is not sure to land; and the slot that knocks it out, or nil.
+function Finish.hits(env, st, user, target, num)
+  if subbed(target) or target.semiInvulnerable then return 0 end
+  if not landsNow(env, st, user, target, env.moveRow(num)) then return 0 end
+  return env.damage(st, user, target, num)
+end
+
+function Finish.takes(env, st, user, target, scores, bad)
+  return Finish.pick(env, st, user, target, attacks(env, st, user, target, scores, bad))
+end
+
 local function halfOf(list, attack, env, st)
   for _, other in ipairs(list) do
     if other ~= attack and other.score > Finish.USEFUL and not charges(env, st, other.move)

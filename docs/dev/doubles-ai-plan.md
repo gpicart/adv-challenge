@@ -2,7 +2,7 @@
 
 Advance Difficulty's own AI rules only play single battles. This plan takes them to double battles, makes two foes play as a team on SHARP, and gives the same AI to whoever fights beside the player.
 
-Status: approved 2026-12-27. Pull requests 1 to 3 coded. Engine: gen1recomp v0.4.20. The single battle rules are in [challenge-plan.md](challenge-plan.md), section "AI", and [ai-baseline.md](ai-baseline.md).
+Status: approved 2026-12-27. Pull requests 1 to 4 coded. Engine: gen1recomp v0.4.20. The single battle rules are in [challenge-plan.md](challenge-plan.md), section "AI", and [ai-baseline.md](ai-baseline.md).
 
 ## Decisions taken in the brainstorm (gpicart)
 
@@ -87,6 +87,18 @@ The simulator now halves a move that reaches both of a side, as the game does: t
 | Spread move that knocks out its own partner | 4 | 15, for pull request 4 |
 
 Pull request 3, the same battles: it switches 64 times in place of 14 (the game's own switches included), 197 of 368 replacements are not the game's pick, it keeps 32 heals to take a knock-out, and the AI wins 95. The battles up to level 30 come out as they were.
+
+Pull request 4, the same battles, before and after:
+
+| | Before | After |
+| --- | --- | --- |
+| Both attack one, and either alone knocked it out | 78 of 186 (42%) | 31 of 189 (16%) |
+| Knock-out between the two not taken | 11 of 18 | 4 of 25 |
+| A foe knocks out its own partner | 28 | 4 |
+| Sure knock-out not taken, but for those left to the first foe | 17 of 658 (3%) | 31 of 605 (5%) |
+| Battles the AI wins | 95 | 96 |
+
+A Pokemon is left to the first foe only when that one is also faster than it: without that, the second gave up knock-outs that the first one did not live to take.
 
 The simulator also found that gen1recomp stops with an error when a move at several Pokemon goes on after an ability absorbed it (Surf at a Water Absorb with another beside it). `src/SpreadAbsorb.lua` fixes it.
 

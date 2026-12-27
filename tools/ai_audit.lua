@@ -508,6 +508,11 @@ local function sayStats(challenge, level)
     say("stats doubles %s: chosen %d, other than the game's %d, to finish %d", level,
       db.chosen, db.changed, db.finished)
   end
+  local team = stats("teamStats")
+  if team then
+    say("stats team %s: partner spared %d, left to the first %d, joined it %d, repeats %d", level,
+      team.spared, team.left, team.joined, team.repeated)
+  end
 end
 
 -- An error in the mod's rules only shows here: the game's choice plays on.

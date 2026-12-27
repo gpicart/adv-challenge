@@ -38,7 +38,7 @@ local MODULES = {
   "Teams", "NewMoves", "Known", "Upgrade",
   "Legal", "AiFlags", "TurnCount", "TurnChoice", "ScriptFixes", "Field", "Sides", "Switches", "Heals",
   "Screens", "Weather", "Spent", "NewMovesAi", "Finish", "DoubleChoice",
-  "SpreadAbsorb", "Categories",
+  "Teamwork", "SpreadAbsorb", "Categories",
   "Sets", "Extras", "OrdinaryItems", "OrdinaryStep", "Zones", "National", "Foreign", "Late",
 }
 local SHARED = { "Engine", "OptionsPage", "Bosses", "Evolution", "SpeciesData", "GameData", "SplitMod", "FoeSteps",
@@ -105,8 +105,10 @@ local function installAi(app)
     m.Weather.install(ModBattle, sharpFor, weatherEnv)
     local newMovesEnv = m.NewMovesAi.env(weatherEnv)
     m.NewMovesAi.install(ModBattle, raisedFor, newMovesEnv)
-    m.Finish.install(ModBattle, raisedFor, m.Finish.env(newMovesEnv, m.NewMovesAi)) -- the last word
-    if Ai then m.DoubleChoice.install(Ai, raisedFor, m.DoubleChoice.env(Ai, ModBattle, weatherEnv)) end
+    local finishEnv = m.Finish.env(newMovesEnv, m.NewMovesAi)
+    m.Finish.install(ModBattle, raisedFor, finishEnv) -- the last word
+    local team = m.DoubleChoice.teams(m.Teamwork, m.Teamwork.env(m.Finish, finishEnv), sharpFor)
+    if Ai then m.DoubleChoice.install(Ai, raisedFor, m.DoubleChoice.env(Ai, ModBattle, weatherEnv, team)) end
   end
 end
 
@@ -246,6 +248,7 @@ local function exportAi(exports, app)
   exports.finishStats = function() return app.m.Finish.stats end
   exports.weatherStats = function() return Weather.stats end
   exports.doubleStats = function() return app.m.DoubleChoice.stats end
+  exports.teamStats = function() return app.m.Teamwork.stats end
   -- The last error each rule kept to itself, by module: none in a sound run.
   exports.aiErrors = function()
     local out = {}
@@ -254,6 +257,7 @@ local function exportAi(exports, app)
   end
   exports.resetAiStats = function()
     app.m.DoubleChoice.resetStats()
+    app.m.Teamwork.resetStats()
     Switches.resetStats()
     Heals.resetStats()
     Screens.resetStats()

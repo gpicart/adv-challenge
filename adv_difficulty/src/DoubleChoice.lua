@@ -11,6 +11,9 @@
 --     both, then the one on the Pokemon that would hurt it most;
 --   * else the best score, at random among equals, as the game does.
 --
+-- On SHARP the two play as a team besides (src/Teamwork.lua): the first to
+-- choose is told apart by what it answered this same turn.
+--
 -- On Emerald's rules the partner is scored too, by the scripts alone (Skill
 -- Swap, a Fire move into Flash Fire), and only counts from 100 up.
 --
@@ -58,32 +61,36 @@ local function usable(user, bad)
 end
 
 -- The best move against one battler: { id, slot, score, scores }, with `ko`
--- and `both` for a sure knock-out; nil for a partner nothing is good for.
-local function against(env, st, user, id, target, bad)
+-- and `both` for a sure knock-out and `joint` for one with the partner's
+-- help; nil for a partner nothing is good for.
+local function against(env, st, user, id, target, bad, team)
   local partner = target.side == user.side
   local scores = env.scores(st, user, target, bad, partner)
-  local slot = scores.ko or anyOf(env, highest(usable(user, bad), function(s) return scores[s] or 0 end))
+  if team and not partner then team.adjust(st, user, target, scores) end
+  local joint = team and not partner and not scores.ko and team.join(st, user, target, scores, bad) or nil
+  local slot = scores.ko or joint or anyOf(env, highest(usable(user, bad), function(s) return scores[s] or 0 end))
   if partner and scores[slot] < 100 then return nil end
   return { id = id, slot = slot, score = scores[slot], scores = scores, ko = scores.ko, both = scores.both,
-    target = target }
+    joint = joint, target = target }
 end
 
-local function options(env, st, id, user, bad)
+local function options(env, st, id, user, bad, team)
   local out = {}
   for other = 0, 3 do
     local target = other ~= id and st.battlers[other]
     local there = target and not (st.absent and st.absent[other]) and hp(target) > 0
     if there and (target.side ~= user.side or env.scoresPartner(st)) then
-      out[#out + 1] = against(env, st, user, other, target, bad)
+      out[#out + 1] = against(env, st, user, other, target, bad, team)
     end
   end
   return out
 end
 
--- The knock-outs of a list of options, the best ones only.
-local function knockOuts(env, st, user, list)
+-- The knock-outs of a list of options, the best ones only: `kind` is "ko" or
+-- "joint".
+local function knockOuts(env, st, user, list, kind)
   local out = {}
-  for _, o in ipairs(list) do if o.ko then out[#out + 1] = o end end
+  for _, o in ipairs(list) do if o[kind] then out[#out + 1] = o end end
   out = highest(out, function(o) return o.both and 1 or 0 end)
   return highest(out, function(o) return env.danger(st, o.target, user) end)
 end
@@ -91,11 +98,15 @@ end
 -- The option a foe takes, or nil.
 function DoubleChoice.pick(env, st, id, user, bad)
   if #usable(user, bad) == 0 then return nil end
-  local list = options(env, st, id, user, bad)
-  local kos = knockOuts(env, st, user, list)
-  if #kos > 0 then
-    DoubleChoice.stats.finished = DoubleChoice.stats.finished + 1
-    return anyOf(env, kos)
+  local team = env.team and env.team(st, id)
+  local list = options(env, st, id, user, bad, team)
+  if team then list = team.leave(st, user, list) end
+  for _, kind in ipairs({ "ko", "joint" }) do
+    local kos = knockOuts(env, st, user, list, kind)
+    if #kos > 0 then
+      DoubleChoice.stats.finished = DoubleChoice.stats.finished + 1
+      return anyOf(env, kos)
+    end
   end
   return anyOf(env, highest(list, function(o) return o.score end))
 end
@@ -166,13 +177,46 @@ local function scorer(Ai, ModBattle, rng)
   end
 end
 
--- What the choice reads, on the engine; `base` is Weather.env's.
-function DoubleChoice.env(Ai, ModBattle, base)
+-- What the partner of `id` answered this turn: { user, num, target }, nil when
+-- it has not, or it is no move.
+local function firstOf(st, id)
+  local mate = (id + 2) % 4
+  local row = (st._advActs or {})[mate]
+  local num = row and row.turn == st.turn and row.act.kind == "move" and tonumber(row.act.move)
+  local user = num and st.battlers[mate]
+  if not user or hp(user) <= 0 or st.absent and st.absent[mate] then return nil end
+  return { user = user, num = num, target = row.act.target }
+end
+
+local function remember(st, id, act)
+  if type(st) ~= "table" or not st.double or type(act) ~= "table" then return end
+  st._advActs = st._advActs or {}
+  st._advActs[id] = { turn = st.turn, act = act }
+end
+
+-- env.team on the engine: src/Teamwork.lua's rules with what the first one is
+-- going to do, on SHARP; nil when each plays by itself.
+function DoubleChoice.teams(Teamwork, env, sharpFor)
+  return function(st, id)
+    if not sharpFor(st) then return nil end
+    local first = firstOf(st, id)
+    return {
+      adjust = function(s, user, target, scores) Teamwork.adjust(env, s, user, target, scores, first) end,
+      join = function(s, user, target, scores, bad) return Teamwork.join(env, s, user, target, scores, bad, first) end,
+      leave = function(s, user, list) return Teamwork.leave(env, s, user, list, first) end,
+    }
+  end
+end
+
+-- What the choice reads, on the engine; `base` is Weather.env's, `team` what
+-- DoubleChoice.teams gives.
+function DoubleChoice.env(Ai, ModBattle, base, team)
   local BattleProfile = require("src.core.game3.battle.profile")
   local Moves = require("src.core.game3.battle.moves")
   local rng = require("src.core.game3.rng").compat
   return {
     roll = rng,
+    team = team,
     scores = scorer(Ai, ModBattle, rng),
     limits = base.limits,
     targetByte = function(num) return tonumber(Moves.get(num).target) or 0 end,
@@ -204,10 +248,11 @@ function DoubleChoice.install(Ai, raisedFor, env)
   Ai._advChallengeDoubles = true
   Ai.chooseAction = function(st, id, opts)
     local act = original(st, id, opts)
-    if not ours(env, st, id, act) or not raisedFor(st) then return act end
-    local ok, mine = pcall(DoubleChoice.apply, env, st, id, act)
-    if ok then return mine end
-    DoubleChoice.lastError = mine
+    if ours(env, st, id, act) and raisedFor(st) then
+      local ok, mine = pcall(DoubleChoice.apply, env, st, id, act)
+      if ok then act = mine else DoubleChoice.lastError = mine end
+    end
+    remember(st, id, act)
     return act
   end
   return true
