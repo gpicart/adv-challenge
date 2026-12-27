@@ -141,7 +141,7 @@ local function addGameLookups(app)
     if not data and app.optionRows then
       data = m.GameData.new(m.SplitMod.new(app.mod.find))
       -- What the teams hold goes by the badges of every region, as the clerk of
-      -- Advance Items; with REGION LOCK on, badges() has only those of one.
+      -- Advance Items; with FRESH START on, badges() has only those of one.
       function data.itemBadges() return app.regions:badgeCount() or data.badges() end
     end
     return data

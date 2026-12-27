@@ -224,7 +224,7 @@ for _, mon in ipairs(party) do
 end
 
 -- What they hold goes by the badges of every region, their EVs by those the
--- region has (A Tale Across the Sea's REGION LOCK).
+-- region has (A Tale Across the Sea's FRESH START).
 local function evsAndItems(items)
   stepData.badges, stepData.itemBadges = function() return 0 end, function() return items end
   stepData.itemExists, stepData.evolutions = function() return true end, env.evolutions
