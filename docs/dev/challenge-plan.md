@@ -301,11 +301,12 @@ Boss tables (each one sent to gpicart as a table before it is coded):
 | Ruby/Sapphire | 8 leaders (Wallace 8th), Elite Four, Steven, May/Brendan, Wally, Maxie or Archie and their admins |
 | FireRed/LeafGreen | 8 leaders, Elite Four (both rounds), rival (all battles, 3 starters), Giovanni (3 battles) |
 
-With A Tale Across the Sea, Johto's 8 leaders have a table too
-(`src/teams/johto.lua`, approved by gpicart 2026-12-27). Johto comes from no
-game: its rows go by the trainer's name, its bosses far above their levels grow
-as Kanto's do (`src/Late.lua`), and on NATIONAL they keep these teams. SILVER,
-the EXECUTIVES and Johto's League have no written teams yet.
+With A Tale Across the Sea, Johto's 8 leaders, SILVER, the EXECUTIVES and the
+League have a table too (`src/teams/johto.lua`, approved by gpicart
+2026-12-27). Johto comes from no game: its rows go by the trainer's name, with
+the level of their best Pokemon for who is fought more than once
+(`Teams.keyOf`), SILVER's starter is a `oneOf`, its bosses far above their levels grow
+as Kanto's do (`src/Late.lua`), and on NATIONAL they keep these teams.
 
 How the tables are written (approved by gpicart, 2026-12-24):
 

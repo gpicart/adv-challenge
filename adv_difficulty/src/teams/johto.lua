@@ -1,17 +1,19 @@
 -- Boss teams for Johto on HARD and ULTRA (docs/dev/challenge-plan.md,
--- "Difficulty"): its 8 leaders, with A Tale Across the Sea, whose Johto comes
--- from no game.  gpicart approved every team as a table (2026-12-27).
+-- "Difficulty"), with A Tale Across the Sea, whose Johto comes from no game: its
+-- 8 leaders, SILVER, TEAM ROCKET's EXECUTIVES and the League.  gpicart approved
+-- every team as a table (2026-12-27).
 --
 -- Rows are written with src/shared/Rows.lua: team(names, rows) replaces the
 -- leader's team, extras(names, rows) adds to it.  Their numbers are that mod's,
--- so the rows go by the trainer's name.  The comment over a leader says how many
+-- so the rows go by the trainer's name, and by the level of their best Pokemon
+-- too for who is fought more than once ("SILVER 16", src/Teams.lua's keyOf).  The comment over a leader says how many
 -- of Johto's badges the player has at that fight: it sets how strong a taught
 -- move may be.  The TM a leader gives and the moves that mod gives the Pokemon
 -- are always fine.  Advance Moves' lists lack nine of the approved moves: those
 -- rows have one that is legal with it and without it, and the approved one as
 -- `better`.
 local boss = require((...):gsub("teams%.johto$", "shared.Rows")).new()
-local team, extras, mon, H = boss.team, boss.addTo, boss.mon, boss.HARD
+local team, extras, mon, oneOf, H = boss.team, boss.addTo, boss.mon, boss.oneOf, boss.HARD
 
 -- FALKNER (0 badges)
 team({ "FALKNER" }, {
@@ -114,6 +116,224 @@ team({ "CLAIR" }, {
 extras({ "CLAIR" }, {
   mon("GYARADOS", { "WATERFALL", "STRENGTH", "TWISTER", "THUNDER_WAVE" }, H),
   mon("AMPHAROS", { "THUNDERPUNCH", "FIRE_PUNCH", "BRICK_BREAK", "LIGHT_SCREEN" }, H),
+})
+
+-- SILVER, AZALEA (2 badges)
+team({ "SILVER 16" }, {
+  mon("GASTLY", { "LICK", "HYPNOSIS", "THIEF", "TOXIC" }),
+  mon("ZUBAT", { "AERIAL_ACE", "FAINT_ATTACK", "QUICK_ATTACK", "SUPERSONIC" }),
+  oneOf({
+    mon("BAYLEEF", { "RAZOR_LEAF", "ANCIENTPOWER", "LEECH_SEED", "REFLECT" }),
+    mon("QUILAVA", { "EMBER", "AERIAL_ACE", "QUICK_ATTACK", "HOWL" }),
+    mon("CROCONAW", { "WATER_PULSE", "ICY_WIND", "ANCIENTPOWER", "AERIAL_ACE" }),
+  }),
+})
+extras({ "SILVER 16" }, {
+  mon("MAGNEMITE", { "SHOCK_WAVE", "THUNDER_WAVE", "SWIFT", "SUPERSONIC" }, H),
+  mon("SNEASEL", { "BITE", "ICY_WIND", "AERIAL_ACE", "QUICK_ATTACK" }),
+  mon("GEODUDE", { "ROCK_TOMB", "ROCK_SMASH", "MUD_SLAP", "TACKLE" }),
+})
+
+-- SILVER, BURNED TOWER (3 badges)
+team({ "SILVER 22" }, {
+  mon("HAUNTER", { "LICK", "HYPNOSIS", "THIEF", "CURSE" }),
+  mon("MAGNEMITE", { "SHOCK_WAVE", "THUNDER_WAVE", "SWIFT", "SUPERSONIC" }),
+  mon("ZUBAT", { "AERIAL_ACE", "FAINT_ATTACK", "QUICK_ATTACK", "TOXIC" }),
+  oneOf({
+    mon("BAYLEEF", { "RAZOR_LEAF", "ANCIENTPOWER", "LEECH_SEED", "SYNTHESIS" }),
+    mon("QUILAVA", { "EMBER", "AERIAL_ACE", "QUICK_ATTACK", "ROLLOUT" }),
+    mon("CROCONAW", { "WATER_PULSE", "BITE", "ICY_WIND", "ROCK_SMASH" }),
+  }),
+})
+extras({ "SILVER 22" }, {
+  mon("KADABRA", { "CONFUSION", "SHOCK_WAVE", "CALM_MIND", "REFLECT" }, H),
+  mon("SNEASEL", { "BITE", "ICY_WIND", "AERIAL_ACE", "FAKE_OUT" }, H),
+})
+
+-- PETREL, MAHOGANY'S HIDEOUT (4 badges)
+team({ "PETREL 24" }, {
+  mon("GOLBAT", { "WING_ATTACK", "FAINT_ATTACK", "QUICK_ATTACK", "TOXIC" }),
+  mon("RATICATE", { "HYPER_FANG", "BITE", "QUICK_ATTACK", "SCARY_FACE" }),
+  mon("KOFFING", { "SLUDGE", "SHOCK_WAVE", "WILL_O_WISP", "SCREECH" }),
+})
+extras({ "PETREL 24" }, {
+  mon("GRIMER", { "SLUDGE", "SHADOW_PUNCH", "ROCK_TOMB", "DISABLE" }, H),
+  mon("QWILFISH", { "WATER_PULSE", "POISON_STING", "SHOCK_WAVE", "THUNDER_WAVE" }, H),
+  mon("VOLTORB", { "SHOCK_WAVE", "SWIFT", "THUNDER_WAVE", "ROLLOUT" }),
+})
+
+-- ARIANA, MAHOGANY'S HIDEOUT (4 badges)
+team({ "ARIANA 25" }, {
+  mon("ARBOK", { "POISON_FANG", "BITE", "GLARE", "PURSUIT" }),
+  mon("GLOOM", { "SLEEP_POWDER", "RAZOR_LEAF", "ACID", "SYNTHESIS" }),
+  mon("MURKROW", { "WING_ATTACK", "PURSUIT", "ICY_WIND", "CONFUSE_RAY" }),
+})
+extras({ "ARIANA 25" }, {
+  mon("HOUNDOUR", { "EMBER", "PURSUIT", "SWIFT", "TAUNT" }, H),
+  mon("SNEASEL", { "BITE", "ICY_WIND", "AERIAL_ACE", "QUICK_ATTACK" }, H),
+  mon("WEEPINBELL", { "BULLET_SEED", "ACID", "STUN_SPORE", "WRAP" }),
+})
+
+-- SILVER, GOLDENROD'S TUNNEL (7 badges)
+team({ "SILVER 32" }, {
+  mon("GOLBAT", { "WING_ATTACK", "FAINT_ATTACK", "STEEL_WING", "TOXIC" }),
+  mon("MAGNEMITE", { "SHOCK_WAVE", "THUNDER_WAVE", "SWIFT", "SUPERSONIC" }),
+  mon("HAUNTER", { "SHADOW_BALL", "HYPNOSIS", "NIGHT_SHADE", "CONFUSE_RAY" }),
+  mon("SNEASEL", { "ICE_PUNCH", "BRICK_BREAK", "SHADOW_BALL", "QUICK_ATTACK" }),
+  oneOf({
+    mon("MEGANIUM", { "RAZOR_LEAF", "ANCIENTPOWER", "LEECH_SEED", "SYNTHESIS" }),
+    mon("QUILAVA", { "FLAME_WHEEL", "BRICK_BREAK", "AERIAL_ACE", "DIG" }),
+    mon("FERALIGATR", { "WATERFALL", "ICE_PUNCH", "ROCK_SLIDE", "CRUNCH" }),
+  }),
+})
+extras({ "SILVER 32" }, {
+  mon("KADABRA", { "PSYBEAM", "FIRE_PUNCH", "SHADOW_BALL", "RECOVER" }, H),
+})
+
+-- PROTON, RADIO TOWER (7 badges)
+team({ "PROTON" }, {
+  mon("GOLBAT", { "WING_ATTACK", "SHADOW_BALL", "STEEL_WING", "TOXIC" }),
+})
+extras({ "PROTON" }, {
+  mon("QWILFISH", { "WATERFALL", "POISON_STING", "SHADOW_BALL", "THUNDER_WAVE" }, H),
+  mon("OCTILLERY", { "OCTAZOOKA", "AURORA_BEAM", "PSYBEAM", "THUNDER_WAVE" }, H),
+  mon("RATICATE", { "HYPER_FANG", "DIG", "SHADOW_BALL", "QUICK_ATTACK" }, H),
+  mon("MUK", { "SLUDGE", "FIRE_PUNCH", "THUNDERPUNCH", "ICE_PUNCH" }, H),
+  mon("MACHOKE", { "BRICK_BREAK", "ROCK_SLIDE", "DIG", "BULK_UP" }),
+})
+
+-- PETREL, RADIO TOWER (7 badges).  He plays GIOVANNI there
+team({ "PETREL 32" }, {
+  mon("PERSIAN", { "SWIFT", "BITE", "SHADOW_BALL", "SHOCK_WAVE" }),
+  mon("NIDOKING", { "DIG", "ROCK_SLIDE", "BRICK_BREAK", "THUNDERPUNCH" }),
+  mon("KOFFING", { "SLUDGE", "SHOCK_WAVE", "WILL_O_WISP", "SELFDESTRUCT" }),
+  mon("WEEZING", { "SLUDGE", "SHADOW_BALL", "PSYBEAM", "WILL_O_WISP" }),
+  mon("KOFFING", { "SLUDGE", "PSYBEAM", "PAIN_SPLIT", "SELFDESTRUCT" }),
+  mon("KOFFING", { "SLUDGE", "SHADOW_BALL", "TOXIC", "DESTINY_BOND" }),
+})
+
+-- ARIANA, RADIO TOWER (7 badges)
+team({ "ARIANA 32" }, {
+  mon("ARBOK", { "POISON_FANG", "DIG", "ROCK_SLIDE", "GLARE" }),
+  mon("VILEPLUME", { "SLEEP_POWDER", "GIGA_DRAIN", "ACID", "MOONLIGHT" }),
+  mon("MURKROW", { "DRILL_PECK", "SHADOW_BALL", "CONFUSE_RAY", "THUNDER_WAVE" }),
+})
+extras({ "ARIANA 32" }, {
+  mon("SNEASEL", { "ICE_PUNCH", "BRICK_BREAK", "SHADOW_BALL", "QUICK_ATTACK" }, H),
+  mon("HYPNO", { "CONFUSION", "FIRE_PUNCH", "ICE_PUNCH", "THUNDER_WAVE" }, H),
+  mon("VICTREEBEL", { "RAZOR_LEAF", "ACID", "STUN_SPORE", "SWORDS_DANCE" }),
+})
+
+-- ARCHER, RADIO TOWER (7 badges)
+team({ "ARCHER" }, {
+  mon("GENGAR", { "SHADOW_BALL", "THUNDERPUNCH", "ICE_PUNCH", "HYPNOSIS" }),
+  mon("KOFFING", { "SLUDGE", "SHOCK_WAVE", "WILL_O_WISP", "SELFDESTRUCT" }),
+  mon("HOUNDOOM", { "EMBER", "BITE", "SHADOW_BALL", "WILL_O_WISP" }),
+})
+extras({ "ARCHER" }, {
+  mon("PUPITAR", { "ROCK_SLIDE", "DIG", "BRICK_BREAK", "DRAGON_DANCE" }, H),
+  mon("GYARADOS", { "WATERFALL", "BITE", "STRENGTH", "THUNDER_WAVE" }, H),
+  mon("PORYGON2", { "PSYBEAM", "SHADOW_BALL", "THUNDER_WAVE", "RECOVER" }, H),
+})
+
+-- SILVER, VICTORY ROAD (8 badges)
+team({ "SILVER 38" }, {
+  mon("SNEASEL", { "ICE_BEAM", "BRICK_BREAK", "SHADOW_BALL", "QUICK_ATTACK" }),
+  mon("GOLBAT", { "SLUDGE_BOMB", "WING_ATTACK", "STEEL_WING", "SHADOW_BALL" }),
+  mon("MAGNETON", { "THUNDERBOLT", "THUNDER_WAVE", "SWIFT", "SUPERSONIC" }),
+  mon("HAUNTER", { "SHADOW_BALL", "THUNDERBOLT", "PSYCHIC", "HYPNOSIS" }),
+  mon("KADABRA", { "PSYCHIC", "FIRE_PUNCH", "CALM_MIND", "RECOVER" }),
+  oneOf({
+    mon("MEGANIUM", { "GIGA_DRAIN", "EARTHQUAKE", "LEECH_SEED", "SYNTHESIS" }),
+    mon("TYPHLOSION", { "FLAMETHROWER", "THUNDERPUNCH", "EARTHQUAKE", "BRICK_BREAK" }),
+    mon("FERALIGATR", { "SURF", "ICE_BEAM", "EARTHQUAKE", "CRUNCH" }),
+  }),
+})
+
+-- SILVER, after the League: MT. MOON (8 badges)
+team({ "SILVER 45" }, {
+  mon("SNEASEL", { "ICE_BEAM", "BRICK_BREAK", "SHADOW_BALL", "QUICK_ATTACK" }),
+  mon("GOLBAT", { "SLUDGE_BOMB", "WING_ATTACK", "STEEL_WING", "SHADOW_BALL" }),
+  mon("MAGNETON", { "THUNDERBOLT", "THUNDER_WAVE", "SWIFT", "SUPERSONIC" }),
+  mon("GENGAR", { "THUNDERBOLT", "PSYCHIC", "ICE_PUNCH", "HYPNOSIS" }),
+  mon("ALAKAZAM", { "PSYCHIC", "FIRE_PUNCH", "CALM_MIND", "RECOVER" }),
+  oneOf({
+    mon("MEGANIUM", { "GIGA_DRAIN", "EARTHQUAKE", "LEECH_SEED", "SYNTHESIS" }),
+    mon("TYPHLOSION", { "FIRE_BLAST", "THUNDERPUNCH", "EARTHQUAKE", "BRICK_BREAK" }),
+    mon("FERALIGATR", { "SURF", "ICE_BEAM", "EARTHQUAKE", "CRUNCH" }),
+  }),
+})
+
+-- SILVER, after the League, again (8 badges)
+team({ "SILVER 50" }, {
+  mon("SNEASEL", { "ICE_BEAM", "BRICK_BREAK", "SHADOW_BALL", "QUICK_ATTACK" }),
+  mon("CROBAT", { "SLUDGE_BOMB", "AERIAL_ACE", "STEEL_WING", "SHADOW_BALL" }),
+  mon("MAGNETON", { "THUNDERBOLT", "THUNDER_WAVE", "SWIFT", "SUPERSONIC" }),
+  mon("GENGAR", { "THUNDERBOLT", "PSYCHIC", "ICE_PUNCH", "HYPNOSIS" }),
+  mon("ALAKAZAM", { "PSYCHIC", "FIRE_PUNCH", "CALM_MIND", "RECOVER" }),
+  oneOf({
+    mon("MEGANIUM", { "GIGA_DRAIN", "EARTHQUAKE", "LEECH_SEED", "SYNTHESIS" }),
+    mon("TYPHLOSION", { "FIRE_BLAST", "THUNDERPUNCH", "EARTHQUAKE", "BRICK_BREAK" }),
+    mon("FERALIGATR", { "SURF", "ICE_BEAM", "EARTHQUAKE", "CRUNCH" }),
+  }),
+})
+
+-- WILL (8 badges)
+team({ "WILL" }, {
+  mon("ALAKAZAM", { "PSYCHIC", "FIRE_PUNCH", "ICE_PUNCH", "RECOVER" }),
+  mon("JYNX", { "LOVELY_KISS", "ICE_BEAM", "PSYCHIC", "CALM_MIND" }),
+  mon("EXEGGUTOR", { "PSYCHIC", "GIGA_DRAIN", "LEECH_SEED", "STUN_SPORE" }),
+  mon("SLOWBRO", { "SURF", "PSYCHIC", "FLAMETHROWER", "THUNDER_WAVE" }),
+  mon("XATU", { "PSYCHIC", "GIGA_DRAIN", "CALM_MIND", "CONFUSE_RAY" }),
+})
+extras({ "WILL" }, {
+  mon("ESPEON", { "PSYCHIC", "SHADOW_BALL", "BITE", "REFLECT" }, H),
+})
+
+-- KOGA (8 badges)
+team({ "KOGA" }, {
+  mon("TENTACRUEL", { "SURF", "ICE_BEAM", "SLUDGE_BOMB", "TOXIC" }),
+  mon("VENOMOTH", { "SLEEP_POWDER", "PSYCHIC", "GIGA_DRAIN", "SLUDGE_BOMB" }),
+  mon("FORRETRESS", { "EARTHQUAKE", "TOXIC", "REFLECT", "EXPLOSION" }),
+  mon("MUK", { "SLUDGE_BOMB", "THUNDERBOLT", "BRICK_BREAK", "SCREECH" }),
+  mon("CROBAT", { "SLUDGE_BOMB", "AERIAL_ACE", "SHADOW_BALL", "STEEL_WING" }),
+})
+extras({ "KOGA" }, {
+  mon("WEEZING", { "SLUDGE_BOMB", "FLAMETHROWER", "THUNDERBOLT", "WILL_O_WISP" }, H),
+})
+
+-- BRUNO (8 badges)
+team({ "BRUNO" }, {
+  mon("HITMONTOP", { "HI_JUMP_KICK", "MACH_PUNCH", "ROCK_SLIDE", "BULK_UP" }),
+  mon("HITMONLEE", { "HI_JUMP_KICK", "EARTHQUAKE", "ROCK_SLIDE", "MACH_PUNCH" }),
+  mon("HITMONCHAN", { "SKY_UPPERCUT", "THUNDERPUNCH", "ICE_PUNCH", "ROCK_SLIDE" }),
+  mon("STEELIX", { "EARTHQUAKE", "ROCK_SLIDE", "IRON_TAIL", "EXPLOSION" }),
+  mon("MACHAMP", { "CROSS_CHOP", "ROCK_SLIDE", "EARTHQUAKE", "BULK_UP" }),
+})
+extras({ "BRUNO" }, {
+  mon("HERACROSS", { "BRICK_BREAK", "EARTHQUAKE", "ROCK_SLIDE", "SWORDS_DANCE" }, H),
+})
+
+-- KAREN (8 badges)
+team({ "KAREN" }, {
+  mon("UMBREON", { "FAINT_ATTACK", "TOXIC", "CONFUSE_RAY", "WISH" }),
+  mon("VILEPLUME", { "SLEEP_POWDER", "GIGA_DRAIN", "SLUDGE_BOMB", "MOONLIGHT" }),
+  mon("GENGAR", { "THUNDERBOLT", "PSYCHIC", "ICE_PUNCH", "DESTINY_BOND" }),
+  mon("MURKROW", { "DRILL_PECK", "SHADOW_BALL", "STEEL_WING", "THUNDER_WAVE" }),
+  mon("HOUNDOOM", { "FLAMETHROWER", "CRUNCH", "SLUDGE_BOMB", "WILL_O_WISP" }),
+})
+extras({ "KAREN" }, {
+  mon("SNEASEL", { "ICE_BEAM", "BRICK_BREAK", "SHADOW_BALL", "FAKE_OUT" }, H),
+})
+
+-- LANCE (8 badges)
+team({ "LANCE" }, {
+  mon("GYARADOS", { "SURF", "EARTHQUAKE", "ICE_BEAM", "THUNDER_WAVE" }),
+  mon("DRAGONITE", { "THUNDERBOLT", "ICE_BEAM", "DRAGON_CLAW", "THUNDER_WAVE" }),
+  mon("KINGDRA", { "SURF", "ICE_BEAM", "DRAGONBREATH", "RAIN_DANCE" }),
+  mon("AERODACTYL", { "ROCK_SLIDE", "EARTHQUAKE", "AERIAL_ACE", "DOUBLE_EDGE" }),
+  mon("CHARIZARD", { "FLAMETHROWER", "DRAGON_CLAW", "EARTHQUAKE", "AERIAL_ACE" }),
+  mon("DRAGONITE", { "DRAGON_DANCE", "EARTHQUAKE", "AERIAL_ACE", "DRAGON_CLAW" }),
 })
 
 return boss
