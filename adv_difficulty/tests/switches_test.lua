@@ -43,7 +43,7 @@ local function battle(enemyMon, bench, playerMon, turn)
     enemy = { mon = enemyMon, partyIndex = 1, side = "enemy", type1 = enemyMon.t1 },
     player = { mon = playerMon, partyIndex = 1, side = "player", type1 = playerMon.t1 },
   }
-  st._advSwitch = { count = {}, active = 1, since = 0 }
+  st._advSwitch = { count = {}, [1] = { active = 1, since = 0 } }
   return st
 end
 
@@ -72,7 +72,7 @@ DAMAGE.P.stab5.B2 = 30
 
 -- A Pokemon that just came in stays a turn.
 st = battle(mon("E", 90, 50, { 10 }), { mon("B2", 100, 60, { 12 }) }, player, 3)
-st._advSwitch.since = 3
+st._advSwitch[1].since = 3
 check(Switches.decide(env, st) == nil, "came in this turn: stays")
 
 -- At most two switches against one player Pokemon.
@@ -133,8 +133,47 @@ DAMAGE.A["1"] = 50
 check(Switches.replacement(env, st, 1) == 3, "replacement: B's trade (0.6 - 0.2) beats A's (0.5 - 0.9)")
 st.monToSwitchInto = { [1] = 4 }
 check(Switches.replacement(env, st, 1) == nil, "a switch already chosen is left alone")
-st.monToSwitchInto, st.double = nil, true
-check(Switches.replacement(env, st, 1) == nil, "double battles are left alone")
+
+-- Two against two: the foe at 3 is `foe`, beside one that does nothing.
+local function inTwos(foe, bench1, p0, p2)
+  local two = battle(foe, bench1, p0)
+  two.double, two.player, two.enemy = true, nil, { partyIndex = 1 }
+  two.battlers = {
+    [0] = { mon = p0, partyIndex = 1, side = "player", type1 = p0.t1, id = 0 },
+    [1] = { mon = mon("N", 100, 1, {}), partyIndex = 9, side = "enemy", type1 = 0, id = 1 },
+    [2] = { mon = p2, partyIndex = 2, side = "player", type1 = p2.t1, id = 2 },
+    [3] = { mon = foe, partyIndex = 1, side = "enemy", type1 = foe.t1, id = 3 },
+  }
+  two._advSwitch[3] = { active = 1, since = 0 }
+  return two
+end
+DAMAGE = {
+  P = { stab5 = { E = 10, B1 = 80, B2 = 10 } }, Q = { stab6 = { E = 100, B1 = 10, B2 = 30 } },
+  E = { ["10"] = 40 }, B1 = { ["11"] = 50 }, B2 = { ["12"] = 40 },
+}
+local other = mon("Q", 100, 100, {}, 6)
+local function threatened()
+  return inTwos(mon("E", 90, 50, { 10 }), { mon("B1", 100, 60, { 11 }), mon("B2", 100, 60, { 12 }) }, player, other)
+end
+st = threatened()
+pick = Switches.decide(env, st, 3)
+check(pick and pick.reason == "threat" and pick.slot == 3, "the threat may be either; the pick stands both")
+st = threatened()
+st.monToSwitchInto = { [1] = 2 }
+check(Switches.decide(env, st, 3) == nil, "the two foes do not leave in the same turn")
+st = threatened()
+st.battlers[2].mon = mon("Q", 0, 100, {}, 6)
+check(Switches.decide(env, st, 3) == nil, "a fainted one threatens nobody")
+DAMAGE.E["10"] = { P = 100, Q = 0 }
+st = inTwos(mon("E", 90, 150, { 10 }), { mon("B2", 100, 60, { 12 }) }, player, other)
+check(Switches.decide(env, st, 3) == nil, "finish first, whichever of the two")
+DAMAGE.E["10"] = { P = 40, Q = 0 }
+other.speed, player.speed = 10, 10
+st = inTwos(mon("E", 90, 50, { 10 }), { mon("B2", 100, 60, { 12 }) }, player, other)
+check(Switches.decide(env, st, 3) == nil, "it hurts one of them: stays")
+other.speed, player.speed = 100, 100
+st = threatened()
+check(Switches.replacement(env, st, 3) == 3, "replacement: the best trade against both")
 
 -- Shown moves join the threat list, kept per player Pokemon.
 st = battle(mon("E", 90, 50, {}), {}, player)

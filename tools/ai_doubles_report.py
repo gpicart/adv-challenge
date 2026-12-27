@@ -53,7 +53,8 @@ class Choice:
 
 def count_move(m, choice, last):
     m["moves"] += 1
-    if choice.offers():
+    free = choice.row["target"] != ""  # else a locked move, or a turn to recharge
+    if free and choice.offers():
         m["KO on offer"] += 1
         if not choice.takes() and choice.name not in NOT_NOW:
             m["KO not taken"] += 1

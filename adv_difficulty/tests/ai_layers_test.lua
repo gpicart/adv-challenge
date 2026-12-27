@@ -204,12 +204,18 @@ local full = { kind = "item", item = 19, aiItemType = Heals.FULL_RESTORE }
 check(Heals.healedHp(potion, hbattle(20, 10, 100).enemy, henv.param) == 40, "Potion heals 20")
 check(Heals.healedHp(full, hbattle(20, 10, 100).enemy, henv.param) == 100, "Full Restore heals to full")
 
-local function why(battle, act) return Heals.why(henv, battle, act, battle.enemy, battle.player) end
+local function why(battle, act) return Heals.why(henv, battle, act, battle.enemy, { battle.player, battle.other }) end
 DMG = { P = { [89] = 60 }, E = { [33] = 30 } }
 check(why(hbattle(20, 10, 100), potion) == "wasted", "Potion to 40 vs a shown 60: wasted")
 check(why(hbattle(20, 10, 100), full) == nil, "Full Restore to 100 vs 60: heals")
 check(why(hbattle(20, 60, 25), potion) == "finish", "faster and KOs: attacks instead")
 check(why(hbattle(20, 10, 25), full) == nil, "slower: the KO doesn't come first")
+local pair = hbattle(20, 60, 100)
+pair.other = { mon = { name = "Q", hp = 25, maxHp = 100, speed = 50 }, partyIndex = 2 }
+check(why(pair, potion) == "finish", "one of two in reach: attacks instead")
+pair.other.mon.hp = 100
+DMG.P, DMG.Q = {}, { [89] = 60 }
+check(why(pair, potion) == "wasted", "the hit of either of two wastes it")
 check(why(hbattle(20, 10, 100), { kind = "switch", slot = 2 }) == nil, "a switch is left alone")
 
 local hst = { _aiHistory = { items = { 13, 13, 0, 0 } } }
