@@ -22,6 +22,9 @@
 --   * one real battle on ULTRA starts with the trained team.
 -- Prints PASS/FAIL lines and quits with the count.
 --
+-- With A Tale Across the Sea given after the driver, Kanto's bosses are held
+-- to FireRed's tables, and Johto's to their own teams.
+--
 -- ADV_TRAINER_DEX=national does it with TRAINER DEX on NATIONAL
 -- (src/National.lua), to boss_report-<game>-national.tsv, and checks every
 -- Pokemon's moves too.
@@ -134,11 +137,21 @@ return function(game)
       return slot < #rom and rom[slot] or nil
     end
 
+    -- The game a boss's written rows are in and their number there: with A
+    -- Tale Across the Sea, Kanto's have others in Emerald.
+    local regions = dofile(os.getenv("ADV_MODS_ROOT") .. "/shared/Regions.lua").new(function(id)
+      return { exports = game.mods.exports[id] }
+    end)
+    local function homeOf(id)
+      local region, own = regions:trainer(id)
+      return region and region.game or VERSION, own
+    end
+
     -- The size the boss should have, from its ROM team and its table rows.
     local function expectedSize(id, rom, difficulty)
       local size = #rom
       if difficulty == "normal" then return size end
-      for _, row in ipairs(Teams.extrasOf(VERSION, id) or {}) do
+      for _, row in ipairs(Teams.extrasOf(homeOf(id)) or {}) do
         if difficulty == "ultra" or row.hard then size = size + 1 end
       end
       return math.min(size, Teams.SIX)
@@ -159,7 +172,8 @@ return function(game)
     -- its own in the game or legal, and a taught one within the badges.
     local function nationalProblem(id, mon, rom, badges)
       local own, moves = {}, data.moves(mon)
-      local tm = ex.National.leaderTm({ game = VERSION, tableOf = Teams.tableOf }, id)
+      local home, romId = homeOf(id)
+      local tm = ex.National.leaderTm({ game = home, tableOf = Teams.tableOf }, romId)
       for _, r in ipairs(rom) do
         for _, move in ipairs(r.species == mon.species and data.moves(r) or {}) do own[move] = true end
       end
@@ -375,10 +389,13 @@ return function(game)
     session.party = {}
     require("src.core.game3.party").giveMon(session, G3.speciesId(VERSION == "emerald" and "SWAMPERT" or "VENUSAUR"),
       60, "PLAYER")
-    -- A boss whose bag is not the ROM's, so that the battle's shows whose.
+    -- A boss whose bag is not the ROM's, and who brings more Pokemon than
+    -- there, so that the battle's show whose.
     local id = bosses[#bosses]
     for _, boss in ipairs(bosses) do
-      if table.concat(Trainers.foeFromId(boss).items, " ") ~= romBags[boss] then id = boss end
+      local rom = romTeams[boss]
+      if expectedSize(boss, rom, "ultra") > #rom
+        and table.concat(Trainers.foeFromId(boss).items, " ") ~= romBags[boss] then id = boss end
     end
     -- With LEVEL SCALING on BOSSES too: raised first, then trained.
     ex.setOption("levelScaling", "bosses")
