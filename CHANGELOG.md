@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Advance Battle marks how each move fares against the foe before you use it, with a new EFFECTIVENESS option: a green arrow for super effective, a red one for not very effective, a cross for no effect. On KNOWN, the default, only against species you have caught or seen faint; ALWAYS shows it against all, OFF never. Abilities like Levitate are not given away.
+- The improved TRAINER AI plays double battles too, in the five games. From IMPROVED up each foe weighs its moves against both of your Pokemon, takes a sure knock-out on either of them, aims at the one its attack hurts more when the game's rules like both the same, and no longer wastes turns on Protect or on moves that would do nothing. On SHARP, HARD and ULTRA screens, stat drops and weather moves are judged there as in single battles, a foe leaves when either of your Pokemon is about to knock it out, the one who comes in is the best against both, and no healing item is wasted. The two of them play as a team there: they share out your Pokemon or join on one that neither can knock out alone, do not repeat a status, a weather or a screen, and keep Earthquake and the like when it would hurt their own side more. STEVEN in Mossdeep, and LANCE in A Tale Across the Sea, play as well as they do and go along with the move you chose.
+- On IMPROVED, SHARP, HARD and ULTRA, trainers no longer spend their first turn on a set-up that is not worth it. Those with Focus Energy (Machop, Makuhita, Taillow...) nearly always opened with it; now they attack while they have something that hurts. Leer, Tail Whip, Screech, Howl, Growth and the like are used only when your Pokemon falls in fewer turns with them.
+- A move that hits several Pokemon (Surf, Discharge...) no longer stops the game with an error in a double battle when the first one's ability absorbs it, as Water Absorb does. It was an error of gen1recomp.
+- In Emerald, on HARD and ULTRA, TATE and LIZA's team goes better with Claydol's Earthquake, which also hits its own partner. Chimecho, who floats, is in place of Grumpig, and of Hypno in their rematches; it slows both of your Pokemon with Icy Wind and puts them to sleep. With TRAINER DEX on NATIONAL Gengar and Chimecho are in place of Starmie and Gardevoir.
+- With A Tale Across the Sea, ARIANA and her GRUNT (beside LANCE and you) and ARCHER and ARIANA fight two at a time in Johto, with three each on HARD and ULTRA, out of the teams they had.
+- On HARD and ULTRA the bosses use the new items of Advance Items, when its version has them: Flame Orb for one with Guts, Air Balloon or a Berry against the type that hits them four times harder, Big Root, Wide Lens, weather rocks, Light Clay, Power Herb and Weakness Policy. They hold different things more often; they are about as hard as before.
+
 ## 1.1.1 (2026-12-27)
 
 - With Vivid Worlds and WILD SCALING on, the wild Pokemon on the map are raised when they appear, so the one you see is the one you fight. They were raised as the battle started: you touched a Zubat and a Golbat came out.

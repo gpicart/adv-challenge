@@ -33,20 +33,20 @@ local E = {
 }
 Screens.EFFECT = E
 
--- What each effect needs: { who = "player" | "enemy", cat = category }.
+-- What each effect needs: { who = "target" | "enemy", cat = category }.
 -- A list means any one of them is enough.
 Screens.NEEDS = {
-  [E.REFLECT] = { { who = "player", cat = "physical" } },
-  [E.ATTACK_DOWN] = { { who = "player", cat = "physical" } },
-  [E.ATTACK_DOWN_2] = { { who = "player", cat = "physical" } },
-  [E.LIGHT_SCREEN] = { { who = "player", cat = "special" } },
-  [E.SPECIAL_ATTACK_DOWN] = { { who = "player", cat = "special" } },
-  [E.SPECIAL_ATTACK_DOWN_2] = { { who = "player", cat = "special" } },
-  [E.DEFENSE_DOWN] = { { who = "enemy", cat = "physical" } },
-  [E.DEFENSE_DOWN_2] = { { who = "enemy", cat = "physical" } },
-  [E.SPECIAL_DEFENSE_DOWN] = { { who = "enemy", cat = "special" } },
-  [E.SPECIAL_DEFENSE_DOWN_2] = { { who = "enemy", cat = "special" } },
-  [E.TICKLE] = { { who = "player", cat = "physical" }, { who = "enemy", cat = "physical" } },
+  [E.REFLECT] = { { who = "target", cat = "physical" } },
+  [E.ATTACK_DOWN] = { { who = "target", cat = "physical" } },
+  [E.ATTACK_DOWN_2] = { { who = "target", cat = "physical" } },
+  [E.LIGHT_SCREEN] = { { who = "target", cat = "special" } },
+  [E.SPECIAL_ATTACK_DOWN] = { { who = "target", cat = "special" } },
+  [E.SPECIAL_ATTACK_DOWN_2] = { { who = "target", cat = "special" } },
+  [E.DEFENSE_DOWN] = { { who = "user", cat = "physical" } },
+  [E.DEFENSE_DOWN_2] = { { who = "user", cat = "physical" } },
+  [E.SPECIAL_DEFENSE_DOWN] = { { who = "user", cat = "special" } },
+  [E.SPECIAL_DEFENSE_DOWN_2] = { { who = "user", cat = "special" } },
+  [E.TICKLE] = { { who = "target", cat = "physical" }, { who = "user", cat = "physical" } },
 }
 
 Screens.stats = { zeroed = 0 }
@@ -59,9 +59,9 @@ local function stat(mon, a, b)
   return tonumber(mon and (mon[a] or mon[b])) or 0
 end
 
--- The categories the player's Pokemon is known to hit with:
+-- The categories the target is known to hit with:
 -- { physical = bool, special = bool }.
-function Screens.playerCats(env, st, p)
+function Screens.targetCats(env, st, p)
   local cats = {}
   for _, mv in ipairs(env.threatMoves(st, p)) do
     local cat
@@ -80,8 +80,8 @@ function Screens.playerCats(env, st, p)
   return cats
 end
 
--- The categories of the enemy's own attacks with PP left.
-function Screens.enemyCats(env, b)
+-- The categories of the user's own attacks with PP left.
+function Screens.userCats(env, b)
   local cats = {}
   for i = 1, 4 do
     local mv = b.mon and b.mon.moves and b.mon.moves[i]
@@ -95,29 +95,28 @@ function Screens.enemyCats(env, b)
 end
 
 -- True when the move with this effect can't help, given what each side has.
-function Screens.useless(effect, playerCats, enemyCats)
+function Screens.useless(effect, targetCats, userCats)
   local needs = Screens.NEEDS[effect]
   if not needs then return false end
   for _, need in ipairs(needs) do
-    local cats = need.who == "player" and playerCats or enemyCats
+    local cats = need.who == "target" and targetCats or userCats
     if cats[need.cat] then return false end
   end
   return true
 end
 
 -- Rescores the enemy's moves (the engine's `scores`, slots 1..4) in place.
-function Screens.apply(env, st, b, scores, bad)
-  local p = st.player
-  if st.double or not p or not p.mon or not b or not b.mon then return end
-  local playerCats, enemyCats
+function Screens.apply(env, st, b, target, scores, bad)
+  if not target or not target.mon or not b or not b.mon then return end
+  local targetCats, userCats
   for slot = 1, 4 do
     local mv = num(b.mon.moves and b.mon.moves[slot])
     if mv ~= 0 and not (bad and bad[slot]) and (scores[slot] or 0) > 0 then
       local effect = env.effect(mv)
       if Screens.NEEDS[effect] then
-        playerCats = playerCats or Screens.playerCats(env, st, p)
-        enemyCats = enemyCats or Screens.enemyCats(env, b)
-        if Screens.useless(effect, playerCats, enemyCats) then
+        targetCats = targetCats or Screens.targetCats(env, st, target)
+        userCats = userCats or Screens.userCats(env, b)
+        if Screens.useless(effect, targetCats, userCats) then
           scores[slot] = 0
           Screens.stats.zeroed = Screens.stats.zeroed + 1
         end
@@ -155,7 +154,8 @@ function Screens.install(ModBattle, sharpFor, env)
   ModBattle.applyLayers = function(st, b, target, rng, scores, bad)
     original(st, b, target, rng, scores, bad)
     if type(st) ~= "table" or type(scores) ~= "table" or not Screens.sharpFor(st) then return end
-    pcall(Screens.apply, Screens.envNow, st, b, scores, bad)
+    local ok, why = pcall(Screens.apply, Screens.envNow, st, b, target, scores, bad)
+    if not ok then Screens.lastError = why end
   end
   return true
 end

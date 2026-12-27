@@ -1,5 +1,5 @@
--- BATTLE HUD, LAST BALL, CATCH CHANCE and CRITICAL CATCH: the rows
--- src/shared/Settings.lua and src/shared/OptionsPage.lua read, and their page.
+-- BATTLE HUD, LAST BALL, CATCH CHANCE, CRITICAL CATCH and EFFECTIVENESS: the
+-- rows src/shared/Settings.lua and src/shared/OptionsPage.lua read, and their page.
 local OFF_ON = { { "off", "OFF" }, { "on", "ON" } }
 
 return {
@@ -7,6 +7,8 @@ return {
   { key = "lastBall", label = "LAST BALL", place = 2, values = OFF_ON, default = "on" },
   { key = "catchChance", label = "CATCH CHANCE", place = 3, values = OFF_ON, default = "on" },
   { key = "critical", label = "CRITICAL CATCH", place = 4, values = OFF_ON, default = "on" },
+  { key = "effectiveness", label = "EFFECTIVENESS", place = 5, default = "known",
+    values = { { "off", "OFF" }, { "known", "KNOWN" }, { "always", "ALWAYS" } } },
   page = {
     id = "group.adv_battle",
     label = "ADVANCE BATTLE",

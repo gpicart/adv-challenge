@@ -3,12 +3,12 @@
 -- The engine gives every new move battle effect 0, so the game's scripts
 -- read Shell Smash, Hone Claws and Roost as moves with nothing to judge,
 -- and Sucker Punch or Draco Meteor as plain attacks.  On IMPROVED and
--- SHARP, in single battles:
+-- SHARP:
 --
 --   * Shell Smash and Hone Claws gain 2 when there is a turn to spend (half
 --     the HP or more, no stage of that kind already at +2, and a hit from
---     the player's Pokemon that leaves the user standing after), else they
---     lose 10;
+--     the player's Pokemon, from each of its two in a double battle, that
+--     leaves the user standing after), else they lose 10;
 --   * Roost gains 2 under half the HP and loses 10 over 70%;
 --   * Sucker Punch loses 10 when the player's Pokemon last used a move that
 --     is no attack.
@@ -47,10 +47,11 @@ local function setUp(env, st, user, target, rule)
   for _, stat in ipairs(rule.stats) do
     if (tonumber(user.stages and user.stages[stat]) or 0) >= 2 then return -NewMovesAi.BAD end
   end
-  if strongest(env, st, target, user, env.threatMoves(st, target)) > hp(user) * rule.risk then
-    return -NewMovesAi.BAD
+  local hit = 0
+  for _, foe in ipairs(env.foes(st, user, target)) do
+    hit = hit + strongest(env, st, foe, user, env.threatMoves(st, foe))
   end
-  return NewMovesAi.GOOD
+  return hit > hp(user) * rule.risk and -NewMovesAi.BAD or NewMovesAi.GOOD
 end
 
 local function roost(user)
@@ -75,9 +76,8 @@ function NewMovesAi.change(env, st, user, target, num)
 end
 
 -- Rescores the enemy's moves (the engine's `scores`, slots 1..4) in place.
-function NewMovesAi.apply(env, st, user, scores, bad)
-  local target = st.player
-  if st.double or hp(target) <= 0 or hp(user) <= 0 then return end
+function NewMovesAi.apply(env, st, user, target, scores, bad)
+  if hp(target) <= 0 or hp(user) <= 0 then return end
   for slot = 1, 4 do
     local num = tonumber(user.mon.moves and user.mon.moves[slot]) or 0
     if num ~= 0 and not (bad and bad[slot]) and (scores[slot] or 0) > 0 then
@@ -122,7 +122,7 @@ function NewMovesAi.install(ModBattle, raisedFor, env)
   ModBattle.applyLayers = function(st, b, target, rng, scores, bad)
     original(st, b, target, rng, scores, bad)
     if type(st) ~= "table" or type(scores) ~= "table" or not raisedFor(st) then return end
-    local ok, why = pcall(NewMovesAi.apply, env, st, b, scores, bad)
+    local ok, why = pcall(NewMovesAi.apply, env, st, b, target, scores, bad)
     if not ok then NewMovesAi.lastError = why end
   end
   return true

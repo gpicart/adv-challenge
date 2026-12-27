@@ -31,6 +31,11 @@
 -- each, as the game's own pick reads types) and the moves it has used this
 -- battle.  Never its unused moves.
 --
+-- In a double battle each foe looks at both of the player's: either may be the
+-- one that knocks it out, or the one it can finish or hurt; a bench Pokemon
+-- counts by the most it does to one and the most one does to it.  The two of
+-- a side do not leave in the same turn.
+--
 -- Guards: it finishes first (no switch when the enemy is at least as fast
 -- and can knock the player out), a Pokemon that came in stays a turn, at
 -- most two switches against each of the player's Pokemon, never when
@@ -40,11 +45,14 @@
 -- tests can hand stand-ins.
 local Switches = {}
 
--- src/Heals.lua, beside this file (main.lua sets it too).
+-- src/Heals.lua and src/Sides.lua, beside this file (main.lua sets them too).
 do
-  local name = (...)
-  local ok, Heals = pcall(require, type(name) == "string" and (name:gsub("Switches$", "Heals")) or "")
-  Switches.Heals = ok and Heals or nil
+  local here = (...)
+  local function beside(name)
+    local ok, module = pcall(require, type(here) == "string" and (here:gsub("Switches$", name)) or "")
+    return ok and module or nil
+  end
+  Switches.Heals, Switches.Sides = beside("Heals"), beside("Sides")
 end
 
 Switches.STAB_POWER = 80
@@ -108,29 +116,37 @@ function Switches.damage(env, st, attacker, defender, move, high)
   if env.field and opts.adapter then
     local Field, known = Switches.Field, row ~= move and num or nil
     if Field.stopped(env.field, opts.adapter, defender, known, tonumber(row.type)) then return 0 end
-    Field.fill(env.field, st, opts.adapter, defender, opts)
+    Field.fill(env.field, st, opts.adapter, defender, opts, row)
   end
   local ok, d = pcall(env.Damage.calc, attacker, defender, num, opts)
   return ok and tonumber(d) or 0
 end
 
--- The player's moves the AI has seen, by party slot, kept on the battle.
-function Switches.note(st)
-  local p = st.player
-  if not p or not p.mon then return end
-  st._advShown = st._advShown or {}
-  local idx = p.partyIndex or 1
-  local row = st._advShown[idx] or {}
-  st._advShown[idx] = row
-  local last = p.lastMoveId or p.lastMove
-  local num = tonumber(last)
-  if num and num ~= 0 then row[num] = true end
+-- A Pokemon of the battle, by its side and party slot.
+local function shownKey(b) return (b.side or "player") .. (b.partyIndex or 1) end
+
+local function noteLast(shown, b)
+  local num = b and b.mon and tonumber(b.lastMoveId or b.lastMove) or 0
+  if num == 0 then return end
+  local row = shown[shownKey(b)] or {}
+  shown[shownKey(b)] = row
+  row[num] = true
 end
 
--- The moves the player's Pokemon has used this battle, sorted.
+-- The moves the battle has shown, by Pokemon, kept on the battle: the
+-- player's in a single one, those of all four in a double one.
+function Switches.note(st)
+  st._advShown = st._advShown or {}
+  if not st.double then return noteLast(st._advShown, st.player) end
+  for id = 0, 3 do
+    if not (st.absent and st.absent[id]) then noteLast(st._advShown, (st.battlers or {})[id]) end
+  end
+end
+
+-- The moves a Pokemon has used this battle, sorted.
 function Switches.shownMoves(st, p)
   local out = {}
-  for num in pairs((st._advShown or {})[p.partyIndex or 1] or {}) do out[#out + 1] = num end
+  for num in pairs((st._advShown or {})[shownKey(p)] or {}) do out[#out + 1] = num end
   table.sort(out)
   return out
 end
@@ -211,10 +227,9 @@ local function trapped(e, p)
 end
 Switches.trapped = trapped
 
--- One bench Pokemon against the player's: what it takes and loses, as
--- shares of HP (0..1), and whether it is faster.
-function Switches.trade(env, st, mon, slot, p)
-  local b = env.State.makeBattler(mon, "enemy", { id = 1, partyIndex = slot, st = st })
+-- One bench Pokemon in the place of `e` against one of the other side: what
+-- it takes and loses, as shares of HP (0..1), and whether it is faster.
+local function against(env, st, b, p)
   local pHp, mHp = math.max(1, hp(p)), math.max(1, hp(b))
   local takes = math.min(1, best(env, st, b, p, ownAttacks(b), false) / pHp)
   local loses = math.min(1, best(env, st, p, b, Switches.threatMoves(st, p), true) / mHp)
@@ -224,6 +239,20 @@ end
 local function score(takes, loses, faster)
   if takes >= 1 and faster then return 2 + (1 - loses) end
   return takes - loses
+end
+
+-- The same against all in front: the best it takes from one of them, and the
+-- worst one of them takes from it.
+function Switches.trade(env, st, e, slot, foes)
+  local mon = Switches.Sides.party(st, e)[slot]
+  local b = env.State.makeBattler(mon, e.side or "enemy", { id = e.id or 1, partyIndex = slot, st = st })
+  local takes, loses, faster = 0, 0, false
+  for _, p in ipairs(foes) do
+    local t, l, f = against(env, st, b, p)
+    loses = math.max(loses, l)
+    if score(t, 0, f) >= score(takes, 0, faster) then takes, faster = t, f end
+  end
+  return takes, loses, faster
 end
 
 -- The bench slots the enemy may send (the engine's own check).
@@ -236,11 +265,10 @@ local function bench(env, st, id)
 end
 
 -- The best bench slot by trade, with an optional filter(takes, loses).
-function Switches.bestBench(env, st, id, filter)
-  local p = st.player
+function Switches.bestBench(env, st, e, foes, filter)
   local bestSlot, bestScore
-  for _, i in ipairs(bench(env, st, id)) do
-    local takes, loses, faster = Switches.trade(env, st, st.foeParty[i], i, p)
+  for _, i in ipairs(bench(env, st, e.id or 1)) do
+    local takes, loses, faster = Switches.trade(env, st, e, i, foes)
     if not filter or filter(takes, loses, faster) then
       local s = score(takes, loses, faster)
       if not bestScore or s > bestScore then bestSlot, bestScore = i, s end
@@ -249,59 +277,93 @@ function Switches.bestBench(env, st, id, filter)
   return bestSlot
 end
 
--- May SHARP think of a switch this turn?  Returns the battle's memory of
--- its switches and the player's slot, or nil.
-local function mayLeave(st, e, p)
-  if st.double or not e or not p or not e.mon or not p.mon or hp(e) <= 0 or hp(p) <= 0 then return nil end
+-- The enemy's Pokemon at a position, and those in front of it that stand.
+local function sides(st, id)
+  local e = st.double and (st.battlers or {})[id] or not st.double and st.enemy or nil
+  if not e or not e.mon then return nil end
+  local foes = {}
+  for _, p in ipairs(Switches.Sides.foes(st, e, st.player)) do
+    if p.mon and hp(p) > 0 then foes[#foes + 1] = p end
+  end
+  return e, foes
+end
+
+-- The battle's memory of the switches: `count` by the player's slot, and
+-- since when each position has had its Pokemon.
+local function memory(st, id, e)
   local mem = st._advSwitch or { count = {} }
   st._advSwitch = mem
-  if mem.active ~= e.partyIndex then mem.active, mem.since = e.partyIndex, st.turn or 0 end
-  if (st.turn or 0) - (mem.since or 0) < 1 then return nil end
-  local foe = p.partyIndex or 1
-  if (mem.count[foe] or 0) >= Switches.MAX_PER_FOE or trapped(e, p) then return nil end
-  return mem, foe
+  local place = mem[id] or {}
+  mem[id] = place
+  if place.active ~= e.partyIndex then place.active, place.since = e.partyIndex, st.turn or 0 end
+  return mem.count, place
+end
+
+local function partnerLeaves(st, id)
+  return st.double and (st.monToSwitchInto or {})[(id + 2) % 4] ~= nil
+end
+
+-- May SHARP think of a switch this turn?  Returns the count of its switches
+-- by the player's slot, or nil.
+local function mayLeave(st, id, e, foes)
+  if hp(e) <= 0 or #foes == 0 then return nil end
+  local count, place = memory(st, id, e)
+  if (st.turn or 0) - (place.since or 0) < 1 or partnerLeaves(st, id) then return nil end
+  for _, p in ipairs(foes) do
+    if (count[p.partyIndex or 1] or 0) >= Switches.MAX_PER_FOE or trapped(e, p) then return nil end
+  end
+  return count
 end
 
 -- For a Pokemon that hardly hurts: a clearly better one that takes the hit
--- well; for one that does nothing at all, any that hurts and lives.
-local function outOfWeak(env, st, low, high, pHp)
-  local slot = Switches.bestBench(env, st, 1, function(takes, loses)
-    return loses < 0.5 and takes >= 1 / 3 and takes >= 2 * low / pHp
+-- well; for one that does nothing at all, any that hurts and lives.  `low`
+-- and `high` are shares of HP.
+local function outOfWeak(env, st, e, foes, low, high)
+  local slot = Switches.bestBench(env, st, e, foes, function(takes, loses)
+    return loses < 0.5 and takes >= 1 / 3 and takes >= 2 * low
   end)
   if slot then return slot, "notouch" end
-  if high * Switches.STUCK > pHp then return nil end
-  return Switches.bestBench(env, st, 1, function(takes, loses) return loses < 1 and takes >= 1 / 4 end), "stuck"
+  if high * Switches.STUCK > 1 then return nil end
+  return Switches.bestBench(env, st, e, foes, function(takes, loses) return loses < 1 and takes >= 1 / 4 end), "stuck"
 end
 
-local function choose(env, st, e, p)
-  local eFaster = Switches.speed(env, st, e) >= Switches.speed(env, st, p)
-  local attacks = usableAttacks(env, e)
-  local low = best(env, st, e, p, attacks, false)
-  if eFaster and low >= hp(p) then return nil end -- finish first
-  if not eFaster and best(env, st, p, e, Switches.threatMoves(st, p), false) >= hp(e) then
-    return Switches.bestBench(env, st, 1, function(_, loses) return loses < 0.5 end), "threat"
+local function choose(env, st, e, foes)
+  local attacks, threatened = usableAttacks(env, e), false
+  local low, high = 0, 0
+  for _, p in ipairs(foes) do
+    local eFaster = Switches.speed(env, st, e) >= Switches.speed(env, st, p)
+    local least = best(env, st, e, p, attacks, false)
+    if eFaster and least >= hp(p) then return nil end -- finish first
+    threatened = threatened
+      or not eFaster and best(env, st, p, e, Switches.threatMoves(st, p), false) >= hp(e)
+    low = math.max(low, least / hp(p))
+    high = math.max(high, best(env, st, e, p, attacks, true) / hp(p))
   end
-  local high = best(env, st, e, p, attacks, true)
-  if high * 4 <= hp(p) then return outOfWeak(env, st, low, high, hp(p)) end
+  if threatened then
+    return Switches.bestBench(env, st, e, foes, function(_, loses) return loses < 0.5 end), "threat"
+  end
+  if high * 4 <= 1 then return outOfWeak(env, st, e, foes, low, high) end
 end
 
--- The switch SHARP makes this turn, or nil: { slot, reason }.
-function Switches.decide(env, st)
-  local e, p = st.enemy, st.player
-  local mem, foe = mayLeave(st, e, p)
-  if not mem then return nil end
-  local slot, reason = choose(env, st, e, p)
+-- The switch SHARP makes this turn at a position, or nil: { slot, reason }.
+function Switches.decide(env, st, id)
+  id = id or 1
+  local e, foes = sides(st, id)
+  local count = e and mayLeave(st, id, e, foes)
+  if not count then return nil end
+  local slot, reason = choose(env, st, e, foes)
   if not slot then return nil end
-  mem.count[foe] = (mem.count[foe] or 0) + 1
+  for _, p in ipairs(foes) do count[p.partyIndex or 1] = (count[p.partyIndex or 1] or 0) + 1 end
   Switches.stats[reason] = Switches.stats[reason] + 1
   return { slot = slot, reason = reason }
 end
 
 -- The replacement on SHARP; nil leaves the game's own pick.
 function Switches.replacement(env, st, id)
-  if st.double or (id % 2) ~= 1 or not st.player or not st.player.mon or hp(st.player) <= 0 then return nil end
-  if st.monToSwitchInto and st.monToSwitchInto[id] then return nil end
-  return Switches.bestBench(env, st, id)
+  if (id % 2) ~= 1 or st.monToSwitchInto and st.monToSwitchInto[id] then return nil end
+  local e, foes = sides(st, id)
+  if not e or #foes == 0 then return nil end
+  return Switches.bestBench(env, st, e, foes)
 end
 
 -- What Heals.why reads, on the engine.
@@ -309,6 +371,7 @@ function Switches.healEnv(env)
   return {
     damage = function(st, a, d, mv) return Switches.damage(env, st, a, d, mv, false) end,
     speed = function(st, b) return Switches.speed(env, st, b) end,
+    limits = function(b) return env.limits(b, env.adapter()) end,
     ownAttacks = Switches.ownAttacks,
     shownMoves = Switches.shownMoves,
     param = function(item)
@@ -319,47 +382,72 @@ function Switches.healEnv(env)
   }
 end
 
--- Installs both on the engine (and SHARP's heal rule, src/Heals.lua):
---   hooks     mod.hooks (battle.enemy_switch_or_item)
---   Engine    src/core/game3/battle/engine.lua (mostSuitableMon, by field)
---   sharpFor  function(st) -> true when this battle plays SHARP
-function Switches.install(hooks, Engine, sharpFor, env)
-  env = env or Switches.env()
+-- The game's heal, put back in the bag when it would be wasted.
+local function keepHeal(env, st, id, native, bag)
+  local Heals, e, foes = Switches.Heals, sides(st, id)
+  if not Heals or not e then return native end
+  local ok, why = pcall(Heals.why, Switches.healEnv(env), st, native, e, foes)
+  if not ok then Switches.lastError = why end
+  if not ok or not why then return native end
+  Heals.restore(st, bag)
+  Heals.stats[why] = Heals.stats[why] + 1
+  return false
+end
+
+-- The engine's hook does not say who asks: Ai.switchOrItem does.
+local function watchAsker(Ai)
+  local asking = { id = 1 }
+  local original = Ai.switchOrItem
+  Ai.switchOrItem = function(st, adapter, id, rng)
+    asking.id = id or 1
+    return original(st, adapter, id, rng)
+  end
+  return asking
+end
+
+local function hookActions(hooks, sharpFor, env, asking)
   hooks:wrap("battle.enemy_switch_or_item", function(nextFn, st, ...)
-    local sharp = type(st) == "table" and sharpFor(st)
-    if not sharp then return nextFn(st, ...) end
+    local id = asking.id
+    if type(st) ~= "table" or id % 2 ~= 1 or not sharpFor(st) then return nextFn(st, ...) end
     Switches.note(st)
-    local Heals = Switches.Heals
-    local bag = Heals and Heals.snapshot(st)
-    local native = nextFn(st, ...)
-    if Heals then
-      local okHeal, why = pcall(Heals.why, Switches.healEnv(env), st, native)
-      if okHeal and why then
-        Heals.restore(st, bag)
-        Heals.stats[why] = Heals.stats[why] + 1
-        native = false
-      end
-    end
+    local bag = Switches.Heals and Switches.Heals.snapshot(st)
+    local native = keepHeal(env, st, id, nextFn(st, ...), bag)
     if native then return native end
-    local ok, pick = pcall(Switches.decide, env, st)
+    local ok, pick = pcall(Switches.decide, env, st, id)
+    if not ok then Switches.lastError = pick end
     if ok and pick then return { kind = "switch", slot = pick.slot } end
     return native
   end)
-  if type(Engine) ~= "table" or type(Engine.mostSuitableMon) ~= "function" then return false end
-  Switches.sharpFor = sharpFor
-  if Engine._advChallengeReplace then return true end
+end
+
+local function wrapReplacement(Engine, env)
   local original = Engine.mostSuitableMon
-  Engine._advChallengeReplace = true
   Engine.mostSuitableMon = function(st, adapter, side)
     local pick = original(st, adapter, side)
     local id = (type(side) == "number") and side or (side == "enemy" and 1) or (type(side) == "table" and side.id)
-    if type(st) ~= "table" or id ~= 1 or not Switches.sharpFor(st) then return pick end
+    if type(st) ~= "table" or not id or id % 2 ~= 1 or not Switches.sharpFor(st) then return pick end
     local ok, mine = pcall(Switches.replacement, env, st, id)
+    if not ok then Switches.lastError = mine end
     if not ok or not mine then return pick end
     Switches.stats.replaced = Switches.stats.replaced + 1
     if mine ~= pick then Switches.stats.changed = Switches.stats.changed + 1 end
     return mine
   end
+end
+
+-- Installs both on the engine (and SHARP's heal rule, src/Heals.lua):
+--   hooks     mod.hooks (battle.enemy_switch_or_item)
+--   Engine    src/core/game3/battle/engine.lua (mostSuitableMon, by field)
+--   Ai        src/core/game3/battle/ai.lua (switchOrItem, by field)
+--   sharpFor  function(st) -> true when this battle plays SHARP
+function Switches.install(hooks, Engine, Ai, sharpFor, env)
+  env = env or Switches.env()
+  hookActions(hooks, sharpFor, env, watchAsker(Ai))
+  if type(Engine) ~= "table" or type(Engine.mostSuitableMon) ~= "function" then return false end
+  Switches.sharpFor = sharpFor
+  if Engine._advChallengeReplace then return true end
+  Engine._advChallengeReplace = true
+  wrapReplacement(Engine, env)
   return true
 end
 

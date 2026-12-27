@@ -2,7 +2,7 @@
 
 A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp).
 
-A new battle screen, SELECT to throw the last ball you used, that ball's chance to catch, and the later games' critical captures. For Ruby, Sapphire, Emerald, FireRed and LeafGreen, with gen1recomp 0.4.20 or later.
+A new battle screen, SELECT to throw the last ball you used, that ball's chance to catch, the later games' critical captures, and a mark on each move that says how it fares against the foe. For Ruby, Sapphire, Emerald, FireRed and LeafGreen, with gen1recomp 0.4.20 or later.
 
 It works alone. CRITICAL CATCH is the only one of its options that changes a rule of the game: it makes catching a little easier. Its options are on the ADVANCE BATTLE page of OPTIONS and belong to the save. Each one works without the others.
 
@@ -12,6 +12,7 @@ It works alone. CRITICAL CATCH is the only one of its options that changes a rul
 | LAST BALL | OFF / ON | ON |
 | CATCH CHANCE | OFF / ON | ON |
 | CRITICAL CATCH | OFF / ON | ON |
+| EFFECTIVENESS | OFF / KNOWN / ALWAYS | KNOWN |
 
 ## Battle HUD
 
@@ -48,6 +49,15 @@ It is likelier the higher the game's own odds are and the more species you have 
 
 A Master Ball and the catching lessons never have one. The Safari Zone does.
 
+## Effectiveness
+
+A small mark on each move, before you use it: a green arrow up if it is super effective, a red arrow down if it is not very effective, a grey cross if it does nothing. Two arrows are x4 or x1/4. Normal damage and status moves have no mark.
+
+- KNOWN shows them only against a species you have caught, or have seen faint in battle since you installed this version. ALWAYS shows them against every foe.
+- They go by types. An ability like Levitate counts only once the battle has told you of it. Hidden Power has no mark.
+- In double battles a move that hits both foes has two marks, in the order they stand. The others show theirs while you choose the target, and the card says it in words.
+- With BATTLE HUD off the marks are beside the names in the game's own window. There, in double battles, only while you choose the target.
+
 ## Works with
 
 These are optional:
@@ -55,7 +65,7 @@ These are optional:
 - [Advance Moves](https://github.com/gpicart/adv-moves): with Advance Split, the move's card shows if it is physical, special or status. Advance Fairy's type has its colour.
 - [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea) and the other Advance mods.
 
-Other mods read the options with `mod.find("adv_battle").exports.option(key)` (`hud`, `lastBall`, `catchChance`, `critical`); `exports.catchChance(ball)` answers a ball's chance now, nil out of a battle, and `exports.critical:force()` makes the next ball a critical capture, for tests.
+Other mods read the options with `mod.find("adv_battle").exports.option(key)` (`hud`, `lastBall`, `catchChance`, `critical`, `effectiveness`); `exports.catchChance(ball)` answers a ball's chance now, nil out of a battle, and `exports.critical:force()` makes the next ball a critical capture, for tests.
 
 ## Credits
 

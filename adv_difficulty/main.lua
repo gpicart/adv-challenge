@@ -18,9 +18,13 @@
 --     battle wrong fixed so the scripts' own rules fire (src/TurnCount.lua,
 --     src/ScriptFixes.lua), and the foe's choice made before the player's
 --     item works, not after (src/TurnChoice.lua); on IMPROVED and SHARP, no
---     move that would do nothing now (src/Spent.lua) and the knock-out first
+--     move that would do nothing now (src/Spent.lua), no set-up that is not
+--     worth its turn (src/SetUps.lua), the knock-out first
 --     (src/Finish.lua), and adv_moves' new moves judged
---     (src/NewMovesAi.lua); on SHARP,
+--     (src/NewMovesAi.lua), in double battles for each of the player's two
+--     (src/DoubleChoice.lua) and the player's ally too, on SHARP as a team
+--     (src/Teamwork.lua); a move at several that an ability absorbs no
+--     longer stops the battle (src/SpreadAbsorb.lua); on SHARP,
 --     switches under threat and a better pick after a knock-out
 --     (src/Switches.lua), no wasted heal (src/Heals.lua), and screens and
 --     stat drops judged by the moves (src/Screens.lua).
@@ -32,10 +36,11 @@
 -- `mod.find("adv_difficulty").exports.option(key)`.
 
 local MODULES = {
-  "BossStep", "Difficulty", "Side", "BossItems", "BossBag", "BallTray",
+  "BossStep", "Difficulty", "Side", "ModernItems", "BossItems", "BossBag", "BallTray",
   "Teams", "NewMoves", "Known", "Upgrade",
-  "Legal", "AiFlags", "TurnCount", "TurnChoice", "ScriptFixes", "Field", "Switches", "Heals",
-  "Screens", "Weather", "Spent", "NewMovesAi", "Finish", "Categories",
+  "Legal", "AiFlags", "TurnCount", "TurnChoice", "ScriptFixes", "Field", "Sides", "Switches", "Heals",
+  "Screens", "Weather", "Spent", "SetUps", "NewMovesAi", "Finish", "DoubleChoice",
+  "Teamwork", "SpreadAbsorb", "Categories",
   "Sets", "Extras", "OrdinaryItems", "OrdinaryStep", "Zones", "National", "Foreign", "Late",
 }
 local SHARED = { "Engine", "OptionsPage", "Bosses", "Evolution", "SpeciesData", "GameData", "SplitMod", "FoeSteps",
@@ -50,7 +55,7 @@ local function loadModules(src)
   m.Settings = require(src .. "shared.Settings").new(require(src .. "Options"))
   for _, name in ipairs(SHARED) do m[name] = require(src .. "shared." .. name) end
   for _, name in ipairs(TEAM_TABLES) do m.Teams.register(name, require(src .. "teams." .. name)) end
-  m.Switches.Heals, m.Switches.Field = m.Heals, m.Field
+  m.Switches.Heals, m.Switches.Field, m.Switches.Sides = m.Heals, m.Field, m.Sides
   return m
 end
 
@@ -90,18 +95,24 @@ local function installAi(app)
     return m.AiFlags.level(app.option) ~= "game" and m.AiFlags.eligible(st)
   end
   local Engine = engine("core.game3.battle.engine")
-  if Engine and Ai then m.Switches.install(mod.hooks, Engine, sharpFor) end
+  m.SpreadAbsorb.install(Engine)
+  if Engine and Ai then m.Switches.install(mod.hooks, Engine, Ai, sharpFor) end
   local ModBattle = engine("core.game3.battle.mod_registries")
   if ModBattle then
-    m.Spent.install(ModBattle, raisedFor, m.Spent.env(m.Switches.note, m.Switches.shownMoves))
+    m.Spent.install(ModBattle, raisedFor, m.Spent.env(m.Switches.note, m.Switches.shownMoves, m.Sides))
     local categories = m.Categories.new(m.SplitMod.new(mod.find))
     m.Screens.install(ModBattle, sharpFor,
       m.Screens.env(categories.of, categories.splitOn, m.Switches.threatMoves))
-    local weatherEnv = m.Weather.env(m.Switches)
+    local weatherEnv = m.Weather.env(m.Switches, m.Sides)
+    m.SetUps.install(ModBattle, raisedFor, weatherEnv)
     m.Weather.install(ModBattle, sharpFor, weatherEnv)
     local newMovesEnv = m.NewMovesAi.env(weatherEnv)
     m.NewMovesAi.install(ModBattle, raisedFor, newMovesEnv)
-    m.Finish.install(ModBattle, raisedFor, m.Finish.env(newMovesEnv, m.NewMovesAi)) -- the last word
+    local finishEnv = m.Finish.env(newMovesEnv, m.NewMovesAi)
+    m.Finish.install(ModBattle, raisedFor, finishEnv) -- the last word
+    local team = m.DoubleChoice.teams(m.Teamwork, m.Teamwork.env(m.Finish, finishEnv), sharpFor,
+      m.DoubleChoice.playerChose)
+    if Ai then m.DoubleChoice.install(Ai, raisedFor, m.DoubleChoice.env(Ai, ModBattle, weatherEnv, team, m.Sides)) end
   end
 end
 
@@ -237,15 +248,27 @@ local function exportAi(exports, app)
   exports.healStats = function() return Heals.stats end
   exports.screenStats = function() return Screens.stats end
   exports.spentStats = function() return app.m.Spent.stats end
+  exports.setUpStats = function() return app.m.SetUps.stats end
   exports.newMovesStats = function() return app.m.NewMovesAi.stats end
   exports.finishStats = function() return app.m.Finish.stats end
   exports.weatherStats = function() return Weather.stats end
+  exports.doubleStats = function() return app.m.DoubleChoice.stats end
+  exports.teamStats = function() return app.m.Teamwork.stats end
+  -- The last error each rule kept to itself, by module: none in a sound run.
+  exports.aiErrors = function()
+    local out = {}
+    for name, module in pairs(app.m) do out[name] = module.lastError end
+    return out
+  end
   exports.resetAiStats = function()
+    app.m.DoubleChoice.resetStats()
+    app.m.Teamwork.resetStats()
     Switches.resetStats()
     Heals.resetStats()
     Screens.resetStats()
     Weather.resetStats()
     app.m.Spent.resetStats()
+    app.m.SetUps.resetStats()
     app.m.Finish.resetStats()
     app.m.NewMovesAi.resetStats()
   end

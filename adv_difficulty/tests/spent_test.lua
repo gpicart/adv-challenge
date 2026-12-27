@@ -2,6 +2,7 @@
 -- root with luajit adv_difficulty/tests/spent_test.lua.
 package.path = "./?.lua;" .. package.path
 local Spent = require("adv_difficulty.src.Spent")
+local Sides = require("adv_difficulty.src.Sides")
 
 local failures, checks = 0, 0
 local function check(cond, msg)
@@ -11,6 +12,7 @@ end
 
 -- A move's number is its effect here, but for attacks of a type: 1000 + type.
 local env = {
+  sides = Sides,
   effect = function(num) return num < 1000 and num or 0 end,
   type = function(num) return num >= 1000 and num - 1000 or 0 end,
   moves = function(b) return b.mon.moves end,
@@ -27,9 +29,8 @@ local function score(effect, user, target, st, extra)
   user.mon = { moves = extra or { effect, 1000 } }
   user.type1 = user.type1 or 0
   target.mon = { status = target.status }
-  st.player, st.enemySide, st.playerSide = target, st.enemySide or {}, st.playerSide or {}
   local out = { 100, 100, 0, 0 }
-  Spent.apply(env, st, user, out, st.bad)
+  Spent.apply(env, st, user, target, out, st.bad)
   check(st.bad or out[2] == 100, "the attack beside it keeps its score")
   return out[1]
 end
@@ -69,9 +70,6 @@ check(score(E.PROTECT, { expProtectStreak = 1, last = 1000 }, { status = "TOX" }
   "after another move it is new")
 check(score(E.ENDURE) == 100 and score(E.ENDURE, { expProtectStreak = 1, last = E.PROTECT }) == 0,
   "Endure after Protect")
-
--- Where the rules stay out.
-check(score(E.TAUNT, nil, { expTauntedTurns = 1 }, { double = true }) == 100, "single battles only")
 check(score(E.TAUNT, nil, { expTauntedTurns = 1 }, { bad = { true } }) == 100, "not a move it can't use")
 
 print(("%d checks, %d failures"):format(checks, failures))

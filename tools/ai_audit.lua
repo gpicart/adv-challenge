@@ -22,14 +22,17 @@
 -- and the trainer, so the same trainer meets the same rolls at every AI
 -- level up to the first decision that differs.
 --
--- Double battles are skipped: the player's side has no stand-in for them
--- yet (they are counted in the "skipped" line).
+-- With AUDIT_DOUBLES=1 it plays the double battles in place of the single
+-- ones (tools/ai_doubles.lua); those not played are counted as "skipped".
 --
 -- Environment:
 --   AUDIT_OUT     the TSV (default /tmp/ai_report.tsv)
 --   AUDIT_AI      TRAINER AI levels to run, a comma list of game,
 --                 improved, sharp (default game,improved,sharp)
 --   AUDIT_ONLY    a Lua pattern on the trainer class name (LEADER...)
+--   AUDIT_DOUBLES 1: the trainers who fight double battles
+--   AUDIT_DIFFICULTY  normal (default), hard or ultra; the last two play SHARP
+--   AUDIT_BADGES  how many badges the player has (default 0)
 --   AUDIT_LIMIT   at most this many trainers (a quick try)
 --   DRIVER_SEED   the battles' random stream (default 1)
 local VERSION = os.getenv("ADV_DRIVER_VERSION") or "emerald"
@@ -122,6 +125,9 @@ local function readConfig()
     levels = levels,
     only = only ~= "" and only or nil,
     limit = tonumber(os.getenv("AUDIT_LIMIT") or ""),
+    doubles = os.getenv("AUDIT_DOUBLES") == "1",
+    difficulty = os.getenv("AUDIT_DIFFICULTY") or "normal",
+    badges = tonumber(os.getenv("AUDIT_BADGES") or "") or 0,
     out = os.getenv("AUDIT_OUT") or "/tmp/ai_report.tsv",
   }
 end
@@ -142,6 +148,10 @@ local function newReader(eng)
     local ok, limits = pcall(eng.Engine.moveLimitations, battler, eng.Battle._adapter)
     return ok and type(limits) == "table" and limits or {}
   end
+  -- In a double battle a move at both of a side does half to each.
+  local function halved(st, defender, m)
+    return st.double and tonumber(m.target) == 8 and eng.State.countPresentOnSide(st, defender.side) == 2
+  end
   -- `high`: the highest roll, else the lowest.  0 for a move of NOT_A_KO.
   function R.damage(st, attacker, defender, num, high)
     local m = R.moveRow(num)
@@ -149,9 +159,15 @@ local function newReader(eng)
     local ok, d = pcall(eng.Damage.calc, attacker, defender, num, {
       forceCrit = false, forceRoll = high and 100 or 85,
       rng = function(lo, hi) return high and (hi or lo) or lo end,
-      adapter = eng.Battle._adapter, st = st,
+      adapter = eng.Battle._adapter, st = st, spread = halved(st, defender, m),
     })
     return ok and tonumber(d) or 0
+  end
+  -- The highest roll times the accuracy.
+  function R.expected(st, attacker, defender, num)
+    local m = R.moveRow(num)
+    local accuracy = m and (m.accuracy or 0) > 0 and math.min(100, m.accuracy) or 100
+    return R.damage(st, attacker, defender, num, true) * accuracy / 100
   end
   return R
 end
@@ -210,9 +226,7 @@ local function playerSlot(R, st)
   for i = 1, 4 do
     local num = p.mon.moves and p.mon.moves[i]
     if num and num ~= 0 and not bad[i] then
-      local m = R.moveRow(num)
-      local acc = m and (m.accuracy or 0) > 0 and math.min(100, m.accuracy) or 100
-      local d = R.damage(st, p, e, num, true) * acc / 100
+      local d = R.expected(st, p, e, num)
       if d > best then bestSlot, best = i, d end
     end
   end
@@ -287,17 +301,17 @@ local COLUMNS = { "game", "ai", "trainer", "class", "name", "romFlags", "flags",
 
 -- Writes one row; `row` goes by column name, a column without a value
 -- stays empty.
-local function writeRow(out, row)
+local function writeRow(out, row, columns)
   local cells = {}
-  for i, name in ipairs(COLUMNS) do
+  for i, name in ipairs(columns or COLUMNS) do
     cells[i] = tostring(row[name] == nil and "" or row[name]):gsub("[\t\n]", " ")
   end
   out:write(table.concat(cells, "\t"), "\n")
 end
 
-local function openTsv(path)
+local function openTsv(path, columns)
   local out = assert(io.open(path, "w"))
-  out:write(table.concat(COLUMNS, "\t"), "\n")
+  out:write(table.concat(columns, "\t"), "\n")
   return out
 end
 
@@ -363,6 +377,15 @@ local function openTurn(run, fight)
   fight.pending, fight.undecided = row, true
 end
 
+-- The player's menu is open: the command; true when the battle stalled.
+local function command(run, fight)
+  if run.doubles then return run.doubles.command(run, fight) end
+  flushTurn(run, fight)
+  if fight.turn >= MAX_TURNS then return true end
+  openTurn(run, fight)
+  return false
+end
+
 -- Runs the battle turn by turn; answers true when it stalled.
 local function playTurns(run, fight)
   local Battle, Ui = run.eng.Battle, run.eng.Ui
@@ -372,9 +395,7 @@ local function playTurns(run, fight)
     fight.st = Battle.getState()
     local st = fight.st
     if Battle._phase == "command" and st and not Ui._pendingCommand and not st.over then
-      flushTurn(run, fight)
-      if fight.turn >= MAX_TURNS then return true end
-      openTurn(run, fight)
+      if command(run, fight) then return true end
     elseif run.last then
       noteDecision(run, fight)
     end
@@ -392,13 +413,13 @@ local function writeEnd(run, fight, party, foe)
   row.pFainted = #mine - alive(mine)
   row.eFainted, row.eAlive = #(theirs or {}) - alive(theirs), alive(theirs)
   row.pHpLost = ("%.3f"):format(hpLost(mine))
-  writeRow(run.out, row)
+  writeRow(run.out, row, run.columns)
 end
 
 local function startBattle(run, foe, trainerId, party)
   run.eng.Ui.reset({ headless = true })
   return run.eng.Battle.start({ headless = true, autoFight = false, playerParty = party,
-    foe = foe, trainerId = trainerId, aiFlags = foe.aiFlags, session = run.session,
+    foe = foe, trainerId = trainerId, double = foe.doubleBattle or nil, aiFlags = foe.aiFlags, session = run.session,
     trainerName = foe.trainerName, trainerClass = foe.trainerClass,
     trainerClassName = foe.trainerClassName, playerGender = 1, trainerItems = foe.items })
 end
@@ -421,6 +442,7 @@ local function playBattle(run, level, trainerId, info, foe)
     game = VERSION, ai = level, trainer = trainerId, class = info.className, name = info.name,
     romFlags = info.aiFlags, flags = st and st.aiFlags,
   } }
+  run.fight = fight
   if playTurns(run, fight) then counts.stalled = counts.stalled + 1 end
   noteDecision(run, fight)
   flushTurn(run, fight)
@@ -430,11 +452,18 @@ end
 
 -- ------------------------------------------------------------ the run
 
-local function setLevel(challenge, level)
+local function setLevel(challenge, level, difficulty)
   if not challenge then return level == "game" end
-  challenge.setOption("difficulty", "normal")
+  challenge.setOption("difficulty", difficulty)
   challenge.setOption("trainerAi", level)
   return challenge.aiLevel() == level
+end
+
+local function setBadges(count)
+  if count == 0 then return end
+  local Flags = require("src.core.game3.scripting.flags")
+  local store = require("src.core.game3.scripting.space").getStore()
+  for i = 1, 8 do Flags.setBadge(store, i, i <= count) end
 end
 
 local function resetStats(challenge)
@@ -452,8 +481,8 @@ local function playLevel(run, level, first)
     local foe = info and Trainers.foeFromId(trainerId)
     if not foe then
       if first then counts.empty = counts.empty + 1 end
-    elseif foe.doubleBattle then
-      if first then counts.double = counts.double + 1 end
+    elseif (foe.doubleBattle and true or false) ~= config.doubles then
+      if first then counts.skipped = counts.skipped + 1 end
     elseif (not config.only or tostring(info.className):match(config.only))
       and (not config.limit or done < config.limit) then
       done = done + 1
@@ -474,12 +503,32 @@ local function sayStats(challenge, level)
     say("stats heals %s: kept to finish %d, kept as wasted %d", level, hs.finish or 0, hs.wasted or 0)
   end
   if sc then say("stats screens %s: moves set to 0 %d", level, sc.zeroed or 0) end
+  local db = stats("doubleStats")
+  if db then
+    say("stats doubles %s: chosen %d, other than the game's %d, to finish %d", level,
+      db.chosen, db.changed, db.finished)
+  end
+  local team = stats("teamStats")
+  if team then
+    say("stats team %s: partner spared %d, left to the first %d, joined it %d, repeats %d", level,
+      team.spared, team.left, team.joined, team.repeated)
+  end
+end
+
+-- An error in the mod's rules only shows here: the game's choice plays on.
+local function countAiErrors(run)
+  local errors = run.challenge and run.challenge.aiErrors and run.challenge.aiErrors() or {}
+  for name, why in pairs(errors) do
+    say("AI error in %s: %s", name, tostring(why))
+    run.counts.errors = run.counts.errors + 1
+  end
 end
 
 local function sayTotals(run)
+  countAiErrors(run)
   local c = run.counts
-  say("stats battles %d, stalled %d, errors %d, skipped doubles %d, no team %d", c.battles, c.stalled,
-    c.errors, c.double, c.empty)
+  say("stats battles %d, stalled %d, errors %d, skipped %s %d, no team %d", c.battles, c.stalled,
+    c.errors, run.config.doubles and "singles" or "doubles", c.skipped, c.empty)
   say("game %s, profile %s", VERSION, tostring(run.eng.BattleProfile.get(run.session).gameId))
   say((c.errors > 0 or c.battles == 0) and "FAIL" or "PASS")
 end
@@ -491,20 +540,32 @@ local function watchDecisions(run)
   local chooseAction = Ai.chooseAction
   Ai.chooseAction = function(st, id, opts)
     local act = chooseAction(st, id, opts)
+    if run.doubles and act then run.doubles.note(run, st, id, act) end
     if (id or 1) == AI_SLOT and act then run.last = act end
     return act
   end
+end
+
+-- tools/ai_doubles.lua with the pieces of this file, when it was asked for.
+local function doublesOf(config)
+  if not config.doubles then return nil end
+  return dofile(os.getenv("ADV_MODS_ROOT") .. "/tools/ai_doubles.lua")({
+    MAX_TURNS = MAX_TURNS, hpOf = hpOf, pct = pct, moveNames = moveNames,
+    newRow = newRow, fillDecision = fillDecision, writeRow = writeRow,
+  })
 end
 
 local function newRun(game)
   local session = startGame(game)
   sayMods(game.mods)
   local eng, config = engineModules(), readConfig()
+  local doubles = doublesOf(config)
   return {
+    doubles = doubles, columns = doubles and doubles.COLUMNS or COLUMNS,
     eng = eng, R = newReader(eng), config = config, session = session,
     challenge = dofile(os.getenv("ADV_MODS_ROOT") .. "/shared/tests/pack.lua")(game),
     trainers = tonumber(eng.Trainers.pack().trainerCount) or 0,
-    counts = { battles = 0, stalled = 0, errors = 0, double = 0, empty = 0 },
+    counts = { battles = 0, stalled = 0, errors = 0, skipped = 0, empty = 0 },
   }
 end
 
@@ -512,10 +573,11 @@ local function audit(game)
   local run = newRun(game)
   local config, challenge = run.config, run.challenge
   watchDecisions(run)
-  run.out = openTsv(config.out)
+  run.out = openTsv(config.out, run.columns)
+  setBadges(config.badges)
   say("trainers %d, levels %s, seed %d", run.trainers, table.concat(config.levels, ","), config.seed)
   for i, level in ipairs(config.levels) do
-    if not setLevel(challenge, level) then
+    if not setLevel(challenge, level, config.difficulty) then
       error("TRAINER AI " .. level .. " can't be set (is adv_difficulty installed?)")
     end
     resetStats(challenge)

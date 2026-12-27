@@ -27,6 +27,9 @@ local MOVES = {
   { damage = 120, effect = 0, accuracy = 100, priority = 0, later = true }, -- 14 Phantom Force
   { damage = 120, effect = 0, accuracy = 100, priority = 0, cost = 2 }, -- 15 Close Combat
   { damage = 120, effect = 0, accuracy = 100, priority = 0 }, -- 16 the same, no cost
+  { damage = 70, effect = 0, accuracy = 90, priority = 0, target = 8 }, -- 17 Rock Slide
+  { damage = 120, effect = 0, accuracy = 100, priority = 0, target = 4 }, -- 18 Thrash
+  { damage = 90, effect = 0, accuracy = 100, priority = 0, target = 32 }, -- 19 Earthquake
 }
 local env = {
   damage = function(_, _, _, num) return MOVES[num].damage end,
@@ -36,6 +39,8 @@ local env = {
   firstTurn = function(b) return b.first end,
   status = function(b) return b.status end,
   weather = function(st) return st.weather end,
+  partner = function(st) return st.partner end,
+  foes = function(st, _, target) return st.foes or { target } end,
 }
 -- The scores of `moves` against a Pokemon with `left` HP.
 local function rescore(moves, left, opts)
@@ -45,7 +50,7 @@ local function rescore(moves, left, opts)
   local target = opts.target or {}
   target.mon = { hp = left }
   local out = opts.scores or { 100, 100, 100, 100 }
-  Finish.apply(env, { player = target, weather = opts.weather, double = opts.double }, user, out, opts.bad)
+  Finish.apply(env, { weather = opts.weather, double = opts.double }, user, target, out, opts.bad)
   return out
 end
 local function first(moves, left, opts)
@@ -69,7 +74,24 @@ check(first({ 11, 1 }, 60, { scores = { 101, 100, 0, 0 }, target = { substituteH
 check(first({ 13, 1 }, 60, { user = { speed = 5, first = true } }) == 13, "Fake Out on the first turn")
 check(first({ 13, 1 }, 60, { user = { speed = 5 } }) == 1, "and not later")
 check(first({ 11, 1 }, 60, { scores = { 101, 100, 0, 0 }, bad = { false, true } }) == 11, "a move it can't use")
-check(first({ 11, 1 }, 60, { scores = { 101, 100, 0, 0 }, double = true }) == 11, "single battles only")
+
+-- Two of the player's.
+local function other(left) return { mon = { hp = left } } end
+local function inTwos(moves, left, right, partner)
+  local target = { mon = { hp = left } }
+  local out = { 100, 100, 0, 0 }
+  local st = { foes = { target, other(right) }, partner = partner }
+  Finish.apply(env, st, { speed = 20, mon = { hp = 50, moves = moves } }, target, out)
+  return moves[out.ko], out.both
+end
+local move, both = inTwos({ 16, 17 }, 60, 60)
+check(move == 17 and both, "one that takes both before a surer one")
+move, both = inTwos({ 16, 17 }, 60, 90)
+check(move == 16 and not both, "not when the other stands it")
+check(inTwos({ 19, 1 }, 60, 60, other(110)) == 19, "Earthquake beside a partner that stands it")
+check(inTwos({ 19, 1 }, 60, 60, other(100)) == 1, "not when it may knock it out")
+check(inTwos({ 18, 11 }, 60, 60) == nil and inTwos({ 18, 11 }, 60, nil) == nil, "a random target is not sure")
+check(first({ 18, 11 }, 60, { scores = { 100, 101, 0, 0 } }) == 18, "but it is with one in front")
 
 check(rescore({ 4, 1 }, 200)[1] == 90, "Focus Punch in the open")
 check(rescore({ 4, 1 }, 200, { user = { substituteHP = 9 } })[1] == 100, "behind a Substitute")

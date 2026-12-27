@@ -1,7 +1,9 @@
 -- The four moves, each on its type's colour with its PP as a bar, and a card
--- with the type, category and PP of the one under the cursor.
+-- with the type, category and PP of the one under the cursor.  EFFECTIVENESS
+-- puts its marks on them (MoveMarks), and the card says it of the foe pointed at.
 local Paint = require((...):gsub("[^%.]+$", "Paint"))
 local Panel = require((...):gsub("[^%.]+$", "Panel"))
+local MarkArt = require((...):gsub("[^%.]+$", "MarkArt"))
 local MoveMenu = {}
 MoveMenu.__index = MoveMenu
 
@@ -21,9 +23,9 @@ local W, H = 76, 17
 local CARD = { x = 165, y = 116, w = 71, h = 40 }
 
 -- `engine`: BattleUi, Moves, Types, RomText.  `split()`: adv_split's exports,
--- nil without it.
-function MoveMenu.new(engine, split)
-  return setmetatable({ engine = engine, split = split, names = {} }, MoveMenu)
+-- nil without it.  `marks`: a MoveMarks.
+function MoveMenu.new(engine, split, marks)
+  return setmetatable({ engine = engine, split = split, marks = marks, names = {} }, MoveMenu)
 end
 
 -- adv_split writes the category with the name in Ruby and Sapphire's own
@@ -53,8 +55,10 @@ function MoveMenu:rows(mon)
   return rows
 end
 
+local function placeOf(slot) return 5 + 80 * ((slot - 1) % 2), 118 + 20 * math.floor((slot - 1) / 2) end
+
 local function button(row, slot, on)
-  local x, y = 5 + 80 * ((slot - 1) % 2), 118 + 20 * math.floor((slot - 1) / 2)
+  local x, y = placeOf(slot)
   if not row then return Panel.hole(x, y, W, H) end
   local color = TYPES[row.type] or OTHER
   local shadow = Paint.shade(color, 0.4)
@@ -80,11 +84,13 @@ function MoveMenu:details(row)
   Paint.text(text, CARD.x + 65 - Paint.width(text), CARD.y + 19, color, { shadow = "fold" })
 end
 
-function MoveMenu:drawCard(row, swapping)
+function MoveMenu:drawCard(row, swapping, target)
   Panel.card(CARD.x, CARD.y, CARD.w, CARD.h)
   if swapping then
     local text = tostring(self.engine.RomText.plain("gText_BattleSwitchWhich"))
     Panel.lines(text, CARD.x + 6, CARD.y + 3, 15, "ink", { shadow = "fold" })
+  elseif target then
+    MarkArt.target(target, CARD)
   elseif row then
     self:details(row)
   end
@@ -103,7 +109,11 @@ function MoveMenu:draw(state)
     if slot ~= at then button(rows[slot], slot, slot == moving) end
   end
   button(rows[at], at, true)
-  self:drawCard(rows[at], moving)
+  for slot = 1, 4 do
+    local x, y = placeOf(slot)
+    self.marks:drawOn(state, slot, x + W, y)
+  end
+  self:drawCard(rows[at], moving, self.marks:target(state))
 end
 
 return MoveMenu

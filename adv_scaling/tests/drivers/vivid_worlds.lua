@@ -80,10 +80,13 @@ return function(game)
     return onMap()
   end
 
-  -- The lowest and the highest level of `list`.
+  -- The lowest and the highest level of `list` in the grass: a water's own
+  -- levels are up to thirty apart.
   local function levels(list)
     local low, high = 100, 0
-    for _, e in ipairs(list) do low, high = math.min(low, e.level), math.max(high, e.level) end
+    for _, e in ipairs(list) do
+      if e.terrain == "land" then low, high = math.min(low, e.level), math.max(high, e.level) end
+    end
     return low, high
   end
 
@@ -110,7 +113,7 @@ return function(game)
   local function seenRaised()
     local list = fill("on")
     local low, high = levels(list)
-    check(#list >= 4 and low >= 30 and high <= 50, ("ON: %d on the map, Lv%d to Lv%d"):format(#list, low, high))
+    check(#list >= 4 and low >= 40 and high <= 50 and high > 0, ("ON: %d on the map, in the grass Lv%d to Lv%d"):format(#list, low, high))
     U.wait(200)
     U.still(game, ("%s/%s-scaled-map.png"):format(SHOTS, VERSION))
     local entity = evolvedOne(onMap())
@@ -120,7 +123,7 @@ return function(game)
   local function seenAsRolled()
     local list = fill("off")
     local _, high = levels(list)
-    check(#list >= 4 and high < 40, ("OFF: %d on the map, up to Lv%d"):format(#list, high))
+    check(#list >= 4 and high < 40, ("OFF: %d on the map, in the grass up to Lv%d"):format(#list, high))
     scaling.setOption("wildScaling", "on")
     fightSame(onMap()[1], "seen with OFF, fought with ON")
   end

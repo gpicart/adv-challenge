@@ -210,18 +210,27 @@ a Lucky Egg, a fainted Pokemon, an Egg, and LEVEL CAP on.
   none; `if_would_go_first` compared bare Speeds instead of `Engine.speedOf`.
   Every TRAINER AI level. The foe's item stays unknown: the port keeps no item
   history. The ROM's rule for Spikes is one layer.
-- `src/Weather.lua` (SHARP, single battles): a weather move goes first when
+- `src/Weather.lua` (SHARP): a weather move goes first when
   two or more of the enemy's standing Pokemon gain from it, another weather
   or none is on, the user has half its HP, and no knock-out is on offer to it
   or, from a faster Pokemon, against it.
-- `src/Spent.lua` (IMPROVED and SHARP, single battles): a move that is sure
+- `src/Spent.lua` (IMPROVED and SHARP): a move that is sure
   to fail by what the trainer can see scores 0 (the ROM's scripts only check
   some of the reasons). Protect, Detect and Endure score 0 right after one
   that worked; Protect and Detect lose 10 when the turn they pass brings
   nothing. A sixteenth from weather does not count as something. Simulated
   on SHARP: useless moves 685 to 268 in 2,134 battles; the hail team's wins
   46% to 65%, the stall team's 51% to 60%, the other twelve within 5 points.
-- `src/Finish.lua` (IMPROVED and SHARP, single battles), the last rule to
+- `src/SetUps.lua` (IMPROVED and SHARP): SETUP_FIRST_TURN adds 2 to any
+  set-up on the first turn, so on HARD, against a Ralts, 11 of the 13
+  Pokemon with Focus Energy that moved opened with it. It loses 10 while
+  the user has an attack that hurts; so does a one-stage rise of Attack or
+  Sp. Atk, or a drop of Defense or Sp. Def, that does not make the target
+  fall in fewer turns, itself counted. Simulated on Emerald, HARD, 777
+  battles before and after: Focus Energy 11 to 0 first turns, set-ups on the
+  first turn 95 to 64 against a Ralts line and 115 to 87 against the stock
+  team; wins stay level (528 to 527, 48 to 49).
+- `src/Finish.lua` (IMPROVED and SHARP), the last rule to
   score: a sure knock-out this turn goes first; Focus Punch in the open and
   attacks that charge in the open lose 10. `src/Field.lua` gives
   `Switches.damage` the weather, the screens and the abilities that stop an
@@ -233,7 +242,7 @@ a Lucky Egg, a fainted Pokemon, an Egg, and LEVEL CAP on.
   lives through the hit comes in. Simulated: turns stuck that way 254 to 160
   in 3,254 battles (70 of the 160 are one Pokemon held by Ingrain), and 43
   to 12 in 255 boss battles on ULTRA. Wins stay level.
-- `src/NewMovesAi.lua` (IMPROVED and SHARP, single battles): adv_moves' moves
+- `src/NewMovesAi.lua` (IMPROVED and SHARP): adv_moves' moves
   all have battle effect 0, so the scripts can't judge them; Shell Smash,
   Hone Claws, Roost and Sucker Punch get a rule. `Switches.speed` and
   `if_would_go_first` turn around under Trick Room (`st.advTrickRoom`).
@@ -321,6 +330,14 @@ How the tables are written (approved by gpicart, 2026-12-24):
   last Pokemon first; berries and type items before the third badge
   (gpicart's pick), the strong ones from it on; an item that suits two of the
   team goes to both, never to a third.
+- Advance Items' things (`src/ModernItems.lua`) come in two lists, before and
+  after the Leftovers, measured with the AI simulator item by item: 30
+  battles each against three random Pokemon. The Leftovers beat Light Clay,
+  the weather rocks, Weakness Policy and the Berries; the Air Balloon and the
+  Flame Orb beat what was there. Toxic Orb is out: with it Milotic knocked out
+  a quarter less. Whole ULTRA battles came out even (Emerald 112 wins of 215
+  before, 114 after; FireRed 140 of 210 before, 139 after): the items bring
+  variety, not difficulty.
 - No extras for Wally in Mauville (his one Ralts) nor for Maxie and Tabitha
   in Mossdeep (a double battle takes three from each).
 

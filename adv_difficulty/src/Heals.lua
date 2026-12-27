@@ -57,22 +57,28 @@ function Heals.healedHp(act, b, param)
   return math.min(top, hp(b) + amount)
 end
 
--- Why the heal is wasted ("finish" or "wasted"), or nil.
---   env  { damage(st, attacker, defender, move) at the lowest roll,
---          speed(st, b), ownAttacks(b), shownMoves(st, p), param(item) }
-function Heals.why(env, st, act)
-  local e, p = st.enemy, st.player
-  if st.double or type(act) ~= "table" or act.kind ~= "item" then return nil end
-  if not e or not p or not e.mon or not p.mon or hp(p) <= 0 then return nil end
-  local healed = Heals.healedHp(act, e, env.param)
-  if not healed then return nil end
-  if env.speed(st, e) >= env.speed(st, p) then
-    for _, mv in ipairs(env.ownAttacks(e)) do
-      if env.damage(st, e, p, mv) >= hp(p) then return "finish" end
+-- Does it have a knock-out to take first on one of `foes`?
+local function finishes(env, st, e, foes)
+  for _, p in ipairs(foes) do
+    for _, mv in ipairs(env.speed(st, e) >= env.speed(st, p) and env.ownAttacks(e) or {}) do
+      if env.damage(st, e, p, mv) >= hp(p) then return true end
     end
   end
-  for _, mv in ipairs(env.shownMoves(st, p)) do
-    if env.damage(st, p, e, mv) >= healed then return "wasted" end
+  return false
+end
+
+-- Why the heal of `e`, facing `foes`, is wasted ("finish" or "wasted"), or nil.
+--   env  { damage(st, attacker, defender, move) at the lowest roll,
+--          speed(st, b), ownAttacks(b), shownMoves(st, p), param(item) }
+function Heals.why(env, st, act, e, foes)
+  if type(act) ~= "table" or act.kind ~= "item" then return nil end
+  local healed = Heals.healedHp(act, e, env.param)
+  if not healed then return nil end
+  if finishes(env, st, e, foes) then return "finish" end
+  for _, p in ipairs(foes) do
+    for _, mv in ipairs(env.shownMoves(st, p)) do
+      if env.damage(st, p, e, mv) >= healed then return "wasted" end
+    end
   end
   return nil
 end

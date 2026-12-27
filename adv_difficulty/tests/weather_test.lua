@@ -34,13 +34,14 @@ local env = {
   threatMoves = function(_, p) return p.mon.moves end,
   damage = function(_, _, _, num) return MOVES[num][4] end,
   speed = function(_, b) return b.speed end,
+  foes = function(st, _, p) return st.foes or { p } end,
 }
 -- The scores after the rule, from 100, 104, 100, 0.
 local function scores(user, bench, more)
   local st = { player = battler({ 4 }), team = { user, unpack(bench) } }
   for k, v in pairs(more or {}) do st[k] = v end
   local out = { 100, 104, 100, 0 }
-  Weather.apply(env, st, user, out, st.bad)
+  Weather.apply(env, st, user, st.player, out, st.bad)
   return table.concat(out, " ")
 end
 local FIRST, SAME = "105 104 100 0", "100 104 100 0"
@@ -55,7 +56,9 @@ check(scores(sunny(), { battler({ 2 }, { mon = { hp = 0, maxHp = 100, moves = { 
   "a fainted one does not count")
 check(scores(sunny(), { fire }, { weather = "SUN" }) == SAME, "not when it is on")
 check(scores(sunny(), { fire }, { weather = "RAIN" }) == FIRST, "over another weather")
-check(scores(sunny(), { fire }, { double = true }) == SAME, "single battles only")
+check(scores(sunny(), { fire }, { foes = { battler({ 4 }), battler({ 6 }, { speed = 99 }) } }) == SAME,
+  "not with a faster one that knocks it out beside the target")
+check(scores(sunny(), { fire }, { foes = { battler({ 4 }), battler({ 4 }) } }) == FIRST, "two that do little: it goes")
 check(scores(sunny(), { fire }, { bad = { true } }) == SAME, "not a move it can't use")
 check(scores(battler({ 1, 6 }), { fire }) == SAME, "it takes a knock-out first")
 check(scores(sunny({ mon = { hp = 49, maxHp = 100, moves = { 1, 2 } } }), { fire }) == SAME, "not under half its HP")
@@ -68,7 +71,7 @@ check(scores(battler({ 5 }), { steel }) == SAME, "a Normal type does not gain fr
 check(scores(battler({ 8 }, { type1 = 15 }), { ice }) == FIRST, "hail: Ice")
 check(scores(battler({ 7 }), { battler({ 4 }, { ability = "SWIFT_SWIM" }), battler({ 4 }, { ability = "SWIFT_SWIM" }) })
   == FIRST, "rain: Swift Swim")
-check(Weather.stats.first == 7, "and it counts them: " .. Weather.stats.first)
+check(Weather.stats.first == 8, "and it counts them: " .. Weather.stats.first)
 
 print(("%d/%d checks passed"):format(checks - failures, checks))
 os.exit(failures == 0 and 0 or 1)
