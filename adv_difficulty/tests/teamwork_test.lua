@@ -109,7 +109,20 @@ st.turn = 5
 seen = nil
 team(st, 3).adjust(st, me, left, {})
 check(seen == nil, "never last turn's")
-check(DoubleChoice.teams(spy, env, function() return false end)(st, 3) == nil, "under SHARP each plays alone")
+local function never() return false end
+check(DoubleChoice.teams(spy, env, never)(st, 3) == nil, "under SHARP each foe plays alone")
+
+-- The player's ally, who knows what the player chose.
+local choice = { kind = "move", move = 3, target = 1 }
+local beside = DoubleChoice.teams(spy, env, never, function() return choice end)
+beside(st, 2).adjust(st, right, mate, {})
+check(seen and seen.user == left and seen.num == 3 and seen.target == 1, "the ally goes with the player's choice")
+choice = { kind = "bag" }
+beside(st, 2).adjust(st, right, mate, {})
+check(seen == nil, "an item says nothing")
+st._advActs[2] = { turn = 5, act = act }
+team(st, 3).adjust(st, me, left, {})
+check(seen == nil, "and no foe knows what the ally does")
 
 print(("%d/%d checks passed"):format(checks - failures, checks))
 os.exit(failures == 0 and 0 or 1)

@@ -22,6 +22,8 @@ TRAINER AI turns on more of the game's own AI scripts for every trainer:
 
 In double battles, from IMPROVED up, each foe weighs its moves against both of your Pokemon and takes a sure knock-out on either of them. On SHARP either of your two counts as the danger to switch out of, the one who comes in is the best against both, and your opponents never switch both in one turn. There the two also play as a team: the second one leaves a Pokemon that the first is sure to knock out, joins it when the two together can knock one out, does not repeat its status, weather or screen, and neither uses a move like Earthquake when it costs them more than you.
 
+Whoever fights beside you (STEVEN in Emerald's Mossdeep, LANCE in A Tale Across the Sea) chooses in the same way from IMPROVED up, and goes along with the move you chose. Nobody across the field knows what you or your partner chose.
+
 At every level the game's own AI rules read the battle right: no Fake Out after the first turn, no Rain Dance in rain, Sunny Day when it is not sunny, no Disable, Encore or Taunt on a Pokemon that already has one (the engine read those wrong).
 
 Wild battles, the Battle Frontier and Battle Tents, the Trainer Hill, the Trainer Tower, link battles and the tutorial battles keep the game's AI at every level.

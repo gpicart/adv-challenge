@@ -21,7 +21,8 @@
 --     move that would do nothing now (src/Spent.lua) and the knock-out first
 --     (src/Finish.lua), and adv_moves' new moves judged
 --     (src/NewMovesAi.lua), in double battles for each of the player's two
---     (src/DoubleChoice.lua); a move at several that an ability absorbs no
+--     (src/DoubleChoice.lua) and the player's ally too, on SHARP as a team
+--     (src/Teamwork.lua); a move at several that an ability absorbs no
 --     longer stops the battle (src/SpreadAbsorb.lua); on SHARP,
 --     switches under threat and a better pick after a knock-out
 --     (src/Switches.lua), no wasted heal (src/Heals.lua), and screens and
@@ -107,8 +108,9 @@ local function installAi(app)
     m.NewMovesAi.install(ModBattle, raisedFor, newMovesEnv)
     local finishEnv = m.Finish.env(newMovesEnv, m.NewMovesAi)
     m.Finish.install(ModBattle, raisedFor, finishEnv) -- the last word
-    local team = m.DoubleChoice.teams(m.Teamwork, m.Teamwork.env(m.Finish, finishEnv), sharpFor)
-    if Ai then m.DoubleChoice.install(Ai, raisedFor, m.DoubleChoice.env(Ai, ModBattle, weatherEnv, team)) end
+    local team = m.DoubleChoice.teams(m.Teamwork, m.Teamwork.env(m.Finish, finishEnv), sharpFor,
+      m.DoubleChoice.playerChose)
+    if Ai then m.DoubleChoice.install(Ai, raisedFor, m.DoubleChoice.env(Ai, ModBattle, weatherEnv, team, m.Sides)) end
   end
 end
 
