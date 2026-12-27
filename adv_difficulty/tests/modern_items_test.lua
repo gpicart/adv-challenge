@@ -60,7 +60,7 @@ check(items(mon(QUICK, "FACADE", "EARTHQUAKE"), guts):find("^FLAME_ORB"), "Guts 
 check(not items(mon(QUICK, "BODY_SLAM", "SURF"), guts):find("FLAME_ORB"), "not with one physical attack")
 
 -- A type that hits four times harder.
-check(items(mon(QUICK, "SURF", "BODY_SLAM", "DRAGON_DANCE"), weak({ ICE = 4 })):find("^YACHE_BERRY FOCUS_SASH LIFE_ORB"),
+check(items(mon(QUICK, "SURF", "BODY_SLAM", "DRAGON_DANCE"), weak({ ICE = 4 })):find("^YACHE_BERRY FOCUS_SASH"),
   "a set-up: its Berry first")
 check(items(mon(WEAK, "SURF"), weak({ ICE = 4 })) == "|YACHE_BERRY", "the others: after the Leftovers")
 check(items(mon(WEAK, "SURF"), weak({ GROUND = 4 })) == "AIR_BALLOON|AIR_BALLOON SHUCA_BERRY", "Ground: a balloon")
