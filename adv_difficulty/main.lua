@@ -53,7 +53,7 @@ local function loadModules(src)
   m.Settings = require(src .. "shared.Settings").new(require(src .. "Options"))
   for _, name in ipairs(SHARED) do m[name] = require(src .. "shared." .. name) end
   for _, name in ipairs(TEAM_TABLES) do m.Teams.register(name, require(src .. "teams." .. name)) end
-  m.Switches.Heals, m.Switches.Field = m.Heals, m.Field
+  m.Switches.Heals, m.Switches.Field, m.Switches.Sides = m.Heals, m.Field, m.Sides
   return m
 end
 
@@ -94,7 +94,7 @@ local function installAi(app)
   end
   local Engine = engine("core.game3.battle.engine")
   m.SpreadAbsorb.install(Engine)
-  if Engine and Ai then m.Switches.install(mod.hooks, Engine, sharpFor) end
+  if Engine and Ai then m.Switches.install(mod.hooks, Engine, Ai, sharpFor) end
   local ModBattle = engine("core.game3.battle.mod_registries")
   if ModBattle then
     m.Spent.install(ModBattle, raisedFor, m.Spent.env(m.Switches.note, m.Switches.shownMoves, m.Sides))
