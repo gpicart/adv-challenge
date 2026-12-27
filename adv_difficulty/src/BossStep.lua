@@ -25,6 +25,7 @@
 --                             being played and the trainer's own number
 --   ctx.late                  is the boss fought far above the game's levels
 --                             (src/Late.lua)?  Then also ctx.zones, ctx.seed
+--   ctx.anyDex                then it may evolve out of the game's own dex
 local Difficulty = require((...):gsub("BossStep$", "Difficulty"))
 local Side = require((...):gsub("BossStep$", "Side"))
 local Teams = require((...):gsub("BossStep$", "Teams"))
@@ -58,7 +59,7 @@ local function fitLate(trainerId, classId, party, ctx, env)
   local seed = ctx.seed(classId, trainerId)
   local sets = Sets.env(ctx.data, env.badges, seed)
   Late.apply(party,
-    function(species, level, mon) return ctx.zones.grow(species, level, mon, seed, ctx.national) end,
+    function(species, level, mon) return ctx.zones.grow(species, level, mon, seed, ctx.national or ctx.anyDex) end,
     function(mon) return National.row(mon, mon.species, env.romId, {}, env) end,
     function(mon) return Sets.build(mon, sets) end)
 end

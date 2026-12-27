@@ -26,11 +26,11 @@ local function checkRows(where, rows, most)
 end
 
 -- The data files load and have the format.
-for _, name in ipairs({ "emerald", "rs", "frlg" }) do
+for _, name in ipairs({ "emerald", "rs", "frlg", "johto" }) do
   local data = require("adv_difficulty.src.teams." .. name)
   check(next(data.teams) and next(data.extras), name .. ".lua has teams and extras")
   for id, rows in pairs(data.teams) do checkRows(name .. " " .. id, rows, 6) end
-  check(next(data.swaps), name .. ".lua has swaps")
+  check(next(data.swaps) or name == "johto", name .. ".lua has swaps")
   for id, swaps in pairs(data.swaps) do
     local rows = {}
     for i, entry in ipairs(swaps) do
@@ -48,7 +48,18 @@ for _, name in ipairs({ "emerald", "rs", "frlg" }) do
   end
 end
 check(Teams.tableOf("ruby") == "rs" and Teams.tableOf("leafgreen") == "frlg"
-  and Teams.tableOf("emerald") == "emerald", "games to tables")
+  and Teams.tableOf("emerald") == "emerald" and Teams.tableOf("johto") == "johto", "games to tables")
+
+-- Johto's leaders have six on ULTRA, and on HARD their own and one a badge.
+do
+  local johto = require("adv_difficulty.src.teams.johto")
+  local HARD_SIZE = { FALKNER = 3, BUGSY = 4, WHITNEY = 4, MORTY = 6, CHUCK = 6, JASMINE = 6, PRYCE = 6, CLAIR = 6 }
+  for name, size in pairs(HARD_SIZE) do
+    local count, all = #johto.teams[name], #johto.teams[name] + #johto.extras[name]
+    for _, row in ipairs(johto.extras[name]) do count = count + (row.hard and 1 or 0) end
+    check(count == size and all == 6, ("%s: %d on HARD, %d on ULTRA"):format(name, count, all))
+  end
+end
 
 -- A made-up table.
 Teams.register("frlg", {

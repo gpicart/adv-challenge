@@ -41,7 +41,7 @@ local MODULES = {
 local SHARED = { "Engine", "OptionsPage", "Bosses", "Evolution", "SpeciesData", "GameData", "SplitMod", "FoeSteps",
   "Regions" }
 -- The bosses' written teams, one table for each (src/teams/).
-local TEAM_TABLES = { "emerald", "rs", "frlg" }
+local TEAM_TABLES = { "emerald", "rs", "frlg", "johto" }
 
 -- The mod's own modules by name; `src` is the folder as `require` takes it.
 local function loadModules(src)
@@ -153,13 +153,19 @@ local function writtenRematch(app, trainerId)
 end
 
 -- Where the trainer is from, for src/BossStep.lua: only with more than one
--- region is it anything but the game being played.
+-- region is it anything but the game being played.  A boss of a region read
+-- from no game goes by name in its table (src/teams/johto.lua).
 local function addRegion(ctx, app, foe)
   local region, romId = app.regions:trainer(foe.trainerId)
   ctx.zones = app.zones(region or app.regions:rows()[1])
-  if not region then return end
+  local drawn = not region and app.regions:drawnTrainer(foe.trainerId)
+  if not region and not (drawn and drawn.boss) then return end
   local rom = engine("core.game3.scripting.trainers").get(foe.trainerId)
-  ctx.game, ctx.romId = region.game, romId
+  if region then
+    ctx.game, ctx.romId = region.game, romId
+  else
+    ctx.game, ctx.romId, ctx.anyDex = drawn.region, rom and rom.name, true
+  end
   ctx.late = app.m.Late.is(foe.party, rom and rom.party)
 end
 

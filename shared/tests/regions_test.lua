@@ -70,6 +70,7 @@ drawn = { { id = "johto", here = function() return isThere end, trainer = functi
 t.check(b:isBoss(12003, 1024) and not b:untouched(12003), "a leader of it")
 t.check(not b:isBoss(12002, classIn("TRAINER_CLASS_LEADER")), "not whoever it says is not")
 t.check(b:untouched(12001) and not b:isBoss(12001, rival), "its first rival battle untouched")
+t.check(regions:drawnTrainer(12003).region == "johto" and regions:drawnTrainer(8414) == nil, "and which region's")
 t.check(b:trainerName(12003) == false and not b:keepsBag(12003), "no name")
 t.check(#regions:rows() == 2 and regions:all()[3].id == "johto", "not among the rows, after them")
 isThere = true
