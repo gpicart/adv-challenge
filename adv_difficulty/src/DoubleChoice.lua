@@ -9,7 +9,9 @@
 --
 --   * a sure knock-out (src/Finish.lua) before anything else: one that takes
 --     both, then the one on the Pokemon that would hurt it most;
---   * else the best score, at random among equals, as the game does.
+--   * else the best score, at random among equals, as the game does; an
+--     attack gives way to one that scores the same and hurts the other of the
+--     two more, as the scripts give nothing for a super effective move.
 --
 -- On SHARP the two play as a team besides (src/Teamwork.lua): the first to
 -- choose is told apart by what it answered this same turn.
@@ -29,9 +31,9 @@ local DoubleChoice = {}
 -- Bits of a move's target (battle/ai.lua, pret's MOVE_TARGET_*).
 local SELF, BOTH = 0x12, 0x08
 
-DoubleChoice.stats = { chosen = 0, changed = 0, finished = 0 }
+DoubleChoice.stats = { chosen = 0, changed = 0, finished = 0, aimed = 0 }
 
-function DoubleChoice.resetStats() DoubleChoice.stats = { chosen = 0, changed = 0, finished = 0 } end
+function DoubleChoice.resetStats() DoubleChoice.stats = { chosen = 0, changed = 0, finished = 0, aimed = 0 } end
 
 local function hp(b) return tonumber(b and b.mon and b.mon.hp) or 0 end
 
@@ -100,6 +102,40 @@ local function knockOuts(env, st, user, list, kind)
   return highest(out, function(o) return env.danger(st, o.target, user) end)
 end
 
+-- The attacks of the user on an option's target that score at least `least`,
+-- as options with the `share` of the HP left that they take.
+local function attacksOn(env, st, user, option, least)
+  local out = {}
+  for _, slot in ipairs(usable(user)) do
+    local score = option.scores[slot] or 0
+    local damage = score >= least and env.damage(st, user, option.target, user.mon.moves[slot]) or 0
+    if damage > 0 then
+      out[#out + 1] = { id = option.id, slot = slot, score = score, scores = option.scores, target = option.target,
+        share = damage / math.max(1, hp(option.target)) }
+    end
+  end
+  return out
+end
+
+-- An attack on one of the other side, or an attack on the other one that
+-- scores no less and takes more of its HP.  A move that does no damage, one
+-- that reaches both and one on its own partner stay as they were.
+local function hurtsMore(env, st, user, list, option)
+  local num = user.mon.moves[option.slot]
+  local damage = env.damage(st, user, option.target, num)
+  if damage <= 0 or option.target.side == user.side or has(env.targetByte(num), BOTH) then return option end
+  local best, most = option, damage / math.max(1, hp(option.target))
+  for _, other in ipairs(list) do
+    if other ~= option and other.target.side ~= user.side then
+      for _, attack in ipairs(attacksOn(env, st, user, other, option.score)) do
+        if attack.share > most then best, most = attack, attack.share end
+      end
+    end
+  end
+  if best ~= option then DoubleChoice.stats.aimed = DoubleChoice.stats.aimed + 1 end
+  return best
+end
+
 -- The option a foe takes, or nil.
 function DoubleChoice.pick(env, st, id, user, bad)
   if #usable(user, bad) == 0 then return nil end
@@ -113,7 +149,7 @@ function DoubleChoice.pick(env, st, id, user, bad)
       return anyOf(env, kos)
     end
   end
-  return anyOf(env, highest(list, function(o) return o.score end))
+  return hurtsMore(env, st, user, list, anyOf(env, highest(list, function(o) return o.score end)))
 end
 
 -- Where the engine wants a move aimed (battle/ai.lua, choose_move_core).
@@ -235,6 +271,7 @@ function DoubleChoice.env(Ai, ModBattle, base, team, Sides)
     scores = scorer(Ai, ModBattle, Sides, rng),
     ally = function(st, id) return Kinds.controllerOf(st, id) == "aiPartner" end,
     limits = base.limits,
+    damage = base.damage,
     targetByte = function(num) return tonumber(Moves.get(num).target) or 0 end,
     scoresPartner = function(st) return BattleProfile.rule(st, "aiDoubles") == "per_target" end,
     -- Another mod's trainer who chooses by itself.

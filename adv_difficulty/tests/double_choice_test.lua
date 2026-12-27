@@ -29,6 +29,7 @@ local function envOf(table_, more)
     ally = function() return more and more.ally or false end,
     brain = function() return more and more.brain or false end,
     danger = function(_, foe) return foe.danger or 0 end,
+    damage = function(_, _, target, num) return more and more.damage and more.damage[target.id][num] or 0 end,
   }
   return env
 end
@@ -41,6 +42,18 @@ end
 local FLAT = { 100, 100, 100, 100 }
 
 check(chosen({ [0] = FLAT, [2] = { 90, 104, 100, 100 } }) == "2>2", "the best score over the two")
+local HURTS = { [0] = { 10, 0, 0, 0 }, [2] = { 20, 0, 0, 0 } }
+local weak = battle()
+weak.battlers[2].mon.hp = 100
+check(chosen({ [0] = FLAT, [2] = FLAT }, { damage = HURTS }) == "1>2", "the same score: at whom it hurts more")
+check(chosen({ [0] = FLAT, [2] = FLAT }, { damage = HURTS }, weak) == "1>0", "in shares of the HP left")
+check(chosen({ [0] = { 101, 0, 0, 0 }, [2] = FLAT }, { damage = HURTS }) == "1>0", "a better score goes before it")
+check(chosen({ [0] = { 90, 104, 0, 0 }, [2] = { 90, 104, 0, 0 } }, { damage = HURTS }) == "2>0",
+  "a move that does no damage stays")
+check(chosen({ [0] = { 100, 99, 0, 0 }, [2] = { 99, 100, 0, 0 } }, { damage = { [0] = { 10, 0, 0, 0 },
+  [2] = { 0, 30, 0, 0 } } }) == "2>2", "with the move that suits that one")
+check(chosen({ [0] = { 0, 0, 100, 0 }, [2] = FLAT }, { damage = { [0] = { 0, 0, 5, 0 }, [2] = { 20, 0, 5, 0 } } })
+  == "3>0", "a move at both stays")
 check(chosen({ [0] = { 100, 120, 0, 0 }, [2] = { 101, 100, 0, 0, ko = 1 } }) == "1>2",
   "a knock-out before a higher score on the other")
 local st = battle()
