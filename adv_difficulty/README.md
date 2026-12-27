@@ -71,7 +71,7 @@ The rival's first battle is never changed. Wally in Mauville keeps his one Pokem
 
 ## With A Tale Across the Sea
 
-With [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea), Kanto and Hoenn are one game and each keeps its own teams, classes and Pokedex: Brock has his FireRed teams, Roxanne her Emerald ones. What grows with the badges counts those of every region. With its REGION LOCK on, EVs and healing items go by the badges of the region you are in, and held items still by all of them, as the clerk who sells them to you.
+With [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea), Kanto and Hoenn are one game and each keeps its own teams, classes and Pokedex: Brock has his FireRed teams, Roxanne her Emerald ones. What grows with the badges counts those of every region. With its FRESH START on, EVs and healing items go by the badges of the region you are in, and held items still by all of them, as the clerk who sells them to you.
 
 The second region starts with your team at Lv 60 or so. If LEVEL SCALING raises a boss 20 levels or more over the game's, on HARD and ULTRA their Pokemon come evolved for that level and with moves to match, not with the ones written for the start of a game.
 
