@@ -164,6 +164,8 @@ local stepData = {
   moves = function(mon) trained = trained + 1; return mon.moves or {} end,
   categoryOf = function() return "physical" end,
   types = function() return { "ROCK", "GROUND" } end,
+  abilities = function() return { "ROCK_HEAD", "STURDY" } end,
+  weakTo = function() return { GRASS = 4, WATER = 4 } end,
   moveType = function() return "ROCK", 50 end,
   random32 = function() return 0x12345678 end,
   evolvesAt = env.evolvesAt,

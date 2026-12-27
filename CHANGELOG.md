@@ -3,6 +3,7 @@
 ## Unreleased
 
 - With A Tale Across the Sea, Johto's eight gym leaders have teams of their own on HARD and ULTRA, as those of Hoenn and Kanto: six Pokemon on ULTRA, and on HARD more as the badges grow (Falkner three, Bugsy and Whitney four, the others six). On ULTRA Falkner had two. Bugsy has Butterfree and Beedrill in place of Metapod and Kakuna, and Jasmine Magneton and Skarmory in place of her two Magnemite. With LEVEL SCALING on, Johto's bosses reached late also evolve and have moves for their level.
+- On HARD and ULTRA the bosses use the new items of Advance Items, when its version has them: Flame Orb for one with Guts, Air Balloon or a Berry against the type that hits them four times harder, Big Root, Wide Lens, weather rocks, Light Clay, Power Herb and Weakness Policy. They hold different things more often; they are about as hard as before.
 
 ## 1.1.0 (2026-12-27)
 

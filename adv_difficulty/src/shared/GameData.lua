@@ -23,6 +23,8 @@ GameData.EVOLUTION_KINDS = { "friendship", "friendship", "friendship", [5] = "tr
 GameData.NEW_TMS = { 751, 799 }
 GameData.NEW_TUTORS = { 101, 130 }
 
+GameData.LAST_TYPE = 18   -- Advance Fairy's; hits everyone the same without it
+
 -- Each add* below puts its functions on `data`; `eng` is the engine's
 -- modules (engineModules).
 
@@ -92,6 +94,16 @@ local function addTypes(data, eng)
   function data.types(species)
     local out, id = {}, sid(species)
     for _, t in ipairs(id and Pokemon.types(id) or {}) do out[#out + 1] = typeName(t) end
+    return out
+  end
+
+  -- How many times harder each type hits a species: { ICE = 4, FIRE = 0.5 }.
+  function data.weakTo(species)
+    local out, id = {}, sid(species)
+    local own = id and Pokemon.types(id) or {}
+    for kind = 0, GameData.LAST_TYPE do
+      out[typeName(kind)] = own[1] and eng.Types.effectiveness(kind, own[1], own[2]) or 1
+    end
     return out
   end
 

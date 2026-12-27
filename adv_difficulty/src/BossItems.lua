@@ -15,7 +15,8 @@
 --     Sitrus, Cheri...) from the third badge on.
 --
 --   * with Advance Items, the items Gen 3 lacks are in too (Life Orb,
---     Eviolite, Assault Vest...), one a team but for the Life Orb.
+--     Eviolite, Assault Vest...), one a team but for the Life Orb
+--     (src/ModernItems.lua).
 --
 -- Two rounds, each Pokemon taking the first item still free: first the
 -- ones its species, a move or the way it fights calls for, so that a bulky
@@ -23,6 +24,8 @@
 -- items of its own types' attacks and what is good on anyone.
 --
 -- Pure Lua: no engine module.  Everything the game knows comes in `env`.
+local Modern = require((...):gsub("BossItems$", "ModernItems"))
+
 local BossItems = {}
 
 -- Badges from which the strong items are in.
@@ -40,8 +43,7 @@ BossItems.OF_SPECIES = { PIKACHU = "LIGHT_BALL", CUBONE = "THICK_CLUB", MAROWAK 
 -- How many of a team may hold an item that suits them, and the ones only
 -- one may.
 BossItems.SUITED = 2
-BossItems.ONCE = { EVIOLITE = true, ASSAULT_VEST = true, FOCUS_SASH = true, EXPERT_BELT = true,
-  WISE_GLASSES = true, MUSCLE_BAND = true, ROCKY_HELMET = true }
+BossItems.ONCE = Modern.ONCE
 
 -- On anyone, the best first.
 BossItems.EARLY = { "SITRUS_BERRY", "ORAN_BERRY", "LUM_BERRY", "PERSIM_BERRY", "CHESTO_BERRY", "PECHA_BERRY" }
@@ -49,31 +51,18 @@ BossItems.STRONG = { "SCOPE_LENS", "LEFTOVERS", "SHELL_BELL", "SITRUS_BERRY" }
 -- The berry that raises the attack it uses when its HP is low.
 BossItems.PINCH = { atk = "LIECHI_BERRY", spa = "PETAYA_BERRY" }
 
-local function set(...)
-  local out = {}
-  for _, name in ipairs({ ... }) do out[name] = true end
-  return out
-end
+local set, anyOf, SETS_UP = Modern.set, Modern.anyOf, Modern.SETS_UP
 local SMALL = set("ORAN_BERRY", "SITRUS_BERRY", "CHERI_BERRY", "CHESTO_BERRY", "PECHA_BERRY", "RAWST_BERRY",
   "ASPEAR_BERRY", "PERSIM_BERRY")
 local SLEEPS = set("REST")
 local DROPS_OWN_STATS = set("OVERHEAT", "SUPERPOWER", "PSYCHO_BOOST")
-local SETS_UP = set("SWORDS_DANCE", "DRAGON_DANCE", "CALM_MIND", "BULK_UP", "CURSE", "TAIL_GLOW", "BELLY_DRUM")
 local CRITICAL = set("SLASH", "KARATE_CHOP", "CROSS_CHOP", "CRABHAMMER", "LEAF_BLADE", "RAZOR_LEAF",
   "BLAZE_KICK", "POISON_TAIL", "AIR_CUTTER", "AEROBLAST", "SKY_ATTACK")
 -- Moves a Choice Band's lock spoils.
 local NOT_WITH_BAND = set("FAKE_OUT", "SELFDESTRUCT", "EXPLOSION", "COUNTER", "BIDE", "ENDEAVOR")
 
-local BLASTS = set("SELFDESTRUCT", "EXPLOSION")
-
-BossItems.BAND_ATTACK, BossItems.BULK, BossItems.SLOW, BossItems.FRAIL = 80, 230, 80, 220
-
-local function anyOf(moves, names)
-  for _, move in ipairs(moves) do
-    if names[move] then return true end
-  end
-  return false
-end
+BossItems.BAND_ATTACK = 80
+BossItems.bulky = Modern.bulky
 
 -- How many Pokemon of a team of `size` hold an item, at the share (thirds).
 function BossItems.count(size, share)
@@ -90,13 +79,6 @@ local function bandUser(mon, moves, env)
     if category == "physical" then physical = physical + 1 end
   end
   return physical >= 3 and ((env.base(mon.species) or {}).atk or 0) >= BossItems.BAND_ATTACK
-end
-
--- Slow, and takes hits well.
-function BossItems.bulky(mon, env)
-  local base = env.base(mon.species) or {}
-  return (base.spe or 0) < BossItems.SLOW
-    and (base.hp or 0) + (base.def or 0) + (base.spd or 0) >= BossItems.BULK
 end
 
 -- The items for its own types' attacks, by power.
@@ -122,44 +104,6 @@ local function isStrong(env)
   return (env.badges or 0) >= BossItems.STRONG_BADGES
 end
 
-local function countAttacks(moves, env)
-  local n = 0
-  for _, move in ipairs(moves) do
-    if (env.categoryOf(move) or "status") ~= "status" then n = n + 1 end
-  end
-  return n
-end
-
--- Advance Items' for who lives by its damage: three attacks, or two with
--- a set-up or the Speed for them; a bulky one only with four.
-local function hitterItems(mon, moves, attacks, env)
-  local base, setsUp = env.base(mon.species) or {}, anyOf(moves, SETS_UP)
-  local hits = attacks >= 3 or (attacks == 2 and (setsUp or (base.spe or 0) >= 90))
-  if not hits or (attacks < 4 and BossItems.bulky(mon, env)) then return {} end
-  local out = {}
-  local bulk = (base.hp or 0) + (base.def or 0) + (base.spd or 0)
-  if setsUp and bulk < BossItems.FRAIL then out[1] = "FOCUS_SASH" end
-  out[#out + 1] = "LIFE_ORB"
-  if attacks >= 3 then out[#out + 1] = "EXPERT_BELT" end
-  out[#out + 1] = env.side(mon) == "spa" and "WISE_GLASSES" or "MUSCLE_BAND"
-  return out
-end
-
--- Advance Items', the best first; none without it.
-function BossItems.modern(mon, env)
-  local out = {}
-  if not (env.itemExists and env.itemExists("LIFE_ORB")) then return out end
-  local moves, base = env.moves(mon) or {}, env.base(mon.species) or {}
-  local attacks, slow = countAttacks(moves, env), (base.spe or 0) <= BossItems.SLOW
-  if env.evolves and env.evolves(mon.species) then out[1] = "EVIOLITE" end
-  if attacks == 4 and slow and (base.hp or 0) >= 75 and not anyOf(moves, BLASTS) then
-    out[#out + 1] = "ASSAULT_VEST"
-  end
-  for _, item in ipairs(hitterItems(mon, moves, attacks, env)) do out[#out + 1] = item end
-  if slow and (base.def or 0) >= 110 then out[#out + 1] = "ROCKY_HELMET" end
-  return out
-end
-
 -- The first round: what its species, its moves and the way it fights call
 -- for, the best first.
 function BossItems.special(mon, env)
@@ -175,9 +119,11 @@ function BossItems.special(mon, env)
   addIf(anyOf(moves, DROPS_OWN_STATS), "WHITE_HERB")
   if strong then
     addIf((not want or want == "CHOICE_BAND") and bandUser(mon, moves, env), "CHOICE_BAND")
-    for _, item in ipairs(BossItems.modern(mon, env)) do out[#out + 1] = item end
+    local first, second = Modern.of(mon, env)
+    for _, item in ipairs(first) do out[#out + 1] = item end
     addIf(want ~= "CHOICE_BAND", want)
     addIf(BossItems.bulky(mon, env), "LEFTOVERS")
+    for _, item in ipairs(second) do out[#out + 1] = item end
     addIf(anyOf(moves, SETS_UP), "LUM_BERRY")
     addIf(anyOf(moves, CRITICAL), "SCOPE_LENS")
   end
@@ -188,7 +134,7 @@ end
 -- first.
 local function bySpeed(mon, env)
   local pinch = BossItems.PINCH[env.side(mon)]
-  if ((env.base(mon.species) or {}).spe or 0) >= BossItems.SLOW then return pinch, "SALAC_BERRY" end
+  if ((env.base(mon.species) or {}).spe or 0) >= Modern.SLOW then return pinch, "SALAC_BERRY" end
   return "SALAC_BERRY", pinch
 end
 
@@ -240,8 +186,10 @@ end
 --   env.side(mon)          the side it attacks with, "atk" or "spa"
 --   env.types(species)     its types' names
 --   env.moveType(move)     the move's type and power
+--   and what src/ModernItems.lua asks for
 function BossItems.give(party, env)
   local used, list, most = {}, inOrder(party), BossItems.count(#party, env.share)
+  env.team = party
   for _, mon in ipairs(list) do keepOwn(mon, env, used) end
   for i = 1, most do choose(list[i], BossItems.special(list[i], env), used, BossItems.SUITED) end
   for i = 1, most do
