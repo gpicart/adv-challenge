@@ -42,11 +42,12 @@ function Regions:all()
   return out
 end
 
--- What is said of a trainer of a region read from no game; nil for the rest.
+-- What is said of a trainer of a region read from no game, with that
+-- `region`'s id; nil for the rest.
 function Regions:drawnTrainer(id)
   for _, row in ipairs(self:drawn()) do
     local trainer = row.trainer(tonumber(id))
-    if trainer then return trainer end
+    if trainer then return { boss = trainer.boss, untouched = trainer.untouched, region = row.id } end
   end
 end
 

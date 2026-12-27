@@ -23,7 +23,7 @@
 -- Prints PASS/FAIL lines and quits with the count.
 --
 -- With A Tale Across the Sea given after the driver, Kanto's bosses are held
--- to FireRed's tables, and Johto's to their own teams.
+-- to FireRed's tables, and Johto's to theirs, which goes by name.
 --
 -- ADV_TRAINER_DEX=national does it with TRAINER DEX on NATIONAL
 -- (src/National.lua), to boss_report-<game>-national.tsv, and checks every
@@ -144,6 +144,8 @@ return function(game)
     end)
     local function homeOf(id)
       local region, own = regions:trainer(id)
+      local drawn = not region and regions:drawnTrainer(id)
+      if drawn then return drawn.region, Trainers.get(id).name end
       return region and region.game or VERSION, own
     end
 
@@ -315,9 +317,17 @@ return function(game)
     check((withNew > 0) == on, "new moves with adv_moves and its NEW MOVES on, and only then")
     print(("[info] %d ROM boss Pokemon with a move Legal.lua does not find"):format(romIllegal))
 
-    -- Every written row of this game's table is legal at its slot's level.
+    -- Every written row of this game's table is legal at its slot's level,
+    -- and of the ones that go by name, for whoever is here.
     local tname = Teams.tableOf(VERSION)
-    local tdata = Teams.TABLES[tname] or { teams = {}, extras = {} }
+    local tdata = { teams = {}, extras = {}, swaps = {} }
+    for part, into in pairs(tdata) do
+      for id, list in pairs((Teams.TABLES[tname] or {})[part] or {}) do into[id] = list end
+      for _, id in ipairs(bosses) do
+        local home, name = homeOf(id)
+        if type(name) == "string" then into[id] = Teams.TABLES[Teams.tableOf(home)][part][name] end
+      end
+    end
     local rows, illegal = 0, {}
     -- The ROM's own learnsets, read from the import: with adv_moves on, the
     -- engine's hold its new lists.

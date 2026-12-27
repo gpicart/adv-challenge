@@ -38,6 +38,7 @@ On HARD and ULTRA the bosses also have teams of their own, written for each game
 
 - HARD: a boss gets about one more Pokemon for each badge you have when you usually fight it, up to six.
 - ULTRA: six Pokemon for every boss.
+- With A Tale Across the Sea, Johto's eight gym leaders have theirs too.
 - Better moves, only ones the Pokemon can learn in that game. How strong a taught move may be grows with the badges: 60 power before the fifth, 80 before the eighth, any from there. Level-up moves, the moves the Pokemon has in the game and the TM a leader gives are always fine.
 - Held items: on HARD a third of the team holds one with no badge or one, two thirds with two, everyone from three on; on ULTRA everyone from the first boss. Before the third badge they are berries and the items that raise a type; from it on Leftovers, Choice Band, Scope Lens and the like too. An item that suits two of the team goes to both. No items of luck (Quick Claw, King's Rock, BrightPowder, Focus Band), but for Shedinja's BrightPowder.
 - With Advance Items installed, from the third badge they also use its items: Life Orb, Eviolite, Assault Vest, Focus Sash, Expert Belt, Muscle Band, Wise Glasses and Rocky Helmet, one of each a team (two Life Orbs at most).
