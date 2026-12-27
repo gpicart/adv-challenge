@@ -22,4 +22,24 @@ function Sides.other(st, b) return pick(b, st.enemySide, st.playerSide) end
 -- The party a battler comes from.
 function Sides.party(st, b) return pick(b, st.playerParty, st.foeParty) end
 
+-- The Pokemon a battler has in front, still standing: `target` alone in a
+-- single battle, up to two in a double one.
+function Sides.foes(st, b, target)
+  if not st.double then return { target } end
+  local out = {}
+  for id = Sides.isPlayers(b) and 1 or 0, 3, 2 do
+    local foe = st.battlers and st.battlers[id]
+    local absent = st.absent and st.absent[id]
+    if foe and not absent and (tonumber(foe.mon and foe.mon.hp) or 0) > 0 then out[#out + 1] = foe end
+  end
+  return out
+end
+
+-- The Pokemon that fights beside a battler, while it stands.
+function Sides.partner(st, b)
+  for _, mate in ipairs(st.double and Sides.foes(st, { side = Sides.isPlayers(b) and "enemy" or "player" }) or {}) do
+    if mate ~= b then return mate end
+  end
+end
+
 return Sides

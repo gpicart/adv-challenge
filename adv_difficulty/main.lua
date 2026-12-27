@@ -20,7 +20,9 @@
 --     item works, not after (src/TurnChoice.lua); on IMPROVED and SHARP, no
 --     move that would do nothing now (src/Spent.lua) and the knock-out first
 --     (src/Finish.lua), and adv_moves' new moves judged
---     (src/NewMovesAi.lua); on SHARP,
+--     (src/NewMovesAi.lua), in double battles for each of the player's two
+--     (src/DoubleChoice.lua); a move at several that an ability absorbs no
+--     longer stops the battle (src/SpreadAbsorb.lua); on SHARP,
 --     switches under threat and a better pick after a knock-out
 --     (src/Switches.lua), no wasted heal (src/Heals.lua), and screens and
 --     stat drops judged by the moves (src/Screens.lua).
@@ -35,7 +37,8 @@ local MODULES = {
   "BossStep", "Difficulty", "Side", "ModernItems", "BossItems", "BossBag", "BallTray",
   "Teams", "NewMoves", "Known", "Upgrade",
   "Legal", "AiFlags", "TurnCount", "TurnChoice", "ScriptFixes", "Field", "Sides", "Switches", "Heals",
-  "Screens", "Weather", "Spent", "NewMovesAi", "Finish", "Categories",
+  "Screens", "Weather", "Spent", "NewMovesAi", "Finish", "DoubleChoice",
+  "SpreadAbsorb", "Categories",
   "Sets", "Extras", "OrdinaryItems", "OrdinaryStep", "Zones", "National", "Foreign", "Late",
 }
 local SHARED = { "Engine", "OptionsPage", "Bosses", "Evolution", "SpeciesData", "GameData", "SplitMod", "FoeSteps",
@@ -90,6 +93,7 @@ local function installAi(app)
     return m.AiFlags.level(app.option) ~= "game" and m.AiFlags.eligible(st)
   end
   local Engine = engine("core.game3.battle.engine")
+  m.SpreadAbsorb.install(Engine)
   if Engine and Ai then m.Switches.install(mod.hooks, Engine, sharpFor) end
   local ModBattle = engine("core.game3.battle.mod_registries")
   if ModBattle then
@@ -102,6 +106,7 @@ local function installAi(app)
     local newMovesEnv = m.NewMovesAi.env(weatherEnv)
     m.NewMovesAi.install(ModBattle, raisedFor, newMovesEnv)
     m.Finish.install(ModBattle, raisedFor, m.Finish.env(newMovesEnv, m.NewMovesAi)) -- the last word
+    if Ai then m.DoubleChoice.install(Ai, raisedFor, m.DoubleChoice.env(Ai, ModBattle, weatherEnv)) end
   end
 end
 
@@ -240,7 +245,15 @@ local function exportAi(exports, app)
   exports.newMovesStats = function() return app.m.NewMovesAi.stats end
   exports.finishStats = function() return app.m.Finish.stats end
   exports.weatherStats = function() return Weather.stats end
+  exports.doubleStats = function() return app.m.DoubleChoice.stats end
+  -- The last error each rule kept to itself, by module: none in a sound run.
+  exports.aiErrors = function()
+    local out = {}
+    for name, module in pairs(app.m) do out[name] = module.lastError end
+    return out
+  end
   exports.resetAiStats = function()
+    app.m.DoubleChoice.resetStats()
     Switches.resetStats()
     Heals.resetStats()
     Screens.resetStats()

@@ -2,7 +2,7 @@
 
 Advance Difficulty's own AI rules only play single battles. This plan takes them to double battles, makes two foes play as a team on SHARP, and gives the same AI to whoever fights beside the player.
 
-Status: approved 2026-12-27. Pull request 1 coded. Engine: gen1recomp v0.4.20. The single battle rules are in [challenge-plan.md](challenge-plan.md), section "AI", and [ai-baseline.md](ai-baseline.md).
+Status: approved 2026-12-27. Pull requests 1 and 2 coded. Engine: gen1recomp v0.4.20. The single battle rules are in [challenge-plan.md](challenge-plan.md), section "AI", and [ai-baseline.md](ai-baseline.md).
 
 ## Decisions taken in the brainstorm (gpicart)
 
@@ -73,6 +73,20 @@ Each one after the one before: they touch the same files.
 - Early pairs: the player's knock-outs for each count of badges, before and after. If pairs before the second badge get clearly harder on HARD, gpicart decides before that pull request is merged.
 - Real battles through drivers: TATE and LIZA, MAXIE and TABITHA beside STEVEN, a common pair in Kanto, and ARIANA and her GRUNT beside LANCE with A Tale Across the Sea.
 - No AI error caught in any run: the engine hides them and plays the first usable move.
+
+## Results
+
+The simulator now halves a move that reaches both of a side, as the game does: the 20% above was 12% counted that way. Emerald on HARD, seeds 1 to 4, 308 battles, no badges:
+
+| | Before | Pull request 2 |
+| --- | --- | --- |
+| Sure knock-out not taken | 83 of 672 (12%) | 17 of 656 (3%) |
+| Protect, Detect and Endure | 442, 176 right after another | 9, none |
+| Battles the AI wins | 85 | 90 |
+| The player's knock-outs in battles up to level 20, no badge and one | 0.19 and 0.12 | 0.03 and 0.09 |
+| Spread move that knocks out its own partner | 4 | 15, for pull request 4 |
+
+The simulator also found that gen1recomp stops with an error when a move at several Pokemon goes on after an ability absorbed it (Surf at a Water Absorb with another beside it). `src/SpreadAbsorb.lua` fixes it.
 
 ## Out of this plan
 

@@ -17,5 +17,17 @@ check(Sides.party(st, foe) == st.foeParty and Sides.party(st, ally) == st.player
 check(Sides.own(st, {}) == st.enemySide, "a battler with no side is a foe")
 check(next(Sides.own({}, foe)) == nil and next(Sides.party({}, ally)) == nil, "nothing there: an empty table")
 
+-- Who stands in front.
+local function at(side, hp) return { side = side, mon = { hp = hp } } end
+local pair = { double = true, battlers = { [0] = at("player", 5), [1] = at("enemy", 5), [2] = at("player", 0),
+  [3] = at("enemy", 5) } }
+check(#Sides.foes({}, foe, ally) == 1 and Sides.foes({}, foe, ally)[1] == ally, "a single battle: the target")
+check(#Sides.foes(pair, foe) == 1 and Sides.foes(pair, foe)[1] == pair.battlers[0], "a fainted one is not there")
+check(#Sides.foes(pair, ally) == 2, "the ally has the two foes in front")
+check(Sides.partner(pair, pair.battlers[1]) == pair.battlers[3], "each beside the other")
+check(Sides.partner(pair, pair.battlers[0]) == nil and Sides.partner({}, foe) == nil, "or nobody")
+pair.absent = { [3] = true }
+check(#Sides.foes(pair, ally) == 1, "nor one whose place is empty")
+
 print(("%d/%d checks passed"):format(checks - failures, checks))
 os.exit(failures == 0 and 0 or 1)

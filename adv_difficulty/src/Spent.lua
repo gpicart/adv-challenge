@@ -3,9 +3,9 @@
 -- The game's scripts only check some of the reasons a status move fails.
 -- They mark the others as normal, so a trainer uses Yawn on a drowsy
 -- Pokemon, Taunt on a taunted one, a second Wish, Toxic on a Substitute...
--- On IMPROVED and SHARP, in single battles, a move that is sure to fail
--- scores 0, by what the trainer can see: the field, its own Pokemon, and
--- the moves the player's Pokemon has used.
+-- On IMPROVED and SHARP a move that is sure to fail scores 0, by what the
+-- trainer can see: the field, its own Pokemon, and the moves the player's
+-- Pokemon has used.
 --
 -- Protect, Detect and Endure can work, but they only pass the turn.  They
 -- score 0 right after one that worked (half of them fail, then more), and
@@ -116,7 +116,7 @@ end
 
 -- Rescores the enemy's moves (the engine's `scores`, slots 1..4) in place.
 function Spent.apply(env, st, user, target, scores, bad)
-  if st.double or not target or not target.mon or not user or not user.mon then return end
+  if not target or not target.mon or not user or not user.mon then return end
   for slot = 1, 4 do
     local num = tonumber(user.mon.moves and user.mon.moves[slot]) or 0
     if num ~= 0 and not (bad and bad[slot]) and (scores[slot] or 0) > 0 then

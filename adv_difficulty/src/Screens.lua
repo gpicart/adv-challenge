@@ -107,7 +107,7 @@ end
 
 -- Rescores the enemy's moves (the engine's `scores`, slots 1..4) in place.
 function Screens.apply(env, st, b, target, scores, bad)
-  if st.double or not target or not target.mon or not b or not b.mon then return end
+  if not target or not target.mon or not b or not b.mon then return end
   local targetCats, userCats
   for slot = 1, 4 do
     local mv = num(b.mon.moves and b.mon.moves[slot])
@@ -154,7 +154,8 @@ function Screens.install(ModBattle, sharpFor, env)
   ModBattle.applyLayers = function(st, b, target, rng, scores, bad)
     original(st, b, target, rng, scores, bad)
     if type(st) ~= "table" or type(scores) ~= "table" or not Screens.sharpFor(st) then return end
-    pcall(Screens.apply, Screens.envNow, st, b, target, scores, bad)
+    local ok, why = pcall(Screens.apply, Screens.envNow, st, b, target, scores, bad)
+    if not ok then Screens.lastError = why end
   end
   return true
 end

@@ -18,7 +18,9 @@ TRAINER AI turns on more of the game's own AI scripts for every trainer:
 
 - GAME: each trainer as the ROM has it. Three in four ordinary trainers only avoid useless moves.
 - IMPROVED: every trainer also goes for the knock-out and weighs what each move does, as the game's leaders and Elite Four do.
-- SHARP: IMPROVED, set-up moves on the first turn, and switches: out of a Pokemon that the player's faster Pokemon is about to knock out (or that can barely hurt it) into one that takes the hit well, at most twice against each of the player's Pokemon; after a knock-out, the Pokemon with the best trade of damage comes in. Reflect, Light Screen and stat drops only when the moves say they help (not the types), and no healing item when the heal is wasted. In single battles, its weather move first when two or more of its team gain from it and it has the turn to spend. It knows the player's Pokemon's types and the moves it has used, nothing more. HARD and ULTRA always play SHARP.
+- SHARP: IMPROVED, set-up moves on the first turn, and switches: out of a Pokemon that the player's faster Pokemon is about to knock out (or that can barely hurt it) into one that takes the hit well, at most twice against each of the player's Pokemon; after a knock-out, the Pokemon with the best trade of damage comes in. Reflect, Light Screen and stat drops only when the moves say they help (not the types), and no healing item when the heal is wasted. Its weather move first when two or more of its team gain from it and it has the turn to spend. It knows the player's Pokemon's types and the moves it has used, nothing more. HARD and ULTRA always play SHARP.
+
+In double battles, from IMPROVED up, each foe weighs its moves against both of your Pokemon and takes a sure knock-out on either of them. SHARP's switches are for single battles.
 
 At every level the game's own AI rules read the battle right: no Fake Out after the first turn, no Rain Dance in rain, Sunny Day when it is not sunny, no Disable, Encore or Taunt on a Pokemon that already has one (the engine read those wrong).
 

@@ -3,15 +3,14 @@
 -- The game's scripts judge Sunny Day, Rain Dance, Sandstorm and Hail by the
 -- user alone (its HP, the weather there is, Swift Swim, Chlorophyll), never
 -- by its team, so a sun team hardly ever sets the sun.  On SHARP (and so on
--- HARD and ULTRA), in single battles, the move goes first when all of this
--- holds:
+-- HARD and ULTRA) the move goes first when all of this holds:
 --
 --   * another weather, or none, is on;
 --   * two or more of the enemy's Pokemon still standing gain from it
 --     (Weather.gains);
 --   * the user has half its HP or more;
---   * it has no sure knock-out to take, and the player's Pokemon, when it is
---     faster, has none on it.
+--   * it has no sure knock-out to take, and no Pokemon of the player's that
+--     is faster has one on it.
 --
 -- What the AI knows of the player is what the switches read
 -- (src/Switches.lua).
@@ -68,13 +67,19 @@ end
 
 -- Has the user a turn to spend?
 local function hasTime(env, st, b, p)
-  if hp(b) * 2 < maxHp(b) or knocksOut(env, st, b, p, env.ownAttacks(b)) then return false end
-  return env.speed(st, b) >= env.speed(st, p) or not knocksOut(env, st, p, b, env.threatMoves(st, p))
+  if hp(b) * 2 < maxHp(b) then return false end
+  for _, foe in ipairs(env.foes(st, b, p)) do
+    if knocksOut(env, st, b, foe, env.ownAttacks(b)) then return false end
+    if env.speed(st, b) < env.speed(st, foe) and knocksOut(env, st, foe, b, env.threatMoves(st, foe)) then
+      return false
+    end
+  end
+  return true
 end
 
 -- Is the move worth the turn now?
 function Weather.worth(env, st, b, p, kind)
-  if st.double or not p or hp(p) <= 0 or hp(b) <= 0 then return false end
+  if not p or hp(p) <= 0 or hp(b) <= 0 then return false end
   return env.weather(st) ~= kind and teamGains(env, st, b, kind) and hasTime(env, st, b, p)
 end
 
@@ -101,7 +106,7 @@ function Weather.env(Switches, Sides)
   local Rules = require("src.core.game3.battle.rules")
   local G3 = require("src.mods.Gen3Compat")
   local Pokemon = require("src.core.game3.pokemon")
-  env.threatMoves = Switches.threatMoves
+  env.threatMoves, env.foes, env.partner = Switches.threatMoves, Sides.foes, Sides.partner
   function env.weather(st) return Rules.weather.kind(st.weather) end
   function env.effect(num)
     local ok, row = pcall(eng.Moves.get, num)

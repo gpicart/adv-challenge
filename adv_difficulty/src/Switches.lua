@@ -108,29 +108,37 @@ function Switches.damage(env, st, attacker, defender, move, high)
   if env.field and opts.adapter then
     local Field, known = Switches.Field, row ~= move and num or nil
     if Field.stopped(env.field, opts.adapter, defender, known, tonumber(row.type)) then return 0 end
-    Field.fill(env.field, st, opts.adapter, defender, opts)
+    Field.fill(env.field, st, opts.adapter, defender, opts, row)
   end
   local ok, d = pcall(env.Damage.calc, attacker, defender, num, opts)
   return ok and tonumber(d) or 0
 end
 
--- The player's moves the AI has seen, by party slot, kept on the battle.
-function Switches.note(st)
-  local p = st.player
-  if not p or not p.mon then return end
-  st._advShown = st._advShown or {}
-  local idx = p.partyIndex or 1
-  local row = st._advShown[idx] or {}
-  st._advShown[idx] = row
-  local last = p.lastMoveId or p.lastMove
-  local num = tonumber(last)
-  if num and num ~= 0 then row[num] = true end
+-- A Pokemon of the battle, by its side and party slot.
+local function shownKey(b) return (b.side or "player") .. (b.partyIndex or 1) end
+
+local function noteLast(shown, b)
+  local num = b and b.mon and tonumber(b.lastMoveId or b.lastMove) or 0
+  if num == 0 then return end
+  local row = shown[shownKey(b)] or {}
+  shown[shownKey(b)] = row
+  row[num] = true
 end
 
--- The moves the player's Pokemon has used this battle, sorted.
+-- The moves the battle has shown, by Pokemon, kept on the battle: the
+-- player's in a single one, those of all four in a double one.
+function Switches.note(st)
+  st._advShown = st._advShown or {}
+  if not st.double then return noteLast(st._advShown, st.player) end
+  for id = 0, 3 do
+    if not (st.absent and st.absent[id]) then noteLast(st._advShown, (st.battlers or {})[id]) end
+  end
+end
+
+-- The moves a Pokemon has used this battle, sorted.
 function Switches.shownMoves(st, p)
   local out = {}
-  for num in pairs((st._advShown or {})[p.partyIndex or 1] or {}) do out[#out + 1] = num end
+  for num in pairs((st._advShown or {})[shownKey(p)] or {}) do out[#out + 1] = num end
   table.sort(out)
   return out
 end
@@ -309,6 +317,7 @@ function Switches.healEnv(env)
   return {
     damage = function(st, a, d, mv) return Switches.damage(env, st, a, d, mv, false) end,
     speed = function(st, b) return Switches.speed(env, st, b) end,
+    limits = function(b) return env.limits(b, env.adapter()) end,
     ownAttacks = Switches.ownAttacks,
     shownMoves = Switches.shownMoves,
     param = function(item)

@@ -143,5 +143,17 @@ Switches.note(st)
 local list = Switches.threatMoves(st, st.player)
 check(list[1] == 89 and type(list[2]) == "table" and list[2].power == 80, "shown move then STAB")
 
+-- In a double battle, those of all four, each its own.
+local four = { double = true, battlers = {} }
+for id = 0, 3 do
+  four.battlers[id] = { mon = {}, partyIndex = 1 + math.floor(id / 2), side = id % 2 == 0 and "player" or "enemy",
+    lastMoveId = 10 + id }
+end
+Switches.note(four)
+for id = 0, 3 do
+  local shown = Switches.shownMoves(four, four.battlers[id])
+  check(#shown == 1 and shown[1] == 10 + id, "what each has shown, " .. id)
+end
+
 print(("%d/%d checks passed"):format(checks - failures, checks))
 os.exit(failures == 0 and 0 or 1)
