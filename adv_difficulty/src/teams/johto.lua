@@ -118,6 +118,18 @@ extras({ "CLAIR" }, {
   mon("AMPHAROS", { "THUNDERPUNCH", "FIRE_PUNCH", "BRICK_BREAK", "LIGHT_SCREEN" }, H),
 })
 
+-- PROTON, SLOWPOKE WELL (1 badge)
+team({ "PROTON 14" }, {
+  mon("ZUBAT", { "AERIAL_ACE", "FAINT_ATTACK", "QUICK_ATTACK", "SUPERSONIC" }),
+  mon("KOFFING", { "SMOG", "SHOCK_WAVE", "THIEF", "TACKLE" }),
+})
+extras({ "PROTON 14" }, {
+  mon("EKANS", { "POISON_STING", "THIEF", "WRAP", "SPITE" }, H),
+  mon("RATTATA", { "QUICK_ATTACK", "THIEF", "SHOCK_WAVE", "TAIL_WHIP" }),
+  mon("GRIMER", { "POUND", "ROCK_TOMB", "THIEF", "DISABLE" }),
+  mon("QWILFISH", { "WATER_PULSE", "POISON_STING", "SHOCK_WAVE", "THUNDER_WAVE" }),
+})
+
 -- SILVER, AZALEA (2 badges)
 team({ "SILVER 16" }, {
   mon("GASTLY", { "LICK", "HYPNOSIS", "THIEF", "TOXIC" }),
@@ -192,10 +204,10 @@ extras({ "SILVER 32" }, {
 })
 
 -- PROTON, RADIO TOWER (7 badges)
-team({ "PROTON" }, {
+team({ "PROTON 36" }, {
   mon("GOLBAT", { "WING_ATTACK", "SHADOW_BALL", "STEEL_WING", "TOXIC" }),
 })
-extras({ "PROTON" }, {
+extras({ "PROTON 36" }, {
   mon("QWILFISH", { "WATERFALL", "POISON_STING", "SHADOW_BALL", "THUNDER_WAVE" }, H),
   mon("OCTILLERY", { "OCTAZOOKA", "AURORA_BEAM", "PSYBEAM", "THUNDER_WAVE" }, H),
   mon("RATICATE", { "HYPER_FANG", "DIG", "SHADOW_BALL", "QUICK_ATTACK" }, H),

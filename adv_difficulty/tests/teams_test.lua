@@ -59,7 +59,7 @@ do
   local johto = require("adv_difficulty.src.teams.johto")
   local HARD_SIZE = { FALKNER = 3, BUGSY = 4, WHITNEY = 4, MORTY = 6, CHUCK = 6, JASMINE = 6, PRYCE = 6, CLAIR = 6,
     ["SILVER 16"] = 4, ["SILVER 22"] = 6, ["SILVER 32"] = 6, ["SILVER 38"] = 6, ["SILVER 45"] = 6, ["SILVER 50"] = 6,
-    ["PETREL 24"] = 5, PROTON = 5, ["PETREL 32"] = 6,
+    ["PETREL 24"] = 5, ["PROTON 14"] = 3, ["PROTON 36"] = 5, ["PETREL 32"] = 6,
     WILL = 6, KOGA = 6, BRUNO = 6, KAREN = 6, LANCE = 6 }
   for name, size in pairs(HARD_SIZE) do
     local extras = johto.extras[name] or {}
