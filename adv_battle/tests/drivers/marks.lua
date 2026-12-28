@@ -79,11 +79,11 @@ local function levitate()
   require("src.core.game3.dex").registerCapture(Kit.session().dex, 109)
   if not dummy(109, 30, 900) then return end
   open()
-  are(",super,,", "Earthquake at a Levitate not named yet")
+  are("same,super,same,same", "Earthquake at a Levitate not named yet")
   Kit.tap("b")
   Kit.equal(use(2), "none", "it does nothing")
   open()
-  are(",none,,", "and from then on the mark says so")
+  are("same,none,same,same", "and from then on the mark says so")
   Kit.stop()
 end
 
@@ -103,7 +103,7 @@ local function beaten()
   if not dummy(130, 30) then return end
   Kit.mod.setOption("effectiveness", "always")
   open()
-  are("super2,none,,weak", "x4 and x0")
+  are("super2,none,same,weak", "x4 and x0")
   Kit.shot("marks-x4")
   Kit.mod.setOption("effectiveness", "known")
   Kit.stop()
@@ -117,9 +117,21 @@ local function double()
   left.type1, left.type2 = 2, 2   -- Flying
   open()
   local list = marks()
-  Kit.check(list[1] == "" and list[2]:find("none+", 1, true) == 1,
-    "two foes: both marks for Earthquake alone: " .. list[2])
+  Kit.check(list[1]:find("super+", 1, true) == 1 and list[2]:find("none+", 1, true) == 1,
+    "two foes: both marks on each move: " .. list[1] .. ", " .. list[2])
   Kit.shot("marks-double")
+  Kit.mod.setOption("hud", "off")
+  Kit.shot("marks-double-hud-off")
+  Kit.mod.setOption("hud", "on")
+  Kit.mod.setOption("effectiveness", "known")
+  local right = M.Battle.getState().battlers[1]
+  require("src.core.game3.dex").setCaught(Kit.session().dex, right.mon.species)
+  right.type1, right.type2 = 5, 5   -- Rock
+  Kit.check(marks()[2]:find("unknown+", 1, true) == 1, "only the right foe known: " .. marks()[2])
+  Kit.shot("marks-double-one-known")
+  right.type1, right.type2 = 10, 5   -- Fire and Rock: x4 and x1/4
+  Kit.shot("marks-double-x4")
+  Kit.mod.setOption("effectiveness", "always")
   Kit.tap("a", 12)
   Kit.equal(Kit.mode(), "target", "a target to choose")
   local seen = {}
