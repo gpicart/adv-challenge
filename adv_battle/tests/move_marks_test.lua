@@ -40,20 +40,28 @@ value, veiled = "off", false
 is(1, "", "OFF")
 
 value, state.double, state.battlers[1].known = "known", true, true
-is(1, "", "two foes: nothing until one is pointed at")
-is(2, "none super", "a move that hits both has both, from the left")
+is(1, "none super", "two foes: both marks, from the left")
+is(2, "none super", "and for a move that hits both")
+local function plain(slot, want, what) t.check(marks:single(state, mon, slot) == want, what) end
+plain(1, nil, "the game's window: nothing until one is pointed at")
 pointed = 1
-is(1, "super", "the foe pointed at")
+plain(1, "super", "then that foe's")
+is(1, "none super", "the buttons keep both")
 Ui._moveIndex = 2
-is(1, "", "only for the move chosen")
+plain(1, nil, "only for the move chosen")
 Ui._moveIndex, pointed = 1, 2
-is(1, "", "the player's partner")
-state.battlers[3].type1, pointed = "same", nil
-is(2, "same super", "normal damage keeps its place")
+plain(1, nil, "the player's partner")
+state.battlers[3].known, pointed = false, nil
+is(1, "unknown super", "a foe not known has its place, empty")
 state.battlers[1].type1 = "same"
-is(2, "", "normal damage to both: none")
+is(1, "", "normal damage to the one known: none")
+state.battlers[3].known, state.battlers[1].type1, state.battlers[3].type1 = true, "super", "same"
+is(1, "same super", "normal damage keeps its place")
+state.battlers[1].type1 = "same"
+is(1, "", "normal damage to both: none")
 state.battlers[1].type1, present[3] = "weak", nil
 is(1, "weak", "one foe left: as in a single battle")
+plain(1, "weak", "in the game's window too")
 present[1] = nil
 is(1, "", "none left")
 t.finish()

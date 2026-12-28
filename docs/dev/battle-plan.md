@@ -141,8 +141,8 @@ How a move fares against the foe, before it is used. Status: approved 2026-12-27
 ### What it looks like
 
 - A small mark on the corner of each of the four moves: an arrow up on green, down on red, a cross on grey. The shapes tell them apart without the colours.
-- Double battles: a move that hits both foes has two marks, in the order they stand on the screen, with a dash for normal damage. The others have theirs while the target is chosen, for the foe pointed at; the card then says that foe's name and the words ("Super effective").
-- BATTLE HUD off: the same marks, without a plate, after each name in the game's own window. In double battles only while the target is chosen: there is no room for two.
+- Double battles: every move has two marks, in the order the foes stand on the screen (gpicart, 2026-12-28), with a dash for normal damage and an empty square for a foe not known; none when there is nothing to say of either. While the target is chosen the card says that foe's name and the words ("Super effective").
+- BATTLE HUD off: the same marks, without a plate, after each name in the game's own window. In double battles only the chosen move's, while the target is chosen: there is no room for two.
 
 ### Where it goes in
 

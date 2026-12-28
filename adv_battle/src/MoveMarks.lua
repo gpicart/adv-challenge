@@ -4,8 +4,6 @@ local MarkArt = require((...):gsub("[^%.]+$", "MarkArt"))
 local MoveMarks = {}
 MoveMarks.__index = MoveMarks
 
--- The engine's gBattleMoves target: both foes, or everyone but the user.
-local BOTH = { [8] = true, [32] = true }
 local LEFT, RIGHT = 3, 1   -- the foes, as they stand on the screen
 -- After each column's names, by the game's own window.
 local PLAIN = { emerald = { 76, 149 }, frlg = { 74, 147 }, rs = { 81, 160 } }
@@ -53,25 +51,28 @@ function MoveMarks:pointed()
   return (at == LEFT or at == RIGHT) and at or nil
 end
 
-function MoveMarks:hitsBoth(mon, slot)
-  local move = mon.moves and mon.moves[slot]
-  if not move or move == 0 or move == "" then return false end
-  return BOTH[tonumber(self.engine.Moves.get(move).target)] or false
+-- What stands in a foe's place when its mark is nil.
+function MoveMarks:blank(state, id)
+  return self:canSee(state, id, self.engine.State.battler(state, id)) and "same" or "unknown"
 end
 
 -- The marks of one move, from the left foe's to the right one's.  Two foes:
--- both only for a move that hits both, "same" standing for normal damage;
--- any other has its own for the foe pointed at.
+-- both or none, "same" standing for normal damage and "unknown" for a foe
+-- not known yet.
 function MoveMarks:of(state, mon, slot)
   local foes = state.double and foesOf(self, state) or { RIGHT }
   if #foes < 2 then return { foes[1] and self:against(state, mon, slot, foes[1]) } end
-  if not self:hitsBoth(mon, slot) then
-    local at = slot == self.engine.BattleUi._moveIndex and self:pointed()
-    return { at and self:against(state, mon, slot, at) or nil }
-  end
   local left, right = self:against(state, mon, slot, LEFT), self:against(state, mon, slot, RIGHT)
   if not left and not right then return {} end
-  return { left or "same", right or "same" }
+  return { left or self:blank(state, LEFT), right or self:blank(state, RIGHT) }
+end
+
+-- The only one there is room for in the game's own window: with two foes,
+-- the chosen move's for the one pointed at.
+function MoveMarks:single(state, mon, slot)
+  if not state.double or #foesOf(self, state) < 2 then return self:of(state, mon, slot)[1] end
+  local at = slot == self.engine.BattleUi._moveIndex and self:pointed()
+  return at and self:against(state, mon, slot, at) or nil
 end
 
 local function userOf(self, state)
@@ -82,7 +83,8 @@ end
 -- On BATTLE HUD's button of that move, whose right end is `right`.
 function MoveMarks:drawOn(state, slot, right, y)
   local marks = self:of(state, userOf(self, state), slot)
-  for i, mark in ipairs(marks) do MarkArt.badge(mark, right - 7 - 11 * (#marks - i), y - 2) end
+  if #marks == 2 then return MarkArt.pair(marks[1], marks[2], right + 3, y - 4) end
+  if marks[1] then MarkArt.badge(marks[1], right - 7, y - 2) end
 end
 
 -- The foe pointed at and its mark, for the card; nil without one.
@@ -98,9 +100,9 @@ function MoveMarks:drawPlain(state)
   local columns = PLAIN[self.engine.Chrome.layout()] or PLAIN.emerald
   local mon = userOf(self, state)
   for slot = 1, 4 do
-    local marks = self:of(state, mon, slot)
-    if #marks == 1 then
-      MarkArt.plain(marks[1], columns[(slot - 1) % 2 + 1], 128 + 16 * math.floor((slot - 1) / 2))
+    local mark = self:single(state, mon, slot)
+    if mark then
+      MarkArt.plain(mark, columns[(slot - 1) % 2 + 1], 128 + 16 * math.floor((slot - 1) / 2))
     end
   end
 end

@@ -55,7 +55,7 @@ A small mark on each move, before you use it: a green arrow up if it is super ef
 
 - KNOWN shows them only against a species you have caught, or have seen faint in battle since you installed this version. ALWAYS shows them against every foe.
 - They go by types. An ability like Levitate counts only once the battle has told you of it. Hidden Power has no mark.
-- In double battles a move that hits both foes has two marks, in the order they stand. The others show theirs while you choose the target, and the card says it in words.
+- In double battles each move has two marks, in the order the foes stand: the left one is for the foe on the left. A dash is normal damage and an empty square a foe you do not know yet; a move with nothing to say of either has none. While you choose the target the card says it in words.
 - With BATTLE HUD off the marks are beside the names in the game's own window. There, in double battles, only while you choose the target.
 
 ## Works with
