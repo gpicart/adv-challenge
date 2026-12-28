@@ -11,14 +11,17 @@ end
 
 -- Moves by number: effect, damage, and the stats it is reckoned with.
 local FOCUS, LEER, HOWL, GROWTH, SCREECH, DANCE, CHOP, EMBER = 1, 2, 3, 4, 5, 6, 7, 8
+local CURSE, CALM, DRUM = 9, 10, 11
 local MOVES = {
   [FOCUS] = { 47 }, [LEER] = { 19 }, [HOWL] = { 10 }, [GROWTH] = { 13 }, [SCREECH] = { 59 }, [DANCE] = { 50 },
+  [CURSE] = { 109 }, [CALM] = { 211 }, [DRUM] = { 142 },
   [CHOP] = { 0, 20, "attack", "defense" }, [EMBER] = { 0, 20, "spAtk", "spDef" },
 }
 local function stageOf(b, stat) return b.stages and b.stages[stat] or 0 end
 local env = {
   effect = function(num) return MOVES[num][1] end,
   ownAttacks = function(b) return b.mon.moves end,
+  shownMoves = function(_, b) return b.shown or {} end,
   damage = function(_, user, target, num)
     local power, up, down = MOVES[num][2], MOVES[num][3], MOVES[num][4]
     if not power or target.immune then return 0 end
@@ -56,6 +59,31 @@ check(score(HOWL, CHOP, 60) == LOWERED and score(HOWL, CHOP, 200) == KEPT, "Howl
 check(score(GROWTH, CHOP, 200) == LOWERED and score(GROWTH, EMBER, 200) == KEPT, "Growth, for a special attacker")
 check(score(DANCE, CHOP, 20) == KEPT, "Swords Dance is the scripts' to judge")
 check(SetUps.stats.lowered == 7, "and it counts them: " .. SetUps.stats.lowered)
+
+-- When the user has had enough rises: `own` goes on the user (100 HP).
+local function again(move, own, target)
+  local user = battler(100, { move, CHOP }, own)
+  if own and own.hp then user.mon.hp = own.hp end
+  local out = { 102, 99, 0, 0 }
+  SetUps.apply(env, {}, user, target or battler(200, {}), out)
+  check(out[2] == 99, "the attack keeps its score again")
+  return out[1]
+end
+check(again(CURSE) == KEPT and again(CURSE, { stages = { attack = 1, defense = 1 } }) == KEPT, "Curse, twice")
+check(again(CURSE, { stages = { attack = 2, defense = 2 } }) == LOWERED, "never a third")
+check(again(CURSE, { stages = { attack = 1, defense = 2 } }) == LOWERED, "one of its two stats is enough")
+check(again(CURSE, { stages = { spAtk = 6, speed = 2 } }) == KEPT, "the stats it does not raise don't count")
+check(again(DANCE, { stages = { attack = 2 } }) == LOWERED and again(CALM, { stages = { spDef = 2 } }) == LOWERED,
+  "Swords Dance and Calm Mind the same")
+check(again(CURSE, { hp = 49 }) == LOWERED and again(CURSE, { hp = 50 }) == KEPT, "not under half its HP")
+check(again(CURSE, { hp = 60 }, battler(200, {}, { shown = { CHOP } })) == KEPT, "a hit it stands")
+check(again(CURSE, { hp = 60 }, battler(200, {}, { shown = { EMBER, CHOP } })) == KEPT, "nor any of two")
+check(again(CURSE, { hp = 60 }, battler(200, {}, { shown = { CHOP }, stages = { attack = 4 } })) == LOWERED,
+  "but not one that knocks it out")
+check(again(CURSE, { stages = { attack = 3 } }, battler(200, {}, { immune = true })) == KEPT,
+  "with no attack that hurts: as the scripts say")
+check(again(CURSE, { stages = { attack = 3 }, type2 = 7 }) == KEPT, "a Ghost's Curse raises nothing")
+check(again(DRUM, { hp = 40 }) == KEPT, "Belly Drum is the scripts' to judge")
 
 -- Only where the AI is raised, and an error leaves the game's scores.
 local raised = false
