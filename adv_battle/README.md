@@ -51,11 +51,11 @@ A Master Ball and the catching lessons never have one. The Safari Zone does.
 
 ## Effectiveness
 
-A small mark on each move, before you use it: a green arrow up if it is super effective, a red arrow down if it is not very effective, a grey cross if it does nothing. Two arrows are x4 or x1/4. Normal damage and status moves have no mark.
+A small mark on each move, before you use it: a green arrow up if it is super effective, a red arrow down if it is not very effective, a grey cross if it does nothing, a dash if the damage is normal. Two arrows are x4 or x1/4. Status moves have no mark, nor has any move against a foe you do not know yet.
 
 - KNOWN shows them only against a species you have caught, or have seen faint in battle since you installed this version. ALWAYS shows them against every foe.
 - They go by types. An ability like Levitate counts only once the battle has told you of it. Hidden Power has no mark.
-- In double battles a move that hits both foes has two marks, in the order they stand. The others show theirs while you choose the target, and the card says it in words.
+- In double battles each move has two marks, in the order the foes stand: the left one is for the foe on the left. An empty square is a foe you do not know yet; if you know neither, there are none. While you choose the target the card says it in words.
 - With BATTLE HUD off the marks are beside the names in the game's own window. There, in double battles, only while you choose the target.
 
 ## Works with

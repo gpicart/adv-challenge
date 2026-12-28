@@ -126,14 +126,14 @@ How a move fares against the foe, before it is used. Status: approved 2026-12-27
 
 - One more row on the ADVANCE BATTLE page: EFFECTIVENESS, OFF / KNOWN / ALWAYS, KNOWN by default. It works with BATTLE HUD on or off.
 - KNOWN: only against a species you have caught, or of which one has fainted in front of you in this save. The Pokedex tells the first; the second is a list of the mod's own in the save, so in a save from before it starts empty.
-- Against a species not known yet, no mark, as with normal damage (gpicart).
-- Super effective, not very effective, no effect. Normal damage and status moves have no mark. x4 and x1/4 have a double arrow.
+- Against a species not known yet, no mark (gpicart).
+- Super effective, not very effective, no effect. Normal damage has a dash (gpicart, 2026-12-28), so that no mark means a foe not known or a status move. x4 and x1/4 have a double arrow.
 
 ### What counts
 
 - The types as the battle has them now (Color Change, Conversion, Transform, Foresight) and the table the engine is using, so Fairy and any other mod's types count.
 - Weather Ball by the weather. Hidden Power has no mark: the game calls it NORMAL, and a mark would tell its real type. Future Sight, Doom Desire, Beat Up and Bide have none, for their damage has no type.
-- Fixed damage (Sonic Boom, Seismic Toss, Super Fang...), Counter, Mirror Coat and the one-hit knock-outs only have the cross.
+- Fixed damage (Sonic Boom, Seismic Toss, Super Fang...), Counter, Mirror Coat and the one-hit knock-outs only have the cross or the dash.
 - Abilities are not given away: Earthquake at a Levitate goes by the types until the battle names that Pokemon's ability. From then on, in that battle, Levitate, Wonder Guard, Water Absorb, Volt Absorb and Flash Fire count.
 - An Air Balloon counts from the start: it is said as its holder comes in.
 - Nothing against the Pokemon Tower's ghosts until they are unveiled.
@@ -141,8 +141,8 @@ How a move fares against the foe, before it is used. Status: approved 2026-12-27
 ### What it looks like
 
 - A small mark on the corner of each of the four moves: an arrow up on green, down on red, a cross on grey. The shapes tell them apart without the colours.
-- Double battles: a move that hits both foes has two marks, in the order they stand on the screen, with a dash for normal damage. The others have theirs while the target is chosen, for the foe pointed at; the card then says that foe's name and the words ("Super effective").
-- BATTLE HUD off: the same marks, without a plate, after each name in the game's own window. In double battles only while the target is chosen: there is no room for two.
+- Double battles: every move has two marks, in the order the foes stand on the screen (gpicart, 2026-12-28), with an empty square for a foe not known; none when neither is. While the target is chosen the card says that foe's name and the words ("Super effective").
+- BATTLE HUD off: the same marks, without a plate, after each name in the game's own window. In double battles only the chosen move's, while the target is chosen: there is no room for two.
 
 ### Where it goes in
 
