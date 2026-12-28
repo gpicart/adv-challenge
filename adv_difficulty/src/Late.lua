@@ -22,6 +22,9 @@ end
 -- Is the team (as the battle will have it) that far over the ROM's?
 function Late.is(party, rom) return rom ~= nil and top(party) - top(rom) >= Late.GAP end
 
+-- Did LEVEL SCALING raise the team at all?
+function Late.raised(party, rom) return rom ~= nil and top(party) > top(rom) end
+
 -- `party` (rows with names) in place.
 --   grow(species, level, mon)   what a species is at a level
 --   rowFor(mon)                 its written row by then (src/National.lua's), or nil

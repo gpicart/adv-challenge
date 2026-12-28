@@ -24,7 +24,10 @@
 --                             in it, for the tables; without them the game
 --                             being played and the trainer's own number
 --   ctx.late                  is the boss fought far above the game's levels
---                             (src/Late.lua)?  Then also ctx.zones, ctx.seed
+--                             (src/Late.lua)?
+--   ctx.raised                did LEVEL SCALING raise the team?  Then the
+--                             written Pokemon evolve for their level
+--   ctx.zones, ctx.seed       needed for those two
 --   ctx.anyDex                then it may evolve out of the game's own dex
 --   ctx.staysAs(trainerId, species)   and whether that one never evolves
 local Difficulty = require((...):gsub("BossStep$", "Difficulty"))
@@ -64,15 +67,25 @@ local function giveItems(party, difficulty, data)
   })
 end
 
+-- What a boss's Pokemon is at a level, by LEVEL SCALING's own rules.
+local function growth(trainerId, classId, ctx)
+  local seed = ctx.seed(classId, trainerId)
+  return function(species, level, mon)
+    if ctx.staysAs and ctx.staysAs(trainerId, species) then return species end
+    return ctx.zones.grow(species, level, mon, seed, ctx.national or ctx.anyDex)
+  end
+end
+
+-- The same for a written row, before it is a Pokemon.
+local function rowGrowth(trainerId, classId, ctx)
+  local grow = growth(trainerId, classId, ctx)
+  return function(species, level, row) return grow(species, level, { heldItem = row.item }) end
+end
+
 -- Species and sets for the levels a late boss is raised to.
 local function fitLate(trainerId, classId, party, ctx, env)
-  local seed = ctx.seed(classId, trainerId)
-  local sets = Sets.env(ctx.data, env.badges, seed)
-  Late.apply(party,
-    function(species, level, mon)
-      if ctx.staysAs and ctx.staysAs(trainerId, species) then return species end
-      return ctx.zones.grow(species, level, mon, seed, ctx.national or ctx.anyDex)
-    end,
+  local sets = Sets.env(ctx.data, env.badges, ctx.seed(classId, trainerId))
+  Late.apply(party, growth(trainerId, classId, ctx),
     function(mon) return National.row(mon, mon.species, env.romId, {}, env) end,
     function(mon) return Sets.build(mon, sets) end)
 end
@@ -82,7 +95,7 @@ local function writeTeam(trainerId, classId, party, difficulty, ctx)
   local data = ctx.data
   local game, romId = ctx.game or data.game(), ctx.romId or trainerId
   local env = { game = game, evolutions = data.evolutions, evolvesAt = data.evolvesAt,
-    build = data.build,
+    build = data.build, grow = ctx.raised and rowGrowth(trainerId, classId, ctx) or nil,
     canKnow = function(species, level, move) return Legal.how(species, level, move, data) ~= nil end }
   local national = { game = game, romId = romId, badges = data.badges(), data = data, tableOf = Teams.tableOf }
   local own = ctx.national and National.own(party, data)
