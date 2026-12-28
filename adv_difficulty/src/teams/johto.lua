@@ -6,7 +6,7 @@
 -- Rows are written with src/shared/Rows.lua: team(names, rows) replaces the
 -- leader's team, extras(names, rows) adds to it.  Their numbers are that mod's,
 -- so the rows go by the trainer's name, and by the level of their best Pokemon
--- too for who is fought more than once ("SILVER 16", src/Teams.lua's keyOf).  The comment over a leader says how many
+-- too for who is fought more than once ("SILVER 20", src/Teams.lua's keyOf).  The comment over a leader says how many
 -- of Johto's badges the player has at that fight: it sets how strong a taught
 -- move may be.  The TM a leader gives and the moves that mod gives the Pokemon
 -- are always fine.  Advance Moves' lists lack nine of the approved moves: those
@@ -119,11 +119,11 @@ extras({ "CLAIR" }, {
 })
 
 -- PROTON, SLOWPOKE WELL (1 badge)
-team({ "PROTON 14" }, {
+team({ "PROTON 17" }, {
   mon("ZUBAT", { "AERIAL_ACE", "FAINT_ATTACK", "QUICK_ATTACK", "SUPERSONIC" }),
   mon("KOFFING", { "SMOG", "SHOCK_WAVE", "THIEF", "TACKLE" }),
 })
-extras({ "PROTON 14" }, {
+extras({ "PROTON 17" }, {
   mon("EKANS", { "POISON_STING", "THIEF", "WRAP", "SPITE" }, H),
   mon("RATTATA", { "QUICK_ATTACK", "THIEF", "SHOCK_WAVE", "TAIL_WHIP" }),
   mon("GRIMER", { "POUND", "ROCK_TOMB", "THIEF", "DISABLE" }),
@@ -131,7 +131,7 @@ extras({ "PROTON 14" }, {
 })
 
 -- SILVER, AZALEA (2 badges)
-team({ "SILVER 16" }, {
+team({ "SILVER 20" }, {
   mon("GASTLY", { "LICK", "HYPNOSIS", "THIEF", "TOXIC" }),
   mon("ZUBAT", { "AERIAL_ACE", "FAINT_ATTACK", "QUICK_ATTACK", "SUPERSONIC" }),
   oneOf({
@@ -140,74 +140,74 @@ team({ "SILVER 16" }, {
     mon("CROCONAW", { "WATER_PULSE", "ICY_WIND", "ANCIENTPOWER", "AERIAL_ACE" }),
   }),
 })
-extras({ "SILVER 16" }, {
+extras({ "SILVER 20" }, {
   mon("MAGNEMITE", { "SHOCK_WAVE", "THUNDER_WAVE", "SWIFT", "SUPERSONIC" }, H),
   mon("SNEASEL", { "BITE", "ICY_WIND", "AERIAL_ACE", "QUICK_ATTACK" }),
   mon("GEODUDE", { "ROCK_TOMB", "ROCK_SMASH", "MUD_SLAP", "TACKLE" }),
 })
 
 -- SILVER, BURNED TOWER (3 badges)
-team({ "SILVER 22" }, {
+team({ "SILVER 26" }, {
   mon("HAUNTER", { "LICK", "HYPNOSIS", "THIEF", "CURSE" }),
   mon("MAGNEMITE", { "SHOCK_WAVE", "THUNDER_WAVE", "SWIFT", "SUPERSONIC" }),
-  mon("ZUBAT", { "AERIAL_ACE", "FAINT_ATTACK", "QUICK_ATTACK", "TOXIC" }),
+  mon("GOLBAT", { "AERIAL_ACE", "FAINT_ATTACK", "QUICK_ATTACK", "TOXIC" }),
   oneOf({
     mon("BAYLEEF", { "RAZOR_LEAF", "ANCIENTPOWER", "LEECH_SEED", "SYNTHESIS" }),
     mon("QUILAVA", { "EMBER", "AERIAL_ACE", "QUICK_ATTACK", "ROLLOUT" }),
     mon("CROCONAW", { "WATER_PULSE", "BITE", "ICY_WIND", "ROCK_SMASH" }),
   }),
 })
-extras({ "SILVER 22" }, {
+extras({ "SILVER 26" }, {
   mon("KADABRA", { "CONFUSION", "SHOCK_WAVE", "CALM_MIND", "REFLECT" }, H),
   mon("SNEASEL", { "BITE", "ICY_WIND", "AERIAL_ACE", "FAKE_OUT" }, H),
 })
 
 -- PETREL, MAHOGANY'S HIDEOUT (4 badges)
-team({ "PETREL 24" }, {
+team({ "PETREL 34" }, {
   mon("GOLBAT", { "WING_ATTACK", "FAINT_ATTACK", "QUICK_ATTACK", "TOXIC" }),
   mon("RATICATE", { "HYPER_FANG", "BITE", "QUICK_ATTACK", "SCARY_FACE" }),
   mon("KOFFING", { "SLUDGE", "SHOCK_WAVE", "WILL_O_WISP", "SCREECH" }),
 })
-extras({ "PETREL 24" }, {
+extras({ "PETREL 34" }, {
   mon("GRIMER", { "SLUDGE", "SHADOW_PUNCH", "ROCK_TOMB", "DISABLE" }, H),
   mon("QWILFISH", { "WATER_PULSE", "POISON_STING", "SHOCK_WAVE", "THUNDER_WAVE" }, H),
-  mon("VOLTORB", { "SHOCK_WAVE", "SWIFT", "THUNDER_WAVE", "ROLLOUT" }),
+  mon("ELECTRODE", { "SHOCK_WAVE", "SWIFT", "THUNDER_WAVE", "ROLLOUT" }),
 })
 
 -- ARIANA, MAHOGANY'S HIDEOUT (4 badges)
-team({ "ARIANA 25" }, {
+team({ "ARIANA 35" }, {
   mon("ARBOK", { "POISON_FANG", "BITE", "GLARE", "PURSUIT" }),
   mon("GLOOM", { "SLEEP_POWDER", "RAZOR_LEAF", "ACID", "SYNTHESIS" }),
   mon("MURKROW", { "WING_ATTACK", "PURSUIT", "ICY_WIND", "CONFUSE_RAY" }),
 })
 -- The GRUNT beside her: the two bring three each against the player and LANCE.
-team({ "GRUNT 22" }, {
-  mon("HOUNDOUR", { "EMBER", "PURSUIT", "SWIFT", "TAUNT" }),
+team({ "GRUNT 33" }, {
+  mon("HOUNDOOM", { "EMBER", "PURSUIT", "SWIFT", "TAUNT" }),
   mon("SNEASEL", { "BITE", "ICY_WIND", "AERIAL_ACE", "QUICK_ATTACK" }),
   mon("WEEPINBELL", { "BULLET_SEED", "SLEEP_POWDER", "STUN_SPORE", "WRAP" }),
 })
 
 -- SILVER, GOLDENROD'S TUNNEL (7 badges)
-team({ "SILVER 32" }, {
+team({ "SILVER 40" }, {
   mon("GOLBAT", { "WING_ATTACK", "FAINT_ATTACK", "STEEL_WING", "TOXIC" }),
-  mon("MAGNEMITE", { "SHOCK_WAVE", "THUNDER_WAVE", "SWIFT", "SUPERSONIC" }),
+  mon("MAGNETON", { "SHOCK_WAVE", "THUNDER_WAVE", "SWIFT", "SUPERSONIC" }),
   mon("HAUNTER", { "SHADOW_BALL", "HYPNOSIS", "NIGHT_SHADE", "CONFUSE_RAY" }),
   mon("SNEASEL", { "ICE_PUNCH", "BRICK_BREAK", "SHADOW_BALL", "QUICK_ATTACK" }),
   oneOf({
     mon("MEGANIUM", { "RAZOR_LEAF", "ANCIENTPOWER", "LEECH_SEED", "SYNTHESIS" }),
-    mon("QUILAVA", { "FLAME_WHEEL", "BRICK_BREAK", "AERIAL_ACE", "DIG" }),
+    mon("TYPHLOSION", { "FLAME_WHEEL", "BRICK_BREAK", "AERIAL_ACE", "DIG" }),
     mon("FERALIGATR", { "WATERFALL", "ICE_PUNCH", "ROCK_SLIDE", "CRUNCH" }),
   }),
 })
-extras({ "SILVER 32" }, {
+extras({ "SILVER 40" }, {
   mon("KADABRA", { "PSYBEAM", "FIRE_PUNCH", "SHADOW_BALL", "RECOVER" }, H),
 })
 
 -- PROTON, RADIO TOWER (7 badges)
-team({ "PROTON 36" }, {
+team({ "PROTON 40" }, {
   mon("GOLBAT", { "WING_ATTACK", "SHADOW_BALL", "STEEL_WING", "TOXIC" }),
 })
-extras({ "PROTON 36" }, {
+extras({ "PROTON 40" }, {
   mon("QWILFISH", { "WATERFALL", "POISON_STING", "SHADOW_BALL", "THUNDER_WAVE" }, H),
   mon("OCTILLERY", { "OCTAZOOKA", "AURORA_BEAM", "PSYBEAM", "THUNDER_WAVE" }, H),
   mon("RATICATE", { "HYPER_FANG", "DIG", "SHADOW_BALL", "QUICK_ATTACK" }, H),
@@ -216,17 +216,17 @@ extras({ "PROTON 36" }, {
 })
 
 -- PETREL, RADIO TOWER (7 badges).  He plays GIOVANNI there
-team({ "PETREL 32" }, {
+team({ "PETREL 39" }, {
   mon("PERSIAN", { "SWIFT", "BITE", "SHADOW_BALL", "SHOCK_WAVE" }),
   mon("NIDOKING", { "DIG", "ROCK_SLIDE", "BRICK_BREAK", "THUNDERPUNCH" }),
-  mon("KOFFING", { "SLUDGE", "SHOCK_WAVE", "WILL_O_WISP", "SELFDESTRUCT" }),
+  mon("WEEZING", { "SLUDGE", "SHOCK_WAVE", "WILL_O_WISP", "SELFDESTRUCT" }),
   mon("WEEZING", { "SLUDGE", "SHADOW_BALL", "PSYBEAM", "WILL_O_WISP" }),
-  mon("KOFFING", { "SLUDGE", "PSYBEAM", "PAIN_SPLIT", "SELFDESTRUCT" }),
-  mon("KOFFING", { "SLUDGE", "SHADOW_BALL", "TOXIC", "DESTINY_BOND" }),
+  mon("WEEZING", { "SLUDGE", "PSYBEAM", "PAIN_SPLIT", "SELFDESTRUCT" }),
+  mon("WEEZING", { "SLUDGE", "SHADOW_BALL", "TOXIC", "DESTINY_BOND" }),
 })
 
 -- ARIANA, RADIO TOWER (7 badges).  She and ARCHER fight together, three each.
-team({ "ARIANA 32" }, {
+team({ "ARIANA 39" }, {
   mon("ARBOK", { "POISON_FANG", "DIG", "ROCK_SLIDE", "GLARE" }),
   mon("VILEPLUME", { "SLEEP_POWDER", "GIGA_DRAIN", "ACID", "MOONLIGHT" }),
   mon("MURKROW", { "DRILL_PECK", "SHADOW_BALL", "CONFUSE_RAY", "THUNDER_WAVE" }),
@@ -240,7 +240,7 @@ team({ "ARCHER" }, {
 })
 
 -- SILVER, VICTORY ROAD (8 badges)
-team({ "SILVER 38" }, {
+team({ "SILVER 48" }, {
   mon("SNEASEL", { "ICE_BEAM", "BRICK_BREAK", "SHADOW_BALL", "QUICK_ATTACK" }),
   mon("GOLBAT", { "SLUDGE_BOMB", "WING_ATTACK", "STEEL_WING", "SHADOW_BALL" }),
   mon("MAGNETON", { "THUNDERBOLT", "THUNDER_WAVE", "SWIFT", "SUPERSONIC" }),
@@ -254,7 +254,7 @@ team({ "SILVER 38" }, {
 })
 
 -- SILVER, after the League: MT. MOON (8 badges)
-team({ "SILVER 45" }, {
+team({ "SILVER 58" }, {
   mon("SNEASEL", { "ICE_BEAM", "BRICK_BREAK", "SHADOW_BALL", "QUICK_ATTACK" }),
   mon("GOLBAT", { "SLUDGE_BOMB", "WING_ATTACK", "STEEL_WING", "SHADOW_BALL" }),
   mon("MAGNETON", { "THUNDERBOLT", "THUNDER_WAVE", "SWIFT", "SUPERSONIC" }),
@@ -268,7 +268,7 @@ team({ "SILVER 45" }, {
 })
 
 -- SILVER, after the League, again (8 badges)
-team({ "SILVER 50" }, {
+team({ "SILVER 62" }, {
   mon("SNEASEL", { "ICE_BEAM", "BRICK_BREAK", "SHADOW_BALL", "QUICK_ATTACK" }),
   mon("CROBAT", { "SLUDGE_BOMB", "AERIAL_ACE", "STEEL_WING", "SHADOW_BALL" }),
   mon("MAGNETON", { "THUNDERBOLT", "THUNDER_WAVE", "SWIFT", "SUPERSONIC" }),

@@ -12,6 +12,7 @@
 - With A Tale Across the Sea, ARIANA and her GRUNT (beside LANCE and you) and ARCHER and ARIANA fight two at a time in Johto, with three each on HARD and ULTRA, out of the teams they had.
 - With A Tale Across the Sea, JESSIE, JAMES, BUTCH and CASSIDY have teams of their own on HARD and ULTRA in the three regions: better moves, items and EVs, and three POKéMON each on ULTRA (two or three on HARD). JESSIE brings LICKITUNG or DUSTOX, and JAMES GROWLITHE, BELLSPROUT, CHIMECHO or the GYARADOS that was his MAGIKARP. With LEVEL SCALING on BOSSES they are raised too, and their MEOWTH, the one that talks, never becomes a Persian.
 - On HARD and ULTRA the bosses use the new items of Advance Items, when its version has them: Flame Orb for one with Guts, Air Balloon or a Berry against the type that hits them four times harder, Big Root, Wide Lens, weather rocks, Light Clay, Power Herb and Weakness Policy. They hold different things more often; they are about as hard as before.
+- With A Tale Across the Sea, the teams of Johto's bosses on HARD and ULTRA go with its new levels, from FALKNER's 14 to LANCE's 58, and so does LEVEL CAP. Those who evolve by then have evolved: PETREL's WEEZING and ELECTRODE, SILVER's GOLBAT, MAGNETON and TYPHLOSION, and the HOUNDOOM of ARIANA's GRUNT.
 
 ## 1.1.1 (2026-12-27)
 

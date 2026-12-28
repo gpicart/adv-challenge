@@ -20,9 +20,9 @@ local BADGES = {
   ["JESSIE SEVIPER DUSTOX MEOWTH 32"] = 6, ["JAMES CACNEA CHIMECHO 32"] = 6,
 }
 local JOHTO = {
-  ["JESSIE EKANS MEOWTH 9"] = 1, ["JAMES KOFFING 9"] = 1,
-  ["JESSIE ARBOK MEOWTH WOBBUFFET 27"] = 6, ["JAMES WEEZING WEEPINBELL 27"] = 6,
-  ["JESSIE ARBOK MEOWTH WOBBUFFET 32"] = 7, ["JAMES WEEZING VICTREEBEL 32"] = 7,
+  ["JESSIE EKANS MEOWTH 14"] = 1, ["JAMES KOFFING 14"] = 1,
+  ["JESSIE ARBOK MEOWTH WOBBUFFET 34"] = 6, ["JAMES WEEZING WEEPINBELL 34"] = 6,
+  ["JESSIE ARBOK MEOWTH WOBBUFFET 38"] = 7, ["JAMES WEEZING VICTREEBEL 38"] = 7,
   ["BUTCH MIGHTYENA HITMONTOP PRIMEAPE 68"] = 8, ["CASSIDY RATICATE GRANBULL HOUNDOOM 68"] = 8,
   ["JESSIE WOBBUFFET SEVIPER ARBOK 72"] = 8, ["JAMES WEEZING CACTURNE VICTREEBEL 72"] = 8,
 }
@@ -166,7 +166,7 @@ return function(game)
     local ex = start(game)
     if not ex then return end
     local byKey = everyOne(ex)
-    local wanted, isJohto = {}, byKey["JESSIE EKANS MEOWTH 9"] ~= nil
+    local wanted, isJohto = {}, byKey["JESSIE EKANS MEOWTH 14"] ~= nil
     print("[info] Johto " .. (isJohto and "is" or "is not") .. " in A Tale Across the Sea")
     for key, badges in pairs(BADGES) do wanted[key] = badges end
     for key, badges in pairs(isJohto and JOHTO or {}) do wanted[key] = badges end

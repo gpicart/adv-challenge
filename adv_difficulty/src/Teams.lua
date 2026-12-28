@@ -67,7 +67,7 @@ function Teams.swapsOf(gameId, trainerId) return rowsOf("swaps", gameId, trainer
 
 -- What a trainer who goes by name is called in a table: with the level of the
 -- best of `party`, the game's own, when the table has them that way, as who
--- is fought more than once ("SILVER 16"); if not, the name.
+-- is fought more than once ("SILVER 20"); if not, the name.
 function Teams.keyOf(gameId, name, party)
   local best = 0
   for _, mon in ipairs(party or {}) do best = math.max(best, tonumber(mon.level) or 0) end
