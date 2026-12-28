@@ -178,7 +178,9 @@ local function addRegion(ctx, app, foe)
   local drawn = not region and app.regions:drawnTrainer(foe.trainerId)
   local isOwn = app.bosses():isOwn(foe.trainerId)
   local rom = engine("core.game3.scripting.trainers").get(foe.trainerId)
-  ctx.raised = app.m.Late.raised(foe.party, rom and rom.party)
+  local Late, was = app.m.Late, rom and rom.party
+  ctx.raised, ctx.stale = Late.raised(foe.party, was), Late.stale(foe.party, was)
+  ctx.late = Late.is(foe.party, was)
   if not region and not isOwn and not (drawn and drawn.boss) then return end
   if region then
     ctx.game, ctx.romId = region.game, romId
@@ -189,7 +191,6 @@ local function addRegion(ctx, app, foe)
     ctx.game, ctx.anyDex = drawn.region, true
     ctx.romId = rom and app.m.Teams.keyOf(drawn.region, rom.name, rom.party)
   end
-  ctx.late = app.m.Late.is(foe.party, rom and rom.party)
 end
 
 -- The difficulty's step on a ROM trainer's team (src/shared/FoeSteps.lua),

@@ -25,6 +25,8 @@
 --                             being played and the trainer's own number
 --   ctx.late                  is the boss fought far above the game's levels
 --                             (src/Late.lua)?
+--   ctx.stale                 or at least enough for its written attacks to
+--                             be weak (Late.stale)?
 --   ctx.raised                did LEVEL SCALING raise the team?  Then the
 --                             written Pokemon evolve for their level
 --   ctx.zones, ctx.seed       needed for those two
@@ -105,6 +107,7 @@ local function writeTeam(trainerId, classId, party, difficulty, ctx)
     Teams.swap(romId, party, env)
     Teams.better(party, env)
     if ctx.late then fitLate(trainerId, classId, party, ctx, national) end
+    if ctx.stale then Upgrade.team(party, { badges = data.badges(), data = data, all = true }) end
   end
   if ctx.national then
     National.apply(romId, party, own, national)

@@ -3,6 +3,7 @@
 ## Unreleased
 
 - With LEVEL SCALING on, the Pokemon that HARD and ULTRA add to a boss evolve for their level too, like the rest of the team. JAMES had a Bellsprout at Lv 31 beside his raised Koffing.
+- On HARD and ULTRA, a boss that LEVEL SCALING raises 10 levels or more over the game's attacks as one of that level: weak moves give way to better ones it can have by then, by level or within what the badges allow. JAMES's Victreebel has Giga Drain and no longer Vine Whip. A boss raised 20 levels or more has new sets without A Tale Across the Sea too.
 - In Advance Battle a tap of SELECT throws the last ball again with the game sped up. The time SELECT is held before the list of balls opens went by the game's speed, so at 4X any tap opened it. Now it is half a second at every speed.
 - Catching a Pokemon gives EXP, as much as making it faint, with a new CATCH EXP option of Advance Exp, on by default. EXP SHARE, EXP RATE and LEVEL CAP hold for it, and a Pokemon that grows enough evolves after the catch. The Safari Zone gives none.
 - Advance Battle marks how each move fares against the foe before you use it, with a new EFFECTIVENESS option: a green arrow for super effective, a red one for not very effective, a cross for no effect, a dash for normal damage. On KNOWN, the default, only against species you have caught or seen faint; ALWAYS shows it against all, OFF never. Abilities like Levitate are not given away. In double battles each move has two, the left one for the foe on the left.
