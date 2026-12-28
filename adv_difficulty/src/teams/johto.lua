@@ -184,7 +184,7 @@ team({ "ARIANA 25" }, {
 team({ "GRUNT 22" }, {
   mon("HOUNDOUR", { "EMBER", "PURSUIT", "SWIFT", "TAUNT" }),
   mon("SNEASEL", { "BITE", "ICY_WIND", "AERIAL_ACE", "QUICK_ATTACK" }),
-  mon("WEEPINBELL", { "BULLET_SEED", "ACID", "STUN_SPORE", "WRAP" }),
+  mon("WEEPINBELL", { "BULLET_SEED", "SLEEP_POWDER", "STUN_SPORE", "WRAP" }),
 })
 
 -- SILVER, GOLDENROD'S TUNNEL (7 badges)

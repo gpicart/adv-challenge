@@ -139,14 +139,20 @@ end
 -- The same answers over several regions (src/shared/Regions.lua), each
 -- trainer by their own region's list, and those of a region read from no game
 -- by what that mod says of them.  One who is from none is that mod's own: the
--- rival all share, of the class of Hoenn's.
+-- rival all share, of the class of Hoenn's, and those of OWN_NAMES, whom it
+-- has in the three regions with a GRUNT's class.
 local Joined = {}
 Joined.__index = Joined
 Joined.RIVAL = "TRAINER_CLASS_RIVAL"
+Bosses.OWN_NAMES = { JESSIE = true, JAMES = true, BUTCH = true, CASSIDY = true }
+-- JESSIE's MEOWTH, the one that talks, is never a PERSIAN.
+Bosses.NEVER_EVOLVE = { MEOWTH = true }
 
--- `constantsOf(game)`: the engine's constant set of a game.
-function Bosses.join(regions, constantsOf)
-  local self = setmetatable({ regions = regions, byRegion = {}, classIds = {}, own = Bosses.new() }, Joined)
+-- `constantsOf(game)`: the engine's constant set of a game; `nameOf(id)`: the
+-- name of a trainer.
+function Bosses.join(regions, constantsOf, nameOf)
+  local self = setmetatable({ regions = regions, nameOf = nameOf,
+    byRegion = {}, classIds = {}, own = Bosses.new() }, Joined)
   for _, row in ipairs(regions:rows()) do
     local resolver = Bosses.new(constantsOf(row.game), row.trainerClass)
     self.byRegion[row.id] = resolver
@@ -163,6 +169,20 @@ function Joined:of(trainerId)
   return row and self.byRegion[row.id] or self.own, own
 end
 
+-- Is the trainer one of that mod's own bosses, of no region?
+function Joined:isOwn(trainerId)
+  local regions = self.regions
+  if not self.nameOf or regions:trainer(trainerId) or regions:drawnTrainer(trainerId) then return false end
+  return Bosses.OWN_NAMES[self.nameOf(trainerId) or ""] == true
+end
+function Resolver.isOwn() return false end
+
+-- Does this Pokemon of the trainer's stay as it is, whatever its level?
+function Joined:staysAs(trainerId, species)
+  return Bosses.NEVER_EVOLVE[species or ""] == true and self:isOwn(trainerId)
+end
+function Resolver.staysAs() return false end
+
 function Joined:isBoss(trainerId, classId)
   if type(trainerId) == "table" then
     local row = trainerId
@@ -171,7 +191,7 @@ function Joined:isBoss(trainerId, classId)
   local drawn = self.regions:drawnTrainer(trainerId)
   if drawn then return drawn.boss == true and not drawn.untouched end
   local list, own = self:of(trainerId)
-  return list:isBoss(own, classId)
+  return list:isBoss(own, classId) or self:isOwn(trainerId)
 end
 
 for _, name in ipairs({ "trainerName", "untouched", "keepsBag" }) do
@@ -185,6 +205,11 @@ for _, name in ipairs({ "trainerName", "untouched", "keepsBag" }) do
 end
 Joined.bossClasses, Joined.isLeader = Resolver.bossClasses, Resolver.isLeader
 
+local function nameOf(id)
+  local trainer = require("src.core.game3.scripting.trainers").get(id)
+  return trainer and trainer.name
+end
+
 -- A function that answers the list of the game being played, or of all its
 -- regions, each built once, when it is first asked (the game's constants are
 -- known by then).
@@ -195,7 +220,7 @@ function Bosses.finder(regions)
     local function constantsOf(game) return Constants.of(Constants.gameKey(game)) end
     local session = require("src.core.game3.runtime").getSession()
     local key = #regions:rows() > 0 and "regions" or Constants.gameKey(Constants.versionOf(session))
-    bossesOf[key] = bossesOf[key] or (key == "regions" and Bosses.join(regions, constantsOf))
+    bossesOf[key] = bossesOf[key] or (key == "regions" and Bosses.join(regions, constantsOf, nameOf))
       or Bosses.new(constantsOf(key))
     return bossesOf[key]
   end

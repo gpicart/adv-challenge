@@ -192,6 +192,7 @@ end
 --   env.data         the species (see src/shared/Evolution.lua)
 --   env.learnset(species), env.power(move)   the moves
 --   env.stats(species, level, row)  its stats (Tyrogue), or nil
+--   env.stays(species)              does it never evolve? or nil
 -- Rows are given `raisedFrom` (the ROM's level) and, when they evolved,
 -- `evolvedFrom` (the ROM's species).  Returns the raise.
 function Scaling.raiseTeam(party, env)
@@ -204,7 +205,7 @@ function Scaling.raiseTeam(party, env)
     if to > from then
       local before = mon.species
       local species = Evolution.evolve(env.data, before, to, {
-        everstone = mon.heldItem == "EVERSTONE",
+        everstone = mon.heldItem == "EVERSTONE" or (env.stays and env.stays(before)),
         seed = env.seed,
         -- Without one (Emerald's single battles draw it in the battle), the
         -- trainer's number decides, the same every battle.

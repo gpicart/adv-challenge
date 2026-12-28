@@ -152,6 +152,11 @@ check(rows[1].heldItem == "SITRUS_BERRY", "Oran Berry -> Sitrus Berry from 30")
 check(rows[2].level == 42 and names[rows[2].species] == "GOLEM", "Geodude 12 -> Golem 42")
 check(#rows[2].moves == 4, "own moves kept and two learned: " .. #rows[2].moves)
 check(rows[2].raisedFrom == 12 and rows[2].evolvedFrom == ids.GEODUDE, "marks")
+local kept = { { species = ids.ZIGZAGOON, level = 10 }, { species = ids.GEODUDE, level = 12 } }
+Scaling.raiseTeam(kept, { mode = Scaling.ALL, boss = true, reference = 40, seed = 1, data = data,
+  learnset = learnset, power = power, stays = function(species) return species == ids.ZIGZAGOON end })
+check(names[kept[1].species] == "ZIGZAGOON" and kept[1].level == 40 and names[kept[2].species] == "GOLEM",
+  "one that never evolves is raised all the same")
 local same = { { species = ids.ZIGZAGOON, level = 50 } }
 check(Scaling.raiseTeam(same, { mode = Scaling.ALL, boss = true, reference = 40, data = data }) == 0
   and same[1].raisedFrom == nil, "a team above the reference is left alone")

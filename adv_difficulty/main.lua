@@ -46,7 +46,7 @@ local MODULES = {
 local SHARED = { "Engine", "OptionsPage", "Bosses", "Evolution", "SpeciesData", "GameData", "SplitMod", "FoeSteps",
   "Regions" }
 -- The bosses' written teams, one table for each (src/teams/).
-local TEAM_TABLES = { "emerald", "rs", "frlg", "johto" }
+local TEAM_TABLES = { "emerald", "rs", "frlg", "johto", "rocket" }
 
 -- The mod's own modules by name; `src` is the folder as `require` takes it.
 local function loadModules(src)
@@ -170,15 +170,20 @@ end
 
 -- Where the trainer is from, for src/BossStep.lua: only with more than one
 -- region is it anything but the game being played.  A boss of a region read
--- from no game goes by name in its table (src/teams/johto.lua).
+-- from no game goes by name in its table (src/teams/johto.lua), and so do that
+-- mod's own (src/teams/rocket.lua).
 local function addRegion(ctx, app, foe)
   local region, romId = app.regions:trainer(foe.trainerId)
   ctx.zones = app.zones(region or app.regions:rows()[1])
   local drawn = not region and app.regions:drawnTrainer(foe.trainerId)
-  if not region and not (drawn and drawn.boss) then return end
+  local isOwn = app.bosses():isOwn(foe.trainerId)
+  if not region and not isOwn and not (drawn and drawn.boss) then return end
   local rom = engine("core.game3.scripting.trainers").get(foe.trainerId)
   if region then
     ctx.game, ctx.romId = region.game, romId
+  elseif isOwn then
+    ctx.game, ctx.anyDex = "rocket", true
+    ctx.romId = app.m.Teams.ownKey(rom.name, rom.party, require("src.mods.Gen3Compat").speciesName)
   else
     ctx.game, ctx.anyDex = drawn.region, true
     ctx.romId = rom and app.m.Teams.keyOf(drawn.region, rom.name, rom.party)
@@ -200,6 +205,7 @@ local function buildTeam(app, foe)
     isBoss = function(id, classId) return bosses:isBoss(id, classId) end,
     untouched = function(id) return bosses:untouched(id) end,
     keepsBag = function(id) return bosses:keepsBag(id) end,
+    staysAs = function(id, species) return bosses:staysAs(id, species) end,
     data = app.gameData(),
     seed = m.Evolution.trainerSeed,
   }

@@ -75,6 +75,18 @@ function Teams.keyOf(gameId, name, party)
   return (Teams.of(gameId, key) or Teams.extrasOf(gameId, key)) and key or name
 end
 
+-- What one of A Tale Across the Sea's own trainers is called in the "rocket"
+-- table: the name, the POKeMON of `party`, the game's own, and the level of the
+-- best.  They are met in many places, and more than once at the same level.
+-- `speciesName(number)`: a species' name.
+function Teams.ownKey(name, party, speciesName)
+  local words, best = { tostring(name) }, 0
+  for i, mon in ipairs(party or {}) do
+    words[i + 1], best = tostring(speciesName(mon.species)), math.max(best, tonumber(mon.level) or 0)
+  end
+  return table.concat(words, " ") .. " " .. best
+end
+
 -- Is `species` the same as `wanted` or an evolution of it?
 -- `evolutions(name)` lists the species names it evolves into.
 local function evolvedFrom(evolutions, wanted, species, depth)
