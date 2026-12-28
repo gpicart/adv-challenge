@@ -8,6 +8,9 @@
 --      a type the set has none of.
 -- Without adv_moves nothing changes.
 --
+-- With `env.all` 2 and 3 take any move it may have, not only the new ones: for
+-- a team LEVEL SCALING raised past what its written moves are for.
+--
 -- Pure Lua: `env.data` is src/shared/GameData.lua's table (or a test's),
 -- `env.badges` the player's badges.
 local Known = require((...):gsub("Upgrade$", "Known"))
@@ -42,6 +45,12 @@ Upgrade.KEEP = set([[
   PAY_DAY TRI_ATTACK
 ]])
 
+-- And those written for what they hit, which `env.all` leaves alone too.
+Upgrade.COVERAGE = set("DIG")
+-- Nearly everyone can learn it: `env.all` never puts it in, or all bosses would
+-- have the same attack.
+Upgrade.COMMON = set("SEISMIC_TOSS")
+
 -- Status moves that do little: they go first.
 Upgrade.FILLER = set([[
   HOWL LEER GROWL TAIL_WHIP HARDEN SAND_ATTACK SMOKESCREEN FOCUS_ENERGY SUPERSONIC SCREECH
@@ -72,7 +81,7 @@ end
 
 -- What the rule asks about one Pokemon's moves.
 local function judge(mon, env)
-  local data, J = env.data, {}
+  local data, J = env.data, { all = env.all }
   local setsEnv = { move = data.move, types = data.types, base = data.base, categoryOf = data.categoryOf }
   function J.type(move) return (data.move(move) or {}).type end
   function J.attack(move) return ((data.move(move) or {}).power or 0) > 0 end
@@ -93,7 +102,7 @@ local function judge(mon, env)
   end
   J.can, J.new = Known.of(mon, env), {}
   for move in pairs(J.can) do
-    if NewMoves.IS[move] then J.new[#J.new + 1] = move end
+    if NewMoves.IS[move] or env.all and not Upgrade.COMMON[move] then J.new[#J.new + 1] = move end
   end
   table.sort(J.new)
   return J
@@ -112,6 +121,7 @@ end
 
 -- May this attack be given up?
 local function replaceable(move, J)
+  if J.all and Upgrade.COVERAGE[move] then return false end
   return J.attack(move) and not Upgrade.KEEP[move] and not NewMoves.IS[move]
 end
 

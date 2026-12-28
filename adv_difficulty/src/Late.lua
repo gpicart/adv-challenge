@@ -6,12 +6,17 @@
 -- (src/National.lua), or for a line without any an ordinary trainer's
 -- (src/Sets.lua).
 --
+-- One raised less, but Late.STALE levels or more, keeps its written set; from
+-- there on the attacks its level has left behind give way to better ones
+-- (src/Upgrade.lua), in a set made here too.
+--
 -- Pure Lua.
 
 local Late = {}
 
 -- From how many levels over the game's own.
 Late.GAP = 20
+Late.STALE = 10
 
 local function top(party)
   local level = 0
@@ -21,6 +26,9 @@ end
 
 -- Is the team (as the battle will have it) that far over the ROM's?
 function Late.is(party, rom) return rom ~= nil and top(party) - top(rom) >= Late.GAP end
+
+-- Is it far enough for its written attacks to be weak?
+function Late.stale(party, rom) return rom ~= nil and top(party) - top(rom) >= Late.STALE end
 
 -- Did LEVEL SCALING raise the team at all?
 function Late.raised(party, rom) return rom ~= nil and top(party) > top(rom) end

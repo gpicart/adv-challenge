@@ -7,7 +7,8 @@
 -- and its taught moves are within the BADGES of that meeting; NORMAL leaves
 -- them alone; no more than three each; and a real battle of two on ULTRA, raised
 -- by LEVEL SCALING on BOSSES too, brings both teams.  Raised less than 20 levels,
--- those the difficulty adds evolve too.  Prints the ULTRA teams, PASS/FAIL lines and the count.
+-- those the difficulty adds evolve too, and weak attacks give way
+-- to better ones.  Prints the ULTRA teams, PASS/FAIL lines and the count.
 local VERSION = os.getenv("ADV_DRIVER_VERSION") or "?"
 
 -- The BADGES of the region at a meeting, by the key of either of the two.
@@ -162,7 +163,9 @@ local function battleOfTwo(game, ex, byKey)
   U.shot(game, (os.getenv("POKEPORT_SHOT_DIR") or "/tmp") .. "/rocket-" .. VERSION .. ".png")
 end
 
--- MT. MOON's two against one of level 30: raised, but not far enough for new sets.
+-- MT. MOON's two against one of level 30: evolved, and without the attacks of a
+-- start of a game.
+local OUTGROWN = { VINE_WHIP = true, SMOG = true, WRAP = true, SCRATCH = true, LICK = true }
 local MT_MOON = {
   ["JESSIE EKANS MEOWTH 12"] = "ARBOK LICKITUNG MEOWTH",
   ["JAMES KOFFING 13"] = "VICTREEBEL ARCANINE KOFFING",
@@ -180,6 +183,7 @@ local function raisedALittle(ex, byKey)
     for i, mon in ipairs(party) do
       names[i] = mon.species
       for _, move in ipairs(data.moves(mon)) do
+        check(not OUTGROWN[move], mon.species .. " still has " .. move)
         check(ex.Legal.how(mon.species, mon.level, move, data), mon.species .. " cannot have " .. move)
       end
     end

@@ -9,6 +9,8 @@ local rom = { { level = 12 }, { level = 14 } }
 t.check(not Late.is({ { level = 12 }, { level = 14 } }, rom), "at the game's levels")
 t.check(not Late.is({ { level = 33 } }, rom), "19 over is not far")
 t.check(Late.is({ { level = 30 }, { level = 34 } }, rom), "20 over is")
+t.check(not Late.stale({ { level = 23 } }, rom) and Late.stale({ { level = 24 } }, rom)
+  and Late.stale({ { level = 34 } }, rom), "its written attacks are weak from 10 over")
 t.check(not Late.is({ { level = 60 } }, nil), "nobody the ROM knows")
 
 local MOVES = {

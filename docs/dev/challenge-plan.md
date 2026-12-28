@@ -326,6 +326,10 @@ the level of their best Pokemon for who is fought more than once
 (`Teams.keyOf`), SILVER's starter is a `oneOf`, its bosses far above their levels grow
 as Kanto's do (`src/Late.lua`), and on NATIONAL they keep these teams.
 
+A boss of any game that LEVEL SCALING raises 10 levels or more (`Late.STALE`)
+keeps its written set, but its weak attacks give way to the best it may have by
+then (`Upgrade.team` with `all`); from 20 (`Late.GAP`) the whole set is new.
+
 That mod's own trainers of no region, JESSIE, JAMES, BUTCH and CASSIDY
 (`Bosses.OWN_NAMES`), are bosses too, in `src/teams/rocket.lua`. They always
 battle two at a time, so each has three Pokemon at most. A row goes by the

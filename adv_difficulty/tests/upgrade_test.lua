@@ -21,12 +21,15 @@ local MOVES = {
   ROLLOUT = { "ROCK", 30, 90 }, IRON_HEAD = { "STEEL", 80, 100 }, DUAL_CHOP = { "DRAGON", 40, 90 },
   U_TURN = { "BUG", 70, 100 }, STEEL_WING = { "STEEL", 70, 90 }, WHIRLWIND = { "NORMAL", 0, 0 },
   ROOST = { "FLYING", 0, 0 }, GIGA_IMPACT = { "NORMAL", 150, 90 }, SPIKES = { "GROUND", 0, 0 },
+  ROCK_THROW = { "ROCK", 50, 90 }, DIG = { "GROUND", 60, 100 },
+  SEISMIC_TOSS = { "FIGHTING", 100, 100 },
 }
 local SPECIES = {
   GOLEM = { types = { "ROCK", "GROUND" }, base = { atk = 110, spa = 55 }, pre = { "GEODUDE" }, tms = { "STONE_EDGE" },
     level = {} },
-  GEODUDE = { types = { "ROCK", "GROUND" }, base = { atk = 80, spa = 30 }, tms = { "BULLDOZE", "DUAL_CHOP" },
-    level = { { 30, "IRON_HEAD" }, { 1, "U_TURN" }, { 1, "GIGA_IMPACT" } } },
+  GEODUDE = { types = { "ROCK", "GROUND" }, base = { atk = 80, spa = 30 },
+    tms = { "BULLDOZE", "DUAL_CHOP", "SEISMIC_TOSS" },
+    level = { { 30, "IRON_HEAD" }, { 20, "ROCK_SLIDE" }, { 1, "U_TURN" }, { 1, "GIGA_IMPACT" } } },
   SKARMORY = { types = { "STEEL", "FLYING" }, base = { atk = 80, spa = 40 }, tms = { "ROOST" }, level = {} },
 }
 local function asSet(list)
@@ -86,6 +89,29 @@ local party = { { species = "GOLEM", level = 45, moves = OLD, moveIds = {} }, { 
 Upgrade.team(party, env(8))
 check(party[1].moves[1] == "STONE_EDGE" and party[1].moveIds == nil and OLD[1] == "ROCK_SLIDE",
   "a team's sets change, the written rows do not")
+
+-- ---------------------------------------------------------------- a raised team
+-- All the moves it may have, not only the new ones, for the attacks its level has
+-- left behind.
+local function raised(list, level)
+  local all = env(8)
+  all.all = true
+  return Upgrade.moves({ species = "GEODUDE", level = level }, list, all)
+end
+local function has(list, wanted)
+  for _, move in ipairs(list) do
+    if move == wanted then return true end
+  end
+  return false
+end
+local OLD_SET = { "ROCK_THROW", "DIG", "TACKLE", "DEFENSE_CURL" }
+local set40 = raised(OLD_SET, 40)
+check(has(set40, "ROCK_SLIDE") and not has(set40, "ROCK_THROW"),
+  "a stronger one of its type: " .. table.concat(set40, " "))
+check(not has(raised(OLD_SET, 19), "ROCK_SLIDE"), "not before its level")
+check(has(set40, "DIG"), "what is there for its type stays")
+check(#set40 == 4 and not has(set40, "SEISMIC_TOSS"), "never Seismic Toss")
+check(not moves("GEODUDE", 40, 8, OLD_SET):match("ROCK_SLIDE"), "only the new moves for a team at its level")
 
 -- ---------------------------------------------------------------- the data
 for _, row in ipairs(Upgrade.STATUS) do check(NewMoves.IS[row.move], row.move .. " is a new move") end
