@@ -6,7 +6,8 @@
 -- (Johto's only with Johto in that mod); each POKeMON is legal at its level
 -- and its taught moves are within the BADGES of that meeting; NORMAL leaves
 -- them alone; no more than three each; and a real battle of two on ULTRA, raised
--- by LEVEL SCALING on BOSSES too, brings both teams.  Prints the ULTRA teams, PASS/FAIL lines and the count.
+-- by LEVEL SCALING on BOSSES too, brings both teams.  Raised less than 20 levels,
+-- those the difficulty adds evolve too.  Prints the ULTRA teams, PASS/FAIL lines and the count.
 local VERSION = os.getenv("ADV_DRIVER_VERSION") or "?"
 
 -- The BADGES of the region at a meeting, by the key of either of the two.
@@ -161,6 +162,33 @@ local function battleOfTwo(game, ex, byKey)
   U.shot(game, (os.getenv("POKEPORT_SHOT_DIR") or "/tmp") .. "/rocket-" .. VERSION .. ".png")
 end
 
+-- MT. MOON's two against one of level 30: raised, but not far enough for new sets.
+local MT_MOON = {
+  ["JESSIE EKANS MEOWTH 12"] = "ARBOK LICKITUNG MEOWTH",
+  ["JAMES KOFFING 13"] = "VICTREEBEL ARCANINE KOFFING",
+}
+
+local function raisedALittle(ex, byKey)
+  local G3, session = require("src.mods.Gen3Compat"), require("src.core.game3.runtime").getSession()
+  session.party = {}
+  require("src.core.game3.party").giveMon(session, G3.speciesId("SWAMPERT"), 30, "PLAYER")
+  setBadges(1)
+  ex.setOption("difficulty", "ultra")
+  ex.setOption("levelScaling", "bosses")
+  for key, wanted in pairs(MT_MOON) do
+    local party, names, data = team(byKey[key]), {}, ex.gameData()
+    for i, mon in ipairs(party) do
+      names[i] = mon.species
+      for _, move in ipairs(data.moves(mon)) do
+        check(ex.Legal.how(mon.species, mon.level, move, data), mon.species .. " cannot have " .. move)
+      end
+    end
+    print("[raised] " .. key .. "\n    " .. listOf(party, data))
+    check(table.concat(names, " ") == wanted, key .. " raised: " .. table.concat(names, " "))
+  end
+  ex.setOption("levelScaling", "off")
+end
+
 return function(game)
   local ok, err = xpcall(function()
     local ex = start(game)
@@ -174,6 +202,7 @@ return function(game)
     for key, badges in pairs(wanted) do
       if check(byKey[key], key .. " is nobody") then checkTeam(ex, key, byKey[key], badges) end
     end
+    if byKey["JAMES KOFFING 13"] then raisedALittle(ex, byKey) end
     if byKey[PAIR[1]] and byKey[PAIR[2]] then battleOfTwo(game, ex, byKey) end
   end, debug.traceback)
   if not ok then check(false, tostring(err)) end

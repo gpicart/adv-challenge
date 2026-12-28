@@ -179,6 +179,23 @@ check(swapped("STEELIX", "ONIX") == "2 GRAVELER25 KABUTO26", "the species first,
 check(swapped("CROBAT") == "1 CROBAT25", "one already past the new species stays")
 check(swapped("MACHAMP") == "0 MACHAMP25", "nobody to swap")
 
+-- A team LEVEL SCALING raised: the rows that are nobody's evolve too.
+env.grow = function(species, level) return species == "RHYHORN" and level >= 42 and "RHYDON" or species end
+Teams.register("frlg", { teams = { [600] = { { species = "ONIX" }, { species = "RHYHORN" }, { species = "RHYHORN" } } },
+  extras = { [600] = { { species = "RHYHORN" } } }, swaps = { [600] = { { "ONIX", { species = "RHYHORN" } } } } })
+local function raisedTo(level)
+  local team, out = { { species = "ONIX", level = level }, { species = "ABRA", level = level } }, {}
+  Teams.apply(600, team, env)
+  Teams.fill(600, team, env)
+  Teams.swap(600, team, env)
+  for i, mon in ipairs(team) do out[i] = mon.species end
+  return table.concat(out, " ")
+end
+check(raisedTo(42) == "RHYDON RHYDON RHYDON RHYDON", "a new slot, an extra and a swap: " .. raisedTo(42))
+check(raisedTo(41) == "RHYHORN RHYHORN RHYHORN RHYHORN", "not before their level: " .. raisedTo(41))
+env.grow = nil
+check(raisedTo(42) == "RHYHORN RHYHORN RHYHORN RHYHORN", "a team nobody raised stays as written")
+
 -- Legality.
 local data = {
   exists = function(s) return s == "GEODUDE" or s == "GRAVELER" or s == "ONIX" end,
@@ -250,6 +267,20 @@ check(#party == 6 and party[6].ivs.hp == 31, "Ultra boss: six, IVs 31")
 for _, mon in ipairs(party) do
   if mon.personality == nil then check(false, "every Pokemon has a personality") end
 end
+
+-- JAMES in MT. MOON raised from 13 to 31, and one who never evolves.
+Teams.register("frlg", { extras = { [700] = {
+  { species = "BELLSPROUT", hard = true }, { species = "MEOWTH", hard = true } } } })
+local function mtMoon(raised)
+  local c, team = ctx("hard", true, false), { { species = "KOFFING", level = 31, personality = 1 } }
+  c.raised, c.seed = raised, function() return 1 end
+  c.staysAs = function(_, species) return species == "MEOWTH" end
+  c.zones = { grow = function(s) return ({ BELLSPROUT = "WEEPINBELL", MEOWTH = "PERSIAN" })[s] or s end }
+  BossStep.apply(700, 84, team, c)
+  return team[1].species .. " " .. team[2].species
+end
+check(mtMoon(true) == "WEEPINBELL MEOWTH", "raised: " .. mtMoon(true))
+check(mtMoon(false) == "BELLSPROUT MEOWTH", "not raised: " .. mtMoon(false))
 
 -- What they hold goes by the badges of every region, their EVs by those the
 -- region has (A Tale Across the Sea's FRESH START).

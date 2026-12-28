@@ -177,8 +177,9 @@ local function addRegion(ctx, app, foe)
   ctx.zones = app.zones(region or app.regions:rows()[1])
   local drawn = not region and app.regions:drawnTrainer(foe.trainerId)
   local isOwn = app.bosses():isOwn(foe.trainerId)
-  if not region and not isOwn and not (drawn and drawn.boss) then return end
   local rom = engine("core.game3.scripting.trainers").get(foe.trainerId)
+  ctx.raised = app.m.Late.raised(foe.party, rom and rom.party)
+  if not region and not isOwn and not (drawn and drawn.boss) then return end
   if region then
     ctx.game, ctx.romId = region.game, romId
   elseif isOwn then

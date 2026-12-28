@@ -20,9 +20,9 @@
 -- the first where the Pokemon can learn it (Advance Moves teaches more).
 --
 -- The level is the ROM's: a written row takes its slot's level, an extra
--- the team's lowest.  LEVEL SCALING raises (and evolves) the written team
--- after, like any other.  A Pokemon that already evolved from the row's
--- species keeps its own.
+-- the team's lowest.  LEVEL SCALING has raised (and evolved) the ROM's team by
+-- then: a Pokemon that already evolved from the row's species keeps its own,
+-- and a row that is nobody's evolves here for the raised level (`env.grow`).
 --
 -- Pure Lua: no engine module.  Everything the game knows comes in `env`.
 local GameTable = require((...):gsub("Teams$", "shared.GameTable"))
@@ -108,6 +108,12 @@ local function build(env, row, species, level, template)
   return mon
 end
 
+-- What a row's species is at a level LEVEL SCALING raised it to; the species as
+-- written when it raised nothing (no `env.grow`).
+local function raised(env, row, level)
+  return env.grow and env.grow(row.species, level, row) or row.species
+end
+
 -- The row for a slot: of a `oneOf`, that of the species which is there.
 local function rowFor(row, mon, env)
   for _, one in ipairs(mon and row.oneOf or {}) do
@@ -120,6 +126,8 @@ end
 --   env.game                the game's id ("emerald", "firered"...)
 --   env.evolutions(name)    species names a species evolves into
 --   env.build(...)          as above
+--   env.grow(species, level, row)   only for a team LEVEL SCALING has raised:
+--                           what a written species is at that level
 -- Returns how many Pokemon were written.
 function Teams.apply(trainerId, party, env)
   local rows = Teams.of(env.game, trainerId)
@@ -131,8 +139,8 @@ function Teams.apply(trainerId, party, env)
     local row = rowFor(written, mon, env)
     local level = mon and tonumber(mon.level) or lastLevel
     lastLevel = level
-    local species = row.species
-    if mon and evolvedFrom(env.evolutions, row.species, mon.species) then species = mon.species end
+    local kept = mon and evolvedFrom(env.evolutions, row.species, mon.species)
+    local species = kept and mon.species or raised(env, row, level)
     local built = build(env, row, species, level, mon or template)
     if built then party[i] = built end
   end
@@ -152,12 +160,13 @@ function Teams.fill(trainerId, party, env, hardOnly)
     local level = tonumber(mon.level)
     if level and (not lowest or level < lowest) then lowest = level end
   end
+  lowest = lowest or 5
   local last = table.remove(party)
   local added = 0
   for _, row in ipairs(extras) do
     if #party + 1 >= Teams.SIX then break end
     if not hardOnly or row.hard then
-      local built = build(env, row, row.species, lowest or 5, last)
+      local built = build(env, row, raised(env, row, lowest), lowest, last)
       if built then
         built.personality = nil
         party[#party + 1] = built
@@ -200,7 +209,8 @@ function Teams.swap(trainerId, party, env)
     local was = slot and party[slot]
     if was then
       local kept = evolvedFrom(env.evolutions, row.species, was.species)
-      local species = kept and was.species or grown(row.species, was.level, env)
+      local species = kept and was.species or env.grow and raised(env, row, was.level)
+        or grown(row.species, was.level, env)
       party[slot] = build(env, row, species, was.level, was) or was
       count = count + 1
     end
