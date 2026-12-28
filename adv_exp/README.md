@@ -11,6 +11,7 @@ It works alone, and it is one of the parts of [Advance Challenge](https://github
 | LEVEL CAP | OFF / ON | OFF |
 | EXP SHARE | GAME / GEN 6 / GEN 6 REDUCED | GAME |
 | EXP RATE | 100% / 75% / 50% / 25% | 100% |
+| CATCH EXP | OFF / ON | ON |
 
 ## Level cap
 
@@ -53,6 +54,8 @@ EXP SHARE says who a battle pays:
 - EXP RATE is the share of that EXP a battle pays, with EXP SHARE on GAME too. It is taken last (after the trainer, traded and Lucky Egg boosts), rounded down, never below 1.
 - LEVEL CAP holds for the rest too.
 
+With CATCH EXP a Pokemon you catch pays what it pays when it faints, EVs included, as in the games from X and Y on. EXP SHARE, EXP RATE and LEVEL CAP hold for it, and whoever grows enough evolves. The Safari Zone, where your Pokemon do not fight, and the catching lessons pay nothing.
+
 A whole party earns much more than one fighter. With one fighter and a party of six, this many times what the game pays:
 
 | | 100% | 75% | 50% | 25% |
@@ -62,7 +65,7 @@ A whole party earns much more than one fighter. With one fighter and a party of 
 
 With Advance Challenge, LEVEL SCALING follows the party up, so a lower EXP RATE or LEVEL CAP keeps the levels from running away. No option turns another on.
 
-Other mods read them with `mod.find("adv_exp").exports.option(key)` (`levelCap`, `expShare`, `expRate`); `exports.levelCap()` answers the cap now (nil for none).
+Other mods read them with `mod.find("adv_exp").exports.option(key)` (`levelCap`, `expShare`, `expRate`, `catchExp`); `exports.levelCap()` answers the cap now (nil for none).
 
 ## Credits
 

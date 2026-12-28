@@ -19,7 +19,7 @@ local groupsBefore, orderBefore = #Rows.GROUPS, #Rows.ORDER
 for i, own in ipairs(mods) do check(OptionsPage.install(Rows, own), Mods.IDS[i] .. " in the page") end
 check(OptionsPage.install(Rows, Settings), "installing twice is fine")
 check(#Rows.GROUPS == groupsBefore + 1, "one page for all")
-check(#Rows.GROUPS[#Rows.GROUPS].members == 10, "ten rows, none twice")
+check(#Rows.GROUPS[#Rows.GROUPS].members == 11, "eleven rows, none twice")
 check(#Rows.ORDER == orderBefore + 1, "one ORDER entry added")
 local battle, ours
 for i, id in ipairs(Rows.ORDER) do
@@ -29,7 +29,7 @@ end
 check(battle ~= nil and ours == battle + 1, "CHALLENGE right after BATTLE OPTIONS")
 check(OptionsPage.install({}, Settings) == false, "no engine table: nothing installed")
 
--- The engine groups a row list the way both screens do: the ten rows go
+-- The engine groups a row list the way both screens do: the eleven rows go
 -- under one CHALLENGE row that opens their page.
 local store = bucket()
 local rows = {
@@ -38,7 +38,7 @@ local rows = {
   { id = "buttonMode", label = "BUTTON MODE" },
 }
 for _, own in ipairs(mods) do OptionsPage.append(rows, own, store) end
-check(#rows == 13, "ten rows appended")
+check(#rows == 14, "eleven rows appended")
 local opened
 local view = Rows.group(rows, function(title, members) opened = { title = title, members = members } end)
 local ids = {}
@@ -49,18 +49,19 @@ check(list:find("adv_challenge.difficulty", 1, true) == nil, "no loose rows on t
 local page
 for _, row in ipairs(view) do if row.id == OptionsPage.GROUP_ID then page = row end end
 check(page and page.group == true, "CHALLENGE is a page row")
-check(page and page.value() == "10 OPTIONS", "CHALLENGE shows 10 OPTIONS")
+check(page and page.value() == "11 OPTIONS", "CHALLENGE shows 11 OPTIONS")
 if page then page.activate({}) end
 check(opened and opened.title == "CHALLENGE", "A opens the CHALLENGE page")
 local labels = {}
 for i, row in ipairs(opened and opened.members or {}) do labels[i] = row.label end
 check(table.concat(labels, ",") ==
-  "TRAINER AI,DIFFICULTY,TRAINER DEX,LEVEL SCALING,WILD SCALING,SCALE FROM,LEVEL CAP,EXP SHARE,EXP RATE,REMATCH",
-  "the ten rows in the page's order: " .. table.concat(labels, ","))
+  "TRAINER AI,DIFFICULTY,TRAINER DEX,LEVEL SCALING,WILD SCALING,SCALE FROM,"
+  .. "LEVEL CAP,EXP SHARE,EXP RATE,CATCH EXP,REMATCH",
+  "the eleven rows in the page's order: " .. table.concat(labels, ","))
 
 -- One mod alone: the page has its rows only.
 local alone = Rows.group(OptionsPage.append({}, Settings, store), function() end)
-check(#alone == 1 and alone[1].value() == "3 OPTIONS", "Advance Exp alone: three rows")
+check(#alone == 1 and alone[1].value() == "4 OPTIONS", "Advance Exp alone: four rows")
 
 -- A row of the page reads and steps the save bucket.
 local difficulty = opened and opened.members[2]

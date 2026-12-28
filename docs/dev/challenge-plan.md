@@ -77,7 +77,7 @@ Agreed with the `adv_moves` thread (repository `gpicart/adv-moves`):
 | Scaling | LEVEL SCALING: OFF / BOSSES / ALL, WILD SCALING: OFF / ON, SCALE FROM: PARTY / PARTY+BOX | OFF |
 | Difficulty | DIFFICULTY: NORMAL / HARD / ULTRA (Hard and Ultra force SHARP), TRAINER DEX: REGIONAL / NATIONAL | NORMAL, REGIONAL |
 | Level cap | LEVEL CAP: OFF / ON | OFF |
-| Experience | EXP SHARE: GAME / GEN 6 / GEN 6 REDUCED, EXP RATE: 100% / 75% / 50% / 25% | GAME, 100% |
+| Experience | EXP SHARE: GAME / GEN 6 / GEN 6 REDUCED, EXP RATE: 100% / 75% / 50% / 25%, CATCH EXP: OFF / ON | GAME, 100%, ON |
 | Rematches | REMATCH: OFF / TRAINERS / ALL | OFF |
 
 Each part works alone; with every row at its first value the game plays as
@@ -496,6 +496,7 @@ question, battle and money, on a single trainer):
 | 16 | Rematches | The leaders: the day, Emerald's teams, the written ones for the other four games (tables to gpicart first) |
 | 17 | Two regions | With A Tale Across the Sea: `shared/Regions.lua` asks it whose a trainer is; `Bosses.join`, one `Zones` per region, `src/Late.lua` for a boss raised 20 levels or more, LEVEL CAP over 16 badges (`LevelCap.capOver`), REMATCH by region; driver `shared/tests/drivers/regions.lua` |
 | 18 | Johto | Read from no game: `Regions:drawn()` asks that mod for who its bosses are (`trainer(id)`) and its leaders' levels (`aces`); LEVEL CAP over 24 badges |
+| 19 | Experience | CATCH EXP row: a caught Pokemon pays like a fainted one (`src/CatchExp.lua`), and the party evolves after a catch |
 
 ## Order
 
