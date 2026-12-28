@@ -1,12 +1,22 @@
 -- Advance Exp: who a battle pays and how much (EXP SHARE, src/ExpShare.lua;
--- EXP RATE, src/ExpRate.lua), and LEVEL CAP, which stops battle EXP and Rare
--- Candies at the next leader's ace (src/LevelCap.lua), for the Gen 3 games.
+-- EXP RATE, src/ExpRate.lua; CATCH EXP, src/CatchExp.lua), and LEVEL CAP,
+-- which stops battle EXP and Rare Candies at the next leader's ace
+-- (src/LevelCap.lua), for the Gen 3 games.
 -- One of the mods of the Advance Challenge pack (docs/dev/split-plan.md); it
 -- needs none of the others.
 --
 -- Its options are on the CHALLENGE page of OPTIONS.  Other mods read them
 -- through `mod.find("adv_exp").exports.option(key)`; `exports.levelCap()`
 -- answers the cap now, nil for none.
+
+-- A catch pays like a knock-out: `battle.catch_exp` answers whether it does.
+local function installCatch(mod, src, option)
+  local CatchExp = require(src .. "CatchExp")
+  CatchExp.install()
+  mod.hooks:wrap("battle.catch_exp", function(next, ctx)
+    return CatchExp.pays(option("catchExp") == "on", ctx and ctx.battle) or next(ctx)
+  end)
+end
 
 -- `exp.gain` answers what the engine would pay one Pokemon: the rest's half
 -- or quarter is taken there, then the rate.  LEVEL CAP works after both,
@@ -44,7 +54,10 @@ return function(mod)
     return ok and cap and ("LV " .. cap) or nil
   end
   installPage(mod, src, Engine, Settings, capText)
-  if Engine.module("core.game3.battle.experience") then installExp(mod, src, option, capNow) end
+  if Engine.module("core.game3.battle.experience") then
+    installExp(mod, src, option, capNow)
+    installCatch(mod, src, option)
+  end
 
   mod.exports = mod.exports or {}
   Settings.export(mod.exports, mod.save)

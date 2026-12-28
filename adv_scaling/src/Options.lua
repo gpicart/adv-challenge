@@ -7,6 +7,6 @@ return {
     values = { { "off", "OFF" }, { "on", "ON" } } },
   { key = "scaleFrom", label = "SCALE FROM", place = 6,
     values = { { "party", "PARTY" }, { "boxes", "PARTY+BOX" } } },
-  { key = "rematch", label = "REMATCH", place = 10,
+  { key = "rematch", label = "REMATCH", place = 11,
     values = { { "off", "OFF" }, { "trainers", "TRAINERS" }, { "all", "ALL" } } },
 }

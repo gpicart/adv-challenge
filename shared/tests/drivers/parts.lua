@@ -12,10 +12,10 @@
 local PARTS = {
   adv_difficulty = { "TRAINER AI", "DIFFICULTY", "TRAINER DEX" },
   adv_scaling = { "LEVEL SCALING", "WILD SCALING", "SCALE FROM", "REMATCH" },
-  adv_exp = { "LEVEL CAP", "EXP SHARE", "EXP RATE" },
+  adv_exp = { "LEVEL CAP", "EXP SHARE", "EXP RATE", "CATCH EXP" },
 }
 local ORDER = { "TRAINER AI", "DIFFICULTY", "TRAINER DEX", "LEVEL SCALING", "WILD SCALING", "SCALE FROM",
-  "LEVEL CAP", "EXP SHARE", "EXP RATE", "REMATCH" }
+  "LEVEL CAP", "EXP SHARE", "EXP RATE", "CATCH EXP", "REMATCH" }
 local ON = { trainerAi = "game", difficulty = "hard", levelScaling = "all", wildScaling = "on",
   rematch = "trainers", levelCap = "on" }
 local ORDINARY = { [0] = true, [1] = true, [2] = true }
