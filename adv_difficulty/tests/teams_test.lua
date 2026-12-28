@@ -59,8 +59,8 @@ check(Teams.tableOf("ruby") == "rs" and Teams.tableOf("leafgreen") == "frlg"
 do
   local johto = require("adv_difficulty.src.teams.johto")
   local HARD_SIZE = { FALKNER = 3, BUGSY = 4, WHITNEY = 4, MORTY = 6, CHUCK = 6, JASMINE = 6, PRYCE = 6, CLAIR = 6,
-    ["SILVER 16"] = 4, ["SILVER 22"] = 6, ["SILVER 32"] = 6, ["SILVER 38"] = 6, ["SILVER 45"] = 6, ["SILVER 50"] = 6,
-    ["PETREL 24"] = 5, ["PROTON 14"] = 3, ["PROTON 36"] = 5, ["PETREL 32"] = 6,
+    ["SILVER 20"] = 4, ["SILVER 26"] = 6, ["SILVER 40"] = 6, ["SILVER 48"] = 6, ["SILVER 58"] = 6, ["SILVER 62"] = 6,
+    ["PETREL 34"] = 5, ["PROTON 17"] = 3, ["PROTON 40"] = 5, ["PETREL 39"] = 6,
     WILL = 6, KOGA = 6, BRUNO = 6, KAREN = 6, LANCE = 6 }
   for name, size in pairs(HARD_SIZE) do
     local extras = johto.extras[name] or {}
@@ -69,7 +69,7 @@ do
     check(count == size and all == 6, ("%s: %d on HARD, %d on ULTRA"):format(name, count, all))
   end
   -- Who fights beside another brings three, which is all that a battle of two takes.
-  local DUOS = { ["ARIANA 25"] = true, ["GRUNT 22"] = true, ["ARIANA 32"] = true, ARCHER = true }
+  local DUOS = { ["ARIANA 35"] = true, ["GRUNT 33"] = true, ["ARIANA 39"] = true, ARCHER = true }
   for name in pairs(DUOS) do check(#johto.teams[name] == 3 and not johto.extras[name], name .. " brings three") end
   for name in pairs(johto.teams) do check(HARD_SIZE[name] or DUOS[name], name .. " is one of them") end
 end
@@ -98,18 +98,18 @@ end
 
 Teams.register("johto", require("adv_difficulty.src.teams.johto"))
 -- Who is fought more than once goes by the level of their best too.
-check(Teams.keyOf("johto", "SILVER", { { level = 12 }, { level = 16 }, { level = 14 } }) == "SILVER 16",
+check(Teams.keyOf("johto", "SILVER", { { level = 16 }, { level = 20 }, { level = 18 } }) == "SILVER 20",
   "SILVER's second")
 check(Teams.keyOf("johto", "SILVER", { { level = 5 } }) == "SILVER" and Teams.of("johto", "SILVER") == nil,
   "his first has no team")
-check(Teams.keyOf("johto", "LANCE", { { level = 50 } }) == "LANCE", "LANCE by his name alone")
+check(Teams.keyOf("johto", "LANCE", { { level = 58 } }) == "LANCE", "LANCE by his name alone")
 
 -- A slot that is one Pokemon or another goes by the game's.
 for _, case in ipairs({ { "QUILAVA", "QUILAVA", "EMBER" }, { "CROCONAW", "CROCONAW", "WATER_PULSE" },
   { "TYPHLOSION", "TYPHLOSION", "EMBER" }, { "PIDGEY", "BAYLEEF", "RAZOR_LEAF" } }) do
-  local party = { { species = "GASTLY", level = 12 }, { species = "ZUBAT", level = 14 },
-    { species = case[1], level = 16 } }
-  Teams.apply("SILVER 16", party, {
+  local party = { { species = "GASTLY", level = 16 }, { species = "ZUBAT", level = 18 },
+    { species = case[1], level = 20 } }
+  Teams.apply("SILVER 20", party, {
     game = "johto", evolutions = function(s) return s == "QUILAVA" and { "TYPHLOSION" } or {} end,
     build = function(row, species, level) return { species = species, level = level, moves = row.moves } end,
   })
