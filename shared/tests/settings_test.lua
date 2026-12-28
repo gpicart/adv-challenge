@@ -8,17 +8,18 @@ local Kit = require("shared.tests.kit")
 local t = Kit.new()
 local check, bucket = t.check, Kit.bucket
 
--- The ten rows, in the page's order, with the plan's labels.
+-- The eleven rows, in the page's order, with the plan's labels.
 local labels = {}
 for i, row in ipairs(Settings.ROWS) do
   labels[i] = row.label
   check(row.place == i, row.key .. " has the place " .. i)
 end
 check(table.concat(labels, ",") ==
-  "TRAINER AI,DIFFICULTY,TRAINER DEX,LEVEL SCALING,WILD SCALING,SCALE FROM,LEVEL CAP,EXP SHARE,EXP RATE,REMATCH",
+  "TRAINER AI,DIFFICULTY,TRAINER DEX,LEVEL SCALING,WILD SCALING,SCALE FROM,"
+  .. "LEVEL CAP,EXP SHARE,EXP RATE,CATCH EXP,REMATCH",
   "rows in order: " .. table.concat(labels, ","))
 
--- Defaults: IMPROVED, and the rest as the ROM plays.
+-- Defaults: IMPROVED, CATCH EXP on, and the rest as the ROM plays.
 local s = bucket()
 local all = Settings.all(s)
 check(all.trainerAi == "improved", "TRAINER AI defaults to IMPROVED")
@@ -28,6 +29,7 @@ check(all.levelScaling == "off", "LEVEL SCALING defaults to OFF")
 check(all.levelCap == "off", "LEVEL CAP defaults to OFF")
 check(all.expShare == "game", "EXP SHARE defaults to GAME")
 check(all.expRate == "100", "EXP RATE defaults to 100%")
+check(all.catchExp == "on", "CATCH EXP defaults to ON")
 check(all.rematch == "off", "REMATCH defaults to OFF")
 check(all.wildScaling == "off", "WILD SCALING defaults to OFF")
 check(all.scaleFrom == "party", "SCALE FROM defaults to PARTY")
