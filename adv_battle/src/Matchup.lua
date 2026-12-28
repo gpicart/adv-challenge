@@ -43,18 +43,18 @@ end
 local function named(product)
   if product >= 4 then return "super2" elseif product > 1 then return "super" end
   if product <= 0.25 then return "weak2" elseif product < 1 then return "weak" end
-  return nil
+  return "same"
 end
 
--- "super2" (x4), "super", "weak", "weak2" (x1/4), "none"; nil for normal
--- damage and for a move there is nothing to say of.
+-- "super2" (x4), "super", "same" (normal damage), "weak", "weak2" (x1/4),
+-- "none"; nil for a move there is nothing to say of.
 function Matchup:of(move, foe, weather)
   local effect = tonumber(move.effect)
   if (tonumber(move.power) or 0) == 0 or self.silent[effect] then return nil end
   local kind = self:typeOf(move, weather)
   local _, flags, product = self.Types.typeCalc(kind, foe.type1, foe.type2, nil, foe.identified)
   if flags.immune or isImmune(self, kind, foe) then return "none" end
-  if self.fixed[effect] then return nil end
+  if self.fixed[effect] then return "same" end
   if foe.ability == "WONDER_GUARD" and product <= 1 then return "none" end
   return named(product)
 end

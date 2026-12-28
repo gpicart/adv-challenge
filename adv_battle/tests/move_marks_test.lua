@@ -17,7 +17,7 @@ local marks = MoveMarks.new({
       isPresent = function(_, id) return present[id] end },
     Rules = { weather = { effective = function() end, kind = function() end } },
   },
-  matchup = { Types = { ID = {} }, of = function(_, _, foe) return foe.type1 ~= "same" and foe.type1 or nil end },
+  matchup = { Types = { ID = {} }, of = function(_, _, foe) return foe.type1 ~= "silent" and foe.type1 or nil end },
   known = { isKnown = function(_, foe) return foe.known end, abilityOf = function() end },
   adapter = function() end, isVeiled = function() return veiled end, option = function() return value end,
 })
@@ -54,11 +54,13 @@ plain(1, nil, "the player's partner")
 state.battlers[3].known, pointed = false, nil
 is(1, "unknown super", "a foe not known has its place, empty")
 state.battlers[1].type1 = "same"
-is(1, "", "normal damage to the one known: none")
+is(1, "unknown same", "normal damage to the one known")
 state.battlers[3].known, state.battlers[1].type1, state.battlers[3].type1 = true, "super", "same"
 is(1, "same super", "normal damage keeps its place")
 state.battlers[1].type1 = "same"
-is(1, "", "normal damage to both: none")
+is(1, "same same", "normal damage to both")
+state.battlers[1].type1, state.battlers[3].type1 = "silent", "silent"
+is(1, "", "a move there is nothing to say of: none")
 state.battlers[1].type1, present[3] = "weak", nil
 is(1, "weak", "one foe left: as in a single battle")
 plain(1, "weak", "in the game's window too")

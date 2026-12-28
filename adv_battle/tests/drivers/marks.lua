@@ -79,11 +79,11 @@ local function levitate()
   require("src.core.game3.dex").registerCapture(Kit.session().dex, 109)
   if not dummy(109, 30, 900) then return end
   open()
-  are(",super,,", "Earthquake at a Levitate not named yet")
+  are("same,super,same,same", "Earthquake at a Levitate not named yet")
   Kit.tap("b")
   Kit.equal(use(2), "none", "it does nothing")
   open()
-  are(",none,,", "and from then on the mark says so")
+  are("same,none,same,same", "and from then on the mark says so")
   Kit.stop()
 end
 
@@ -103,7 +103,7 @@ local function beaten()
   if not dummy(130, 30) then return end
   Kit.mod.setOption("effectiveness", "always")
   open()
-  are("super2,none,,weak", "x4 and x0")
+  are("super2,none,same,weak", "x4 and x0")
   Kit.shot("marks-x4")
   Kit.mod.setOption("effectiveness", "known")
   Kit.stop()

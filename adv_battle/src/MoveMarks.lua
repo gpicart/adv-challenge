@@ -51,20 +51,14 @@ function MoveMarks:pointed()
   return (at == LEFT or at == RIGHT) and at or nil
 end
 
--- What stands in a foe's place when its mark is nil.
-function MoveMarks:blank(state, id)
-  return self:canSee(state, id, self.engine.State.battler(state, id)) and "same" or "unknown"
-end
-
 -- The marks of one move, from the left foe's to the right one's.  Two foes:
--- both or none, "same" standing for normal damage and "unknown" for a foe
--- not known yet.
+-- both or none, "unknown" standing for a foe not known yet.
 function MoveMarks:of(state, mon, slot)
   local foes = state.double and foesOf(self, state) or { RIGHT }
   if #foes < 2 then return { foes[1] and self:against(state, mon, slot, foes[1]) } end
   local left, right = self:against(state, mon, slot, LEFT), self:against(state, mon, slot, RIGHT)
   if not left and not right then return {} end
-  return { left or self:blank(state, LEFT), right or self:blank(state, RIGHT) }
+  return { left or "unknown", right or "unknown" }
 end
 
 -- The only one there is room for in the game's own window: with two foes,

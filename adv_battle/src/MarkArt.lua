@@ -16,7 +16,7 @@ local MARKS = {
   weak = { color = RED, shape = DOWN, words = { "Not very", "effective" } },
   weak2 = { color = RED, shape = DOWN, double = DOWN2, words = { "Not very", "effective" } },
   none = { color = GREY, shape = { "#...#", ".#.#.", "..#..", ".#.#.", "#...#" }, words = { "No", "effect" } },
-  same = { color = "8c8c78", shape = { "#####" } },
+  same = { color = "8c8c78", shape = { "#####" }, words = { "Normal", "damage" } },
   -- An empty place: nothing is told of that foe.
   unknown = { color = "28386c", shape = {} },
 }
