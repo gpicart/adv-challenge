@@ -95,7 +95,7 @@ for _, part in ipairs({ "FACTOR", "NEVER", "WEAK", "CAP_POWER" }) do
 end
 local count = 0
 for _ in pairs(NewMoves.IS) do count = count + 1 end
-check(count == 75, "all 75 of them: " .. count)
+check(count == 76, "all 76 of them: " .. count)
 
 -- ---------------------------------------------------------------- the other trainers
 local data = newData(true)
