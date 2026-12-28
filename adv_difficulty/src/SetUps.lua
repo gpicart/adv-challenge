@@ -16,7 +16,16 @@
 --     target falls in fewer turns with it, itself counted.
 --
 -- Two-stage rises (Swords Dance) and those of two stats (Bulk Up, Calm Mind)
--- stay as the scripts say: they last for the player's next Pokemon too.
+-- last for the player's next Pokemon too, so the scripts judge the first
+-- ones.  But the scripts hardly ever say when to stop: Curse gains up to 3
+-- points until Defense is at +4 and loses none after, so a Slowpoke whose
+-- attacks Exeggcute resists used nothing else until it fell.  So any rise of
+-- the user's own stats loses 10 too, while the user has an attack that
+-- hurts, when it has had enough of them (SetUps.enough):
+--
+--   * one of the stats it raises is at +2 or more;
+--   * the user is under half its HP;
+--   * a move the player's Pokemon has shown would knock it out.
 local SetUps = {}
 
 local FOCUS_ENERGY = 47
@@ -27,8 +36,25 @@ local STAGES = {
   [59] = { stat = "defense", by = -2 }, [62] = { stat = "spDef", by = -2 },
 }
 local MOST = 6 -- a stage's limit, up and down
+-- Effect -> the user's own stats it raises.  Belly Drum is not here: it goes
+-- to +6 at once, and the scripts know when.
+local RISES = {
+  [10] = { "attack" }, [11] = { "defense" }, [12] = { "speed" }, [13] = { "spAtk" }, [14] = { "spDef" },
+  [15] = { "accuracy" }, [16] = { "evasion" },
+  [50] = { "attack" }, [51] = { "defense" }, [52] = { "speed" }, [53] = { "spAtk" }, [54] = { "spDef" },
+  [55] = { "accuracy" }, [56] = { "evasion" },
+  [108] = { "evasion" }, -- Minimize
+  [109] = { "attack", "defense" }, -- Curse, but a Ghost's
+  [156] = { "defense" }, -- Defense Curl
+  [206] = { "defense", "spDef" }, -- Cosmic Power
+  [208] = { "attack", "defense" }, -- Bulk Up
+  [211] = { "spAtk", "spDef" }, -- Calm Mind
+  [212] = { "attack", "speed" }, -- Dragon Dance
+}
+local CURSE, GHOST = 109, 7
 
 SetUps.BAD = 10
+SetUps.ENOUGH = 2 -- the stage at which a stat needs no more
 SetUps.stats = { lowered = 0 }
 
 function SetUps.resetStats() SetUps.stats = { lowered = 0 } end
@@ -67,15 +93,37 @@ function SetUps.wasted(env, st, user, target, effect)
   return 1 + math.ceil(hp(target) / after) >= math.ceil(hp(target) / now)
 end
 
+-- Would a move the target has shown knock the user out?
+local function falls(env, st, user, target)
+  for _, num in ipairs(env.shownMoves(st, target)) do
+    if env.damage(st, target, user, num) >= hp(user) then return true end
+  end
+  return false
+end
+
+-- Has the user had enough rises of this effect, and an attack to use?
+function SetUps.enough(env, st, user, target, effect)
+  local stats = RISES[effect]
+  if not stats or (effect == CURSE and (user.type1 == GHOST or user.type2 == GHOST)) then return false end
+  if strongest(env, st, user, target) <= 0 then return false end
+  if hp(user) * 2 < (tonumber(user.mon.maxHp) or 0) then return true end
+  for _, stat in ipairs(stats) do
+    if (tonumber(user.stages and user.stages[stat]) or 0) >= SetUps.ENOUGH then return true end
+  end
+  return falls(env, st, user, target)
+end
+
 -- Rescores the enemy's moves (the engine's `scores`, slots 1..4) in place.
 function SetUps.apply(env, st, user, target, scores, bad)
   if hp(user) <= 0 or hp(target) <= 0 then return end
   for slot = 1, 4 do
     local num = tonumber(user.mon.moves and user.mon.moves[slot]) or 0
-    if num ~= 0 and not (bad and bad[slot]) and (scores[slot] or 0) > 0
-      and SetUps.wasted(env, st, user, target, env.effect(num)) then
-      scores[slot] = math.max(0, scores[slot] - SetUps.BAD)
-      SetUps.stats.lowered = SetUps.stats.lowered + 1
+    if num ~= 0 and not (bad and bad[slot]) and (scores[slot] or 0) > 0 then
+      local effect = env.effect(num)
+      if SetUps.wasted(env, st, user, target, effect) or SetUps.enough(env, st, user, target, effect) then
+        scores[slot] = math.max(0, scores[slot] - SetUps.BAD)
+        SetUps.stats.lowered = SetUps.stats.lowered + 1
+      end
     end
   end
 end

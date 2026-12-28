@@ -230,6 +230,15 @@ a Lucky Egg, a fainted Pokemon, an Egg, and LEVEL CAP on.
   battles before and after: Focus Energy 11 to 0 first turns, set-ups on the
   first turn 95 to 64 against a Ralts line and 115 to 87 against the stock
   team; wins stay level (528 to 527, 48 to 49).
+  Any rise of the user's own stats (Curse, Bulk Up, Dragon Dance, Amnesia,
+  Double Team...) also loses 10 while the user has an attack that hurts and
+  one of those stats is at +2, it is under half its HP, or a move it has
+  seen would knock it out: the scripts add up to 3 points to Curse until
+  Defense is at +4 and never take any, so a Slowpoke did nothing else.
+  Simulated on Emerald, HARD: a Slowpoke with Curse against an Exeggcute, 40
+  battles, Curse 137 to 75 and Tackle 35 to 94; all 777 trainers, rises 102
+  to 73, three or more in a row 2 to 0, wins level (56 to 58); the set-up
+  team of the tactics 95% before and after, the Baton Pass one 92.5% to 93%.
 - `src/Finish.lua` (IMPROVED and SHARP), the last rule to
   score: a sure knock-out this turn goes first; Focus Punch in the open and
   attacks that charge in the open lose 10. `src/Field.lua` gives
