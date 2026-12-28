@@ -149,13 +149,17 @@ return function(game)
         local t = Trainers.get(id)
         return drawn.region, Teams.keyOf(drawn.region, t.name, t.party)
       end
+      if Bosses:isOwn(id) then
+        local t = Trainers.get(id)
+        return "rocket", Teams.ownKey(t.name, t.party, G3.speciesName)
+      end
       return region and region.game or VERSION, own
     end
 
     -- The size the boss should have, from its ROM team and its table rows.
     local function expectedSize(id, rom, difficulty)
-      local size = #rom
-      if difficulty == "normal" then return size end
+      if difficulty == "normal" then return #rom end
+      local size = math.max(#rom, #(Teams.of(homeOf(id)) or {}))
       for _, row in ipairs(Teams.extrasOf(homeOf(id)) or {}) do
         if difficulty == "ultra" or row.hard then size = size + 1 end
       end

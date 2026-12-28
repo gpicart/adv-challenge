@@ -64,6 +64,17 @@ t.check(b:keepsBag(emerald.trainers.byName.TRAINER_WALLY_MAUVILLE), "Wally's bag
 t.check(b:isLeader(classIn("TRAINER_CLASS_LEADER")) and not b:isLeader(boss), "leaders by class")
 t.check(b:trainerName(8414) == "TRAINER_LEADER_BROCK", "names")
 
+-- That mod's own bosses, of no region, by their names.
+local NAMES = { [8901] = "JESSIE", [8902] = "GRUNT", [414] = "JESSIE" }
+local named = Bosses.join(regions, constantsOf, function(id) return NAMES[id] end)
+local grunt = classIn("TRAINER_CLASS_TEAM_ROCKET")
+t.check(named:isOwn(8901) and named:isBoss(8901, grunt) and not named:untouched(8901), "JESSIE, of no region")
+t.check(not named:isOwn(8902) and not named:isBoss(8902, grunt), "not a GRUNT")
+t.check(not named:isOwn(8903) and not named:isOwn(414), "nor who has no name, or somebody of a game's")
+t.check(named:staysAs(8901, "MEOWTH") and not named:staysAs(8901, "EKANS") and not named:staysAs(8902, "MEOWTH")
+  and not b:staysAs(8901, "MEOWTH") and not Bosses.new(emerald):staysAs(1, "MEOWTH"), "only her MEOWTH never evolves")
+t.check(not b:isOwn(8901) and not Bosses.new(emerald):isOwn(8901), "nor without names or that mod")
+
 -- One read from no game says who its trainers are.
 local DRAWN = { [1] = { boss = true, untouched = true }, [2] = { boss = false }, [3] = { boss = true } }
 local isThere = false

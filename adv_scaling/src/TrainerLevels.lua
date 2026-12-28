@@ -87,13 +87,14 @@ function TrainerLevels.apply(foe, opts)
   local trainerId, classId = tonumber(foe.trainerId), tonumber(foe.trainerClass)
   if not trainerId or opts.bosses:untouched(trainerId) then return 0 end
   local items = TrainerLevels.itemNames()
-  local rows = readRows(foe, items)
+  local rows, data = readRows(foe, items), SpeciesData.new()
   Scaling.raiseTeam(rows, {
     mode = opts.mode,
     boss = opts.bosses:isBoss(trainerId, classId),
     reference = TrainerLevels.reference(opts.scaleFrom, Scaling),
     seed = Evolution.trainerSeed(classId, trainerId),
-    data = SpeciesData.new(), learnset = learnset, power = power, stats = SpeciesData.stats,
+    data = data, learnset = learnset, power = power, stats = SpeciesData.stats,
+    stays = function(species) return opts.bosses:staysAs(trainerId, data.name(species)) end,
   })
   local raised = 0
   for _, row in ipairs(rows) do

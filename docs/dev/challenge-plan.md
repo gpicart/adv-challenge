@@ -326,6 +326,14 @@ the level of their best Pokemon for who is fought more than once
 (`Teams.keyOf`), SILVER's starter is a `oneOf`, its bosses far above their levels grow
 as Kanto's do (`src/Late.lua`), and on NATIONAL they keep these teams.
 
+That mod's own trainers of no region, JESSIE, JAMES, BUTCH and CASSIDY
+(`Bosses.OWN_NAMES`), are bosses too, in `src/teams/rocket.lua`. They always
+battle two at a time, so each has three Pokemon at most. A row goes by the
+name, the Pokemon they have there and the level of the best (`Teams.ownKey`):
+they are met in every region, more than once at the same level. When their
+team changes in A Tale Across the Sea, its key changes here;
+`adv_difficulty/tests/drivers/rocket.lua` says which one is missing.
+
 How the tables are written (approved by gpicart, 2026-12-24):
 
 - HARD's size is the ROM's team plus the badges at that fight, up to six;

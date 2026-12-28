@@ -26,14 +26,14 @@ local function checkRows(where, rows, most)
 end
 
 -- The data files load and have the format.
-for _, name in ipairs({ "emerald", "rs", "frlg", "johto" }) do
+for _, name in ipairs({ "emerald", "rs", "frlg", "johto", "rocket" }) do
   local data = require("adv_difficulty.src.teams." .. name)
   check(next(data.teams) and next(data.extras), name .. ".lua has teams and extras")
   for id, rows in pairs(data.teams) do
     checkRows(name .. " " .. id, rows, 6)
     for _, row in ipairs(rows) do checkRows(name .. " " .. id .. ", one of", row.oneOf or { row }, 3) end
   end
-  check(next(data.swaps) or name == "johto", name .. ".lua has swaps")
+  check(next(data.swaps) or name == "johto" or name == "rocket", name .. ".lua has swaps")
   for id, swaps in pairs(data.swaps) do
     local rows = {}
     for i, entry in ipairs(swaps) do
@@ -51,7 +51,8 @@ for _, name in ipairs({ "emerald", "rs", "frlg", "johto" }) do
   end
 end
 check(Teams.tableOf("ruby") == "rs" and Teams.tableOf("leafgreen") == "frlg"
-  and Teams.tableOf("emerald") == "emerald" and Teams.tableOf("johto") == "johto", "games to tables")
+  and Teams.tableOf("emerald") == "emerald" and Teams.tableOf("johto") == "johto"
+  and Teams.tableOf("rocket") == "rocket", "games to tables")
 
 -- Johto's bosses have six on ULTRA; on HARD the leaders have their own and one a
 -- badge, and the others four at SILVER's first, five or six after it.
@@ -71,6 +72,28 @@ do
   local DUOS = { ["ARIANA 25"] = true, ["GRUNT 22"] = true, ["ARIANA 32"] = true, ARCHER = true }
   for name in pairs(DUOS) do check(#johto.teams[name] == 3 and not johto.extras[name], name .. " brings three") end
   for name in pairs(johto.teams) do check(HARD_SIZE[name] or DUOS[name], name .. " is one of them") end
+end
+
+-- JESSIE, JAMES, BUTCH and CASSIDY always battle two at a time, where a trainer
+-- brings three at most: three on ULTRA, two or three on HARD.
+do
+  local rocket, battles = require("adv_difficulty.src.teams.rocket"), 0
+  for key, rows in pairs(rocket.teams) do
+    local extras = rocket.extras[key] or {}
+    local count = #rows
+    for _, row in ipairs(extras) do count = count + (row.hard and 1 or 0) end
+    check(count >= 2 and #rows + #extras == 3, ("%s: %d on HARD, %d on ULTRA"):format(key, count, #rows + #extras))
+    battles = battles + 1
+    -- The key says who is written, in the order they are in.
+    local words = { key:match("^%u+") }
+    for i, row in ipairs(rows) do words[i + 1] = row.species end
+    check(key:match("^(.*) %d+$") == table.concat(words, " "), key .. ": its own POKeMON are the ones written")
+  end
+  for key in pairs(rocket.extras) do check(rocket.teams[key], key .. " has a team too") end
+  check(battles == 24, battles .. " teams")
+  local party = { { species = 1, level = 26 }, { species = 2, level = 27 } }
+  local names = { "ARBOK", "MEOWTH" }
+  check(Teams.ownKey("JESSIE", party, function(n) return names[n] end) == "JESSIE ARBOK MEOWTH 27", "how one is called")
 end
 
 Teams.register("johto", require("adv_difficulty.src.teams.johto"))
