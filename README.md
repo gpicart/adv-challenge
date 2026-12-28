@@ -13,9 +13,9 @@ Difficulty options for Ruby, Sapphire, Emerald, FireRed and LeafGreen.
 - Trainers can use Pokemon from every region.
 - Level scaling for bosses, other trainers and wild Pokemon, based on your party. They evolve when they should.
 - Rematches with any trainer you have beaten, as many times as you want. After you become champion you can also rematch the gym leaders, once a day.
-- Exp. Share for the whole party, a lower experience rate, and a level cap set by the next gym leader.
+- Exp. Share for the whole party, a lower experience rate, and a level cap set by the next gym leader. Catching a Pokemon gives experience too.
 
-Only the better AI is on by default. You turn on the rest on the CHALLENGE page of OPTIONS, and each save has its own settings.
+Only the better AI and the experience for catching are on by default. You turn on the rest on the CHALLENGE page of OPTIONS, and each save has its own settings.
 
 ## The mods
 
@@ -32,6 +32,7 @@ Advance Challenge is a pack of three mods. You can also install them one by one.
 [Advance Battle](https://github.com/gpicart/adv-challenge/blob/main/adv_battle/README.md) is a separate mod, not a part of the pack. It works with or without the rest.
 
 - A new battle screen, with each move in its type's colour and its PP in sight.
+- A mark on each move says if it is super effective, not very effective or useless against the foe. By default it only shows against Pokemon you have caught or seen faint.
 - SELECT throws the last ball you used, and you see its chance to catch before you throw it.
 - Critical captures, as in the later games. The more species you have caught, the likelier they are. This is the only part that changes a rule: it makes catching a little easier, and you can turn it off.
 
