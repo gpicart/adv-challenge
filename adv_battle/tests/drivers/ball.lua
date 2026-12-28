@@ -96,10 +96,35 @@ local function selectThrows()
   Kit.stop()
 end
 
+-- SELECT held for that many real seconds, whatever the game's speed.
+local function holdFor(seconds, whileHeld)
+  local input, clock = Kit.game.input, love.timer.getTime
+  local isDown = input.isDown
+  input.isDown = function(self, button) return button == "select" or isDown(self, button) end
+  Kit.U.tap(Kit.game, "select")
+  local start = clock()
+  while clock() - start < seconds do Kit.U.wait(1) end
+  if whileHeld then whileHeld() end
+  input.isDown = isDown
+  Kit.U.wait(4)
+end
+
+-- The driver runs the game at 10X unless told otherwise.
+local function holdIsRealTime()
+  if not beldum({ [ULTRA] = 5, [GREAT] = 5, [POKE] = 5 }) then return end
+  local key = Kit.mod.ballTurn.key
+  holdFor(0.7, function() Kit.check(key.picking, "SELECT held 0.7 s opens the picker") end)
+  Kit.equal(Kit.mode(), "menu", "and letting go does not throw")
+  holdFor(0.25, function() Kit.check(not key.picking, "held 0.25 s it does not open") end)
+  Kit.check(Kit.mode() ~= "menu", "and letting go throws")
+  Kit.throwEnds()
+  if M.Battle.isActive() then Kit.stop() end
+end
+
 local function picker()
   if not beldum({ [ULTRA] = 5, [GREAT] = 5, [POKE] = 5 }) then return end
   local before, key = last(), Kit.mod.ballTurn.key
-  Kit.mod.ballTurn.key.down, key.frames, key.picking = true, 99, true
+  Kit.mod.ballTurn.key.down, key.since, key.picking = true, 0, true
   local isDown = Kit.game.input.isDown
   Kit.game.input.isDown = function(self, button) return button == "select" or isDown(self, button) end
   Kit.shot("picker-hud")
@@ -151,4 +176,4 @@ local function trainer()
   Kit.stop()
 end
 
-return Kit.run({ options, throw, sure, selectThrows, picker, boxesFull, safari, trainer })
+return Kit.run({ options, throw, sure, selectThrows, holdIsRealTime, picker, boxesFull, safari, trainer })

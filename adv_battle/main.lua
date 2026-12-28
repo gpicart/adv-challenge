@@ -67,7 +67,7 @@ end
 local function newBallTurn(src, engine, lastBall, chanceOf, option)
   return require(src .. "BallTurn").new({
     BattleUi = engine.BattleUi, pouch = require(src .. "BallPouch").new(engine, lastBall),
-    key = require(src .. "BallKey").new(), chip = require(src .. "BallChip"),
+    key = require(src .. "BallKey").new(love.timer.getTime), chip = require(src .. "BallChip"),
     chanceOf = chanceOf, option = option,
   })
 end
