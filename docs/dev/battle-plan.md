@@ -30,6 +30,7 @@ Each row works without the others. With BATTLE HUD off, the ball's chip is in th
 ## The HUD
 
 - Boxes: name, gender, level, HP bar, status; caught mark for wild Pokemon, star for a shiny, an arrow when a stat is up or down. The player's also has HP in numbers and the EXP bar.
+- The foe's team (added 2026-12-29): a tab with a ball for each Pokemon of a trainer comes out from behind the top of the first foe's box, or the other's once it is alone. In double battles the two boxes are 8 or 9 pixels lower to make room. `FoeTeam.lua` reads the team, `TeamTray.lua` draws it. A ball goes grey when the bar on the screen is empty, not before. Part of BATTLE HUD, with no row of its own; nothing against wild Pokemon.
 - Panel: dark, because the engine writes the messages in white. FIGHT, BAG, POKéMON and RUN as coloured buttons.
 - Moves: a button in the colour of its type with a thin PP bar, and a card with type, PP and adv_split's category mark when it is installed. Fairy comes from adv_fairy.
 - Doubles: four short boxes. START goes on swapping bars and numbers.

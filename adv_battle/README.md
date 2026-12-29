@@ -17,6 +17,7 @@ It works alone. CRITICAL CATCH is the only one of its options that changes a rul
 ## Battle HUD
 
 - The boxes show name, gender, level, HP and status, a star for a shiny Pokemon, a mark for a wild one you have already caught, and arrows when its stats are up or down.
+- Against a trainer, a row of balls over the box shows the whole team during the battle: red can fight, yellow has a status, grey has fainted. With two trainers, each one's are apart.
 - FIGHT, BAG, POKéMON and RUN are coloured buttons. So are the Safari Zone's four actions.
 - Each move has its type's colour and a bar with the PP left. SELECT still swaps two moves.
 - In double battles START still changes your HP bars into numbers.
