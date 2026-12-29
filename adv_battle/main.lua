@@ -96,7 +96,7 @@ local function installHud(src, engine, turn, option, find, marks)
   end
   require(src .. "Boxes").new({
     engine = engine, facts = require(src .. "BoxFacts").new(engine), isOn = isOn,
-    state = function() return engine.BattleUi._st end,
+    team = require(src .. "FoeTeam").new(engine), state = function() return engine.BattleUi._st end,
   }):install()
   require(src .. "Menus").new({
     BattleUi = engine.BattleUi, Chrome = engine.Chrome, isOn = isOn,
