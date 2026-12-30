@@ -51,6 +51,7 @@ local RISES = {
   [211] = { "spAtk", "spDef" }, -- Calm Mind
   [212] = { "attack", "speed" }, -- Dragon Dance
 }
+SetUps.RISES = RISES
 local CURSE, GHOST = 109, 7
 
 SetUps.BAD = 10

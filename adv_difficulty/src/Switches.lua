@@ -114,6 +114,7 @@ function Switches.damage(env, st, attacker, defender, move, high)
     if not row or (tonumber(row.power) or 0) == 0 then return 0 end
   end
   if env.field and opts.adapter then
+    if Switches.Field.outOfTheWay(opts.adapter, attacker, defender) then return 0 end
     local Field, known = Switches.Field, row ~= move and num or nil
     if Field.stopped(env.field, opts.adapter, defender, known, tonumber(row.type)) then return 0 end
     Field.fill(env.field, st, opts.adapter, defender, opts, row)
