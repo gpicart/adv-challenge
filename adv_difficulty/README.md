@@ -56,7 +56,9 @@ The other trainers change too, from your first badge on:
 - Where a map's trainers have very few Pokemon, some of them bring one more that fits them: one that trainers like them use in that game, or one of the gym's type. Enough for an average of one and a half each on HARD and two on ULTRA. Maps that already have that stay as they are, and so do rematches.
 - Better moves: level-up moves, and from the second badge one TM or HM attack at most, with the same power limit as the bosses. A Pokemon the game gives its own moves keeps them.
 - An item each: the one that raises its best attack's type, or a berry; from the fourth badge Leftovers for one that takes hits well. No items of luck.
-- EVs: on HARD a third of a full spread up to three badges, two thirds with four or five, all of it from six; on ULTRA all of it. Their IVs and natures stay the game's.
+- EVs: on HARD a third of a full spread up to three badges, two thirds with four or five, all of it from six; on ULTRA all of it.
+- IVs: they rise toward 31 by the same thirds.
+- A nature that fits its spread, like the bosses' ones.
 
 ### TRAINER DEX
 

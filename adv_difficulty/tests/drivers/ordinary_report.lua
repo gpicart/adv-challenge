@@ -15,7 +15,7 @@
 --   * moves: legal, four at most, one by TM at most and none before the
 --     second badge, within the badges' power; the ROM's own ones stay;
 --   * everyone holds an item that exists, none of luck but the ROM's;
---   * EVs at the share; IVs the ROM's;
+--   * EVs at the share, IVs raised by it, a nature that fits;
 --   * a real battle starts with a team that got one more.
 -- Prints PASS/FAIL lines and quits with the count.
 local VERSION = os.getenv("ADV_DRIVER_VERSION") or "?"
@@ -130,11 +130,14 @@ local function checkMon(ex, mon, rom, state, where)
   rule(not LUCK[mon.heldItem or ""] or (rom and rom.heldItem == mon.heldItem), "no item of luck", where)
   local side = ex.Side.of(mon, data)
   local full, first = D.fullSpread(data.base(mon.species), side)
-  local want = D.atShare(full, D.ordinaryShare(state.difficulty, state.badges), first)
+  local share = D.ordinaryShare(state.difficulty, state.badges)
+  local want = D.atShare(full, share, first)
+  local ivs = D.raiseIvs(rom and rom.ivs, rom and rom.iv, share)
   for _, key in ipairs(D.STATS) do
     rule(mon.evs[key] == want[key], "EVs at the share", where)
-    rule(not rom or mon.ivs[key] == rom.ivs[key], "the ROM's IVs", where)
+    rule(rom and mon.ivs[key] == ivs[key] or not rom and mon.ivs[key] >= ivs[key], "IVs raised by the share", where)
   end
+  rule(mon.personality and mon.personality % 25 == D.natureFor(side, full), "a nature that fits", where)
 end
 
 local function writeTeam(file, id, t, state, map, party, extra, data)

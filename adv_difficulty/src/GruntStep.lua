@@ -2,7 +2,7 @@
 -- HARD and ULTRA (docs/dev/grunts-plan.md), in the same tables as the bosses'
 -- (src/Teams.lua): `teams` is what one brings on HARD, `extras` what ULTRA
 -- adds.  They are still ordinary trainers: src/OrdinaryStep.lua gives them
--- their items and EVs, and moves where a row has none.
+-- their items and training, and moves where a row has none.
 --
 -- Pure Lua: `ctx` is src/OrdinaryStep.lua's, and
 --   ctx.game, ctx.romId   as src/BossStep.lua's

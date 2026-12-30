@@ -130,6 +130,7 @@ local function step(difficulty, badges, party, who)
   data.badges = function() return badges end
   data.itemBadges = data.badges
   data.game = function() return "emerald" end
+  data.random32 = function() return 0x12345679 end
   data.build = function(_, species, level) return { species = species, level = level, evs = {} } end
   local ctx = {
     difficulty = difficulty, data = data, seed = function() return 1 end,
@@ -156,9 +157,25 @@ check(team[2].species == "NINETALES", "past its level: evolved")
 check(#team[2].moves == 4 and table.concat(team[3].moves) == "ROAR", "a set, but the ROM's moves stay")
 check(team[2].heldItem and team[2].evs.spa == 252, "an item and its EVs")
 
+local function trained(badges, mon)
+  local got = step("hard", badges, { mon })
+  return got[#got]
+end
+local function ivs(n) return { hp = n, atk = n, def = n, spe = n, spa = n, spd = n } end
+local TIMID, MODEST = 10, 15
+local function fits(mon) return mon.personality % 25 == TIMID or mon.personality % 25 == MODEST end
+check(trained(1, vulpix(20)).ivs.spa == 10 and trained(4, vulpix(20)).ivs.spa == 20
+  and trained(6, vulpix(20)).ivs.spa == 31, "IVs grow by the badges, as the EVs do")
+local mon = vulpix(20)
+mon.ivs, mon.personality = ivs(25), 0xABCDEF01
+mon = trained(1, mon)
+check(mon.ivs.hp == 27 and mon.iv == nil, "from the ones the game gives it")
+check(fits(mon) and mon.personality % 256 == 1, "a nature that fits, its gender and ability as they were")
+check(fits(trained(1, vulpix(20))), "and also with a personality left to the battle")
+
 local shares = {}
 for badges = 0, 8 do shares[#shares + 1] = Difficulty.ordinaryShare("hard", badges) end
-check(table.concat(shares) == "111122333", "HARD's EV share by badges")
+check(table.concat(shares) == "111122333", "HARD's share by badges")
 check(Difficulty.ordinaryShare("ultra", 1) == 3 and Difficulty.ordinaryShare("normal", 8) == 0,
   "ULTRA all, NORMAL none")
 

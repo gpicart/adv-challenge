@@ -285,9 +285,11 @@ Same rules as Crystal's `gleaming_difficulty`, with Gen 3's data:
   - Items: its best type's or a berry; Leftovers for a bulky one, once a
     team, from the fourth badge. None of luck.
   - EVs: HARD a third up to three badges, two thirds with four or five, all
-    from six; ULTRA all. IVs and natures stay the ROM's.
+    from six; ULTRA all. IVs rise from the ROM's toward 31 by the same
+    thirds, and the nature fits the spread (`Difficulty.trainMon`, the
+    bosses' own).
 - The GRUNTS of TEAM ROCKET, and later of TEAM MAGMA and TEAM AQUA, have
-  written teams instead, with the items and EVs of the rest
+  written teams instead, with the items and training of the rest
   (`src/GruntStep.lua`, [their plan](grunts-plan.md)). Johto's and
   Kanto's are done.
 - ULTRA: six Pokemon for every boss, full EVs, IVs 31.

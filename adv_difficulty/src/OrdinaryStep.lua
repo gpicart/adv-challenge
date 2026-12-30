@@ -8,14 +8,13 @@
 --   3. some trainers bring one more that fits them, where a map has little (src/Extras.lua);
 --   4. moves (src/Sets.lua), but for the ones the ROM gave moves to;
 --   5. what they hold (src/OrdinaryItems.lua);
---   6. EVs, a share by the badges; their IVs and nature stay the ROM's.
+--   6. EVs and IVs, a share by the badges, and a nature that fits them.
 -- A GRUNT with a written team (src/GruntStep.lua) has it in place of 1 to 3.
 --
 -- Pure Lua: everything comes in `ctx`:
 --   ctx.difficulty, ctx.data (src/shared/GameData.lua's), ctx.isBoss(id, classId),
 --   ctx.untouched(id), ctx.zones (src/Zones.lua's), ctx.seed(classId, id),
 --   ctx.national (is TRAINER DEX on NATIONAL?), and src/GruntStep.lua's
-local Side = require((...):gsub("OrdinaryStep$", "Side"))
 local Difficulty = require((...):gsub("OrdinaryStep$", "Difficulty"))
 local Extras = require((...):gsub("OrdinaryStep$", "Extras"))
 local FoeParty = require((...):gsub("OrdinaryStep$", "shared.FoeParty"))
@@ -111,14 +110,8 @@ local function setsAndItems(party, ctx, seed)
 end
 
 local function train(party, ctx)
-  local data = ctx.data
-  local share = Difficulty.ordinaryShare(ctx.difficulty, data.badges())
-  for _, mon in ipairs(party) do
-    local base = data.base(mon.species)
-    local side = Side.of(mon, data)
-    local full, first = Difficulty.fullSpread(base, side)
-    mon.evs = Difficulty.atShare(full, share, first)
-  end
+  local share, env = Difficulty.ordinaryShare(ctx.difficulty, ctx.data.badges()), Difficulty.envOf(ctx.data)
+  for _, mon in ipairs(party) do Difficulty.trainMon(mon, share, env) end
 end
 
 -- Works on `party` (rows with names, in place) and returns it.
