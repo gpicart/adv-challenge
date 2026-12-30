@@ -48,7 +48,7 @@ team("guard2", {
   mon("MACHOKE", { "BRICK_BREAK", "ROCK_SLIDE", "STRENGTH", "BULK_UP" }),
   mon("PRIMEAPE", { "BRICK_BREAK", "AERIAL_ACE", "DIG", "ROCK_SLIDE" }),
 })
-more("guard2", "GOLBAT", { "WING_ATTACK", "SHADOW_BALL", "STEEL_WING", "SUPERSONIC" })
+more("guard2", "GRANBULL", { "STRENGTH", "BRICK_BREAK", "BITE", "SCARY_FACE" })
 -- Traps.
 team("trapper", {
   mon("QWILFISH", { "SPIKES", "WATERFALL", "THUNDER_WAVE", "SHADOW_BALL" }),
@@ -62,7 +62,7 @@ team("sentry", {
   mon("NOCTOWL", { "AERIAL_ACE", "FAINT_ATTACK", "SUPERSONIC", "REFLECT" }),
   mon("HAUNTER", { "HYPNOSIS", "SHADOW_PUNCH", "CONFUSE_RAY", "NIGHT_SHADE" }),
 })
-more("sentry", "GOLBAT", { "WING_ATTACK", "FAINT_ATTACK", "SUPERSONIC", "TAUNT" })
+more("sentry", "GLOOM", { "SLEEP_POWDER", "GIGA_DRAIN", "ACID", "CHARM" })
 -- The night's.
 team("recruit", {
   mon("MURKROW", { "DRILL_PECK", "SHADOW_BALL", "CONFUSE_RAY", "THUNDER_WAVE" }),
@@ -98,7 +98,7 @@ team("radio1", {
   mon("NIDOKING", { "DIG", "ICE_PUNCH", "THUNDERPUNCH", "HORN_ATTACK" }),
   mon("MAROWAK", { "BONE_CLUB", "ROCK_SLIDE", "AERIAL_ACE", "SWORDS_DANCE" }),
 })
-more("radio1", "GOLBAT", { "WING_ATTACK", "SHADOW_BALL", "STEEL_WING", "SUPERSONIC" })
+more("radio1", "CROBAT", { "WING_ATTACK", "SHADOW_BALL", "STEEL_WING", "SUPERSONIC" })
 -- Poison, with the next one.
 team("radio2", {
   mon("TENTACRUEL", { "WATERFALL", "ICY_WIND", "GIGA_DRAIN", "CONFUSE_RAY" }),
@@ -109,7 +109,7 @@ team("radio2", {
 team("radio4", {
   mon("NOCTOWL", { "AERIAL_ACE", "CONFUSION", "FAINT_ATTACK", "REFLECT" }),
   mon("XATU", { "DRILL_PECK", "NIGHT_SHADE", "GIGA_DRAIN", "THUNDER_WAVE" }),
-  mon("GOLBAT", { "WING_ATTACK", "SHADOW_BALL", "BITE", "SUPERSONIC" }),
+  mon("CROBAT", { "WING_ATTACK", "SHADOW_BALL", "BITE", "SUPERSONIC" }),
 })
 -- The choir.
 team("radio3", {
@@ -148,7 +148,7 @@ more("radio8", "RATICATE", { "FLAME_WHEEL", "HYPER_FANG", "QUICK_ATTACK", "SCARY
 -- A wall, with RICH.
 team("radio9", {
   mon("HYPNO", { "REFLECT", "LIGHT_SCREEN", "CONFUSION", "HYPNOSIS" }),
-  mon("GOLBAT", { "WING_ATTACK", "SHADOW_BALL", "BITE", "SUPERSONIC" }),
+  mon("CROBAT", { "WING_ATTACK", "SHADOW_BALL", "BITE", "SUPERSONIC" }),
   mon("PERSIAN", { "BITE", "SHADOW_BALL", "AERIAL_ACE", "SHOCK_WAVE" }),
 })
 -- The pretty ones.
@@ -178,7 +178,7 @@ team("switch3", {
   mon("MUK", { "SLUDGE", "SHADOW_PUNCH", "BRICK_BREAK", "MINIMIZE" }),
   mon("HAUNTER", { "SHADOW_PUNCH", "HYPNOSIS", "CONFUSE_RAY", "GIGA_DRAIN" }),
 })
-more("switch3", "GOLBAT", { "WING_ATTACK", "BITE", "GIGA_DRAIN", "SUPERSONIC" })
+more("switch3", "CROBAT", { "WING_ATTACK", "BITE", "GIGA_DRAIN", "SUPERSONIC" })
 -- The garden and its pond.
 team("switch4", {
   mon("POLITOED", { "WATERFALL", "BODY_SLAM", "ICE_PUNCH", "HYPNOSIS" }),
