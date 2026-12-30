@@ -86,6 +86,7 @@ check(raised({ stale = true })[2].moves[1] ~= nil and #raised({ stale = true })[
 -- --------------------------------------------------------------- the teams
 local LEAST, MOST = 2, 4
 local FILES = {
+  frlg = { pairs = { 541, 542, 543, 544 }, crowds = { 361, 363, 371, 374, 382, 385, 390 }, count = 52 },
   johto = { pairs = { "radio2", "radio4", "radio7", "radio9", "keeper1", "switch1", "switch2" }, count = 28 },
 }
 
@@ -102,8 +103,10 @@ local function checkRows(where, rows, seen)
 end
 
 for name, wanted in pairs(FILES) do
-  local file, isPair, count, before = require("adv_difficulty.src.teams.grunts_" .. name), {}, 0, {}
+  local file, isPair, isCrowd = require("adv_difficulty.src.teams.grunts_" .. name), {}, {}
+  local count, before = 0, {}
   for _, id in ipairs(wanted.pairs) do isPair[id] = true end
+  for _, id in ipairs(wanted.crowds or {}) do isCrowd[id] = true end
   for id, rows in pairs(file.teams) do
     local more, seen, where = file.extras[id] or {}, {}, name .. " " .. id
     count = count + 1
@@ -112,7 +115,8 @@ for name, wanted in pairs(FILES) do
     check(#rows >= LEAST and #rows + #more <= MOST, where .. ": two to four")
     check(#rows + #more >= 3, where .. ": enough for a battle of two")
     if isPair[id] then check(#rows == 3 and #more == 0, where .. ": three on both, as who battles beside them") end
-    if not isPair[id] then check(#more == 1, where .. ": one more on ULTRA") end
+    if isCrowd[id] then check(#rows == MOST, where .. ": four, of a lower level than the rest") end
+    if not (isPair[id] or isCrowd[id]) then check(#more == 1, where .. ": one more on ULTRA") end
     local list = {}
     for species in pairs(seen) do list[#list + 1] = species end
     table.sort(list)

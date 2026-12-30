@@ -288,7 +288,8 @@ Same rules as Crystal's `gleaming_difficulty`, with Gen 3's data:
     from six; ULTRA all. IVs and natures stay the ROM's.
 - The GRUNTS of TEAM ROCKET, and later of TEAM MAGMA and TEAM AQUA, have
   written teams instead, with the items and EVs of the rest
-  (`src/GruntStep.lua`, [their plan](grunts-plan.md)). Johto's are done.
+  (`src/GruntStep.lua`, [their plan](grunts-plan.md)). Johto's and
+  Kanto's are done.
 - ULTRA: six Pokemon for every boss, full EVs, IVs 31.
 - EVs always legal: 510 total, 252 per stat, never 252 in all six.
   Attack side by the move categories (the split's when it is on).
