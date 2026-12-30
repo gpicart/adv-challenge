@@ -62,6 +62,16 @@ function Regions:badgeCount()
   return badges and badges.count() or nil
 end
 
+-- Has the player won a League, any region's?  nil without the mod.
+function Regions:anyLeague()
+  local all = self:all()
+  if #all == 0 then return nil end
+  for _, row in ipairs(all) do
+    if row.league and row.league() then return true end
+  end
+  return false
+end
+
 -- The region a trainer is from and their number in its game; nil and the same
 -- number without the mod.
 function Regions:trainer(id)

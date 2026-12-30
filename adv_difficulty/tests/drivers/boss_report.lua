@@ -265,7 +265,8 @@ return function(game)
             local ability = mon.ability or Pokemon.abilityId(sp, mon.personality or 0)
             f:write(table.concat({ id, t.class, t.name, difficulty, badges, slot, mon.species, mon.level,
               mon.personality and D.NATURES[mon.personality % 25] or "random",
-              Pokemon.abilityName(ability) or "-", tostring(mon.heldItem or "-"), line(ivs), line(mon.evs),
+              mon.adv_later or Pokemon.abilityName(ability) or "-",
+              tostring(mon.heldItem or "-"), line(ivs), line(mon.evs),
               table.concat(data.moves(mon), ","),
               stats and line({ hp = stats.maxHp or stats.hp, atk = stats.attack or stats.atk,
                 def = stats.defense or stats.def, spe = stats.speed or stats.spe, spa = stats.spAtk or stats.spa,

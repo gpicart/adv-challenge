@@ -1,0 +1,104 @@
+-- Who gets an ability of the later games (src/BossAbilities.lua): run from
+-- the repository's root with luajit adv_difficulty/tests/boss_abilities_test.lua.
+package.path = "./?.lua;" .. package.path
+local BossAbilities = require("adv_difficulty.src.BossAbilities")
+local BossStep = require("adv_difficulty.src.BossStep")
+local Legal = require("adv_difficulty.src.Legal")
+local t = require("shared.tests.kit").new()
+
+-- Every step of the badges, before the League.
+local STEPS = {
+  normal = { [0] = "none", [3] = "none", [8] = "none" },
+  hard = { [0] = "none", [2] = "none", [3] = "none", [5] = "none", [6] = "signature", [8] = "signature",
+    [16] = "signature" },
+  ultra = { [0] = "none", [2] = "none", [3] = "signature", [5] = "signature", [6] = "all", [8] = "all" },
+}
+for difficulty, steps in pairs(STEPS) do
+  for badges, want in pairs(steps) do
+    local got = BossAbilities.reach(difficulty, badges, false) or "none"
+    t.check(got == want, ("%s with %d badges: %s"):format(difficulty, badges, got))
+  end
+end
+t.check(BossAbilities.reach("normal", 8, true) == nil, "NORMAL never, not after the League")
+t.check(BossAbilities.reach("hard", 8, true) == "all" and BossAbilities.reach("ultra", 8, true) == "all",
+  "after the League all of them")
+
+-- A made-up list, and what each species can have.
+local HAS = {
+  DRAGONITE = { MULTISCALE = true }, NIDOKING = { SHEER_FORCE = true, RIVALRY = true },
+  TORCHIC = { SPEED_BOOST = true }, ALAKAZAM = { MAGIC_GUARD = true },
+}
+BossAbilities.WORTH = { DRAGONITE = "MULTISCALE", NIDOKING = "SHEER_FORCE", ALAKAZAM = "MAGIC_GUARD",
+  GENGAR = "CURSED_BODY" }
+local function env(reach)
+  return { reach = reach, laterAbilities = function(species) return HAS[species] or {} end,
+    giveAbility = function(mon, name)
+      if not (HAS[mon.species] or {})[name] then return false end
+      mon.marked = name
+      return true
+    end }
+end
+local function given(party, reach)
+  BossAbilities.apply(party, env(reach))
+  local out = {}
+  for i, mon in ipairs(party) do
+    t.check(mon.marked == mon.adv_later, "its name with its mark")
+    out[i] = mon.adv_later or "-"
+  end
+  return table.concat(out, " ")
+end
+local function team(later)
+  return { { species = "NIDOKING", adv_row = { later = later } }, { species = "RATTATA" }, { species = "DRAGONITE" },
+    { species = "GENGAR" } }
+end
+
+t.check(given(team(), nil) == "- - - -", "none yet")
+t.check(given(team("RIVALRY"), "signature") == "RIVALRY - - -", "the written one only")
+t.check(given(team(), "signature") == "- - MULTISCALE -", "without it, the last of the list that can have it")
+t.check(given(team("RIVALRY"), "all") == "RIVALRY - MULTISCALE -", "all, the written one as it is")
+t.check(given({ { species = "RATTATA" } }, "signature") == "-" and given({ { species = "RATTATA" } }, "all") == "-",
+  "nobody to have it")
+t.check(given({ { species = "NIDOKING", adv_row = { later = "SPEED_BOOST" } } }, "signature") == "SHEER_FORCE",
+  "evolved into one that lacks it: its species' in the list")
+t.check(given({ { species = "TORCHIC", adv_row = { later = "MAGIC_GUARD" } } }, "all") == "-", "and if not, none")
+
+-- In the step of a boss: before what it holds, by the badges of all regions.
+local function stepData(badges, league, installed)
+  local base = { hp = 60, atk = 60, def = 60, spe = 60, spa = 60, spd = 60 }
+  local data = {
+    badges = function() return 0 end, itemBadges = function() return badges end, league = function() return league end,
+    game = function() return "emerald" end, base = function() return base end, evolutions = function() return {} end,
+    preEvolutions = function() return {} end, levelMoves = function() return {} end,
+    machineMoves = function() return {} end, tutorMoves = function() return {} end, eggMoves = function() return {} end,
+    abilities = function() return { "THICK_FAT" } end, abilitySlot = function() end, types = function() return {} end,
+    moves = function(mon) return mon.moves or {} end, categoryOf = function() return "physical" end,
+    moveType = function() return "NORMAL", 60 end, itemExists = function() return false end,
+    weakTo = function() return {} end, move = function() return nil end, moveExists = function() return false end,
+  }
+  if installed then
+    local e = env()
+    data.laterAbilities, data.giveAbility = e.laterAbilities, e.giveAbility
+  end
+  return data
+end
+local function boss(difficulty, badges, league, installed)
+  local party = { { species = "ALAKAZAM", level = 50, moves = { "TACKLE" }, personality = 0 },
+    { species = "DRAGONITE", level = 50, moves = { "TACKLE" }, personality = 0 } }
+  BossStep.apply(1, 1, party, { difficulty = difficulty, written = true, data = stepData(badges, league, installed),
+    isBoss = function() return true end })
+  return (party[1].adv_later or "-") .. " " .. (party[2].adv_later or "-")
+end
+t.check(boss("hard", 6, false, true) == "- MULTISCALE", "HARD, 6 badges: " .. boss("hard", 6, false, true))
+t.check(boss("hard", 5, false, true) == "- -" and boss("normal", 8, true, true) == "- -", "not sooner, nor on NORMAL")
+t.check(boss("hard", 8, true, true) == "MAGIC_GUARD MULTISCALE", "HARD after the League")
+t.check(boss("ultra", 8, true, false) == "- -", "nor without Advance Items")
+
+-- Legality.
+local function problems(later, installed)
+  local data = { exists = function() return true end, moveExists = function() return true end,
+    laterAbilities = installed and env().laterAbilities or nil }
+  return #Legal.problems({ species = "NIDOKING", later = later }, 50, data)
+end
+t.check(problems("SHEER_FORCE", true) == 0 and problems("MULTISCALE", true) == 1, "one of its species'")
+t.check(problems("MULTISCALE", false) == 0, "without Advance Items nobody can say")
+t.finish()

@@ -8,8 +8,10 @@
 --   3. on NATIONAL, changes it for one of every region's Pokemon, as many
 --      and at the same levels (src/National.lua),
 --   4. gets adv_moves' new moves, when it is installed (src/Upgrade.lua),
---   5. gets what it holds (src/BossItems.lua),
---   6. is trained: EVs, IVs and natures (src/Difficulty.lua).
+--   5. gets abilities of the later games, with Advance Items
+--      (src/BossAbilities.lua),
+--   6. gets what it holds (src/BossItems.lua),
+--   7. is trained: EVs, IVs and natures (src/Difficulty.lua).
 -- NORMAL, an ordinary trainer (src/OrdinaryStep.lua) and a battle the difficulty leaves alone
 -- (the rival's first, the Battle Frontier...) keep the team as it came.
 --
@@ -35,6 +37,7 @@
 local Difficulty = require((...):gsub("BossStep$", "Difficulty"))
 local Side = require((...):gsub("BossStep$", "Side"))
 local Teams = require((...):gsub("BossStep$", "Teams"))
+local BossAbilities = require((...):gsub("BossStep$", "BossAbilities"))
 local BossItems = require((...):gsub("BossStep$", "BossItems"))
 local Legal = require((...):gsub("BossStep$", "Legal"))
 local National = require((...):gsub("BossStep$", "National"))
@@ -45,8 +48,10 @@ local FoeParty = require((...):gsub("BossStep$", "shared.FoeParty"))
 
 local BossStep = {}
 
--- A written ability, or the one of its personality's slot.
+-- One of the later games, a written ability, or the one of its personality's
+-- slot.
 local function abilityOf(mon, data)
+  if mon.adv_later then return mon.adv_later end
   local own = data.abilities(mon.species)
   return mon.adv_row and mon.adv_row.ability or own[(mon.personality or 0) % 2 + 1] or own[1]
 end
@@ -66,6 +71,14 @@ local function giveItems(party, difficulty, data)
     weakTo = data.weakTo,
     ability = function(mon) return abilityOf(mon, data) end,
     move = data.move,
+  })
+end
+
+local function giveAbilities(party, difficulty, data)
+  if not data.giveAbility then return end
+  BossAbilities.apply(party, {
+    reach = BossAbilities.reach(difficulty, data.itemBadges(), data.league()),
+    laterAbilities = data.laterAbilities, giveAbility = data.giveAbility,
   })
 end
 
@@ -113,6 +126,7 @@ local function writeTeam(trainerId, classId, party, difficulty, ctx)
     National.apply(romId, party, own, national)
   end
   Upgrade.team(party, { badges = data.badges(), data = data })
+  giveAbilities(party, difficulty, data)
   giveItems(party, difficulty, data)
 end
 
