@@ -9,7 +9,7 @@
 --      and at the same levels (src/National.lua),
 --   4. gets adv_moves' new moves, when it is installed (src/Upgrade.lua),
 --   5. gets abilities of the later games, with Advance Items
---      (src/BossAbilities.lua),
+--      (src/BossAbilities.lua), and some moves and an item for them,
 --   6. gets what it holds (src/BossItems.lua),
 --   7. is trained: EVs, IVs and natures (src/Difficulty.lua).
 -- NORMAL, an ordinary trainer (src/OrdinaryStep.lua) and a battle the difficulty leaves alone
@@ -41,6 +41,7 @@ local BossAbilities = require((...):gsub("BossStep$", "BossAbilities"))
 local BossItems = require((...):gsub("BossStep$", "BossItems"))
 local Legal = require((...):gsub("BossStep$", "Legal"))
 local National = require((...):gsub("BossStep$", "National"))
+local Known = require((...):gsub("BossStep$", "Known"))
 local Late = require((...):gsub("BossStep$", "Late"))
 local Upgrade = require((...):gsub("BossStep$", "Upgrade"))
 local Sets = require((...):gsub("BossStep$", "Sets"))
@@ -74,11 +75,16 @@ local function giveItems(party, difficulty, data)
   })
 end
 
-local function giveAbilities(party, difficulty, data)
-  if not data.giveAbility then return end
+local function giveAbilities(romId, game, party, difficulty, data)
+  if not data.giveAbility or not BossAbilities.TABLES[Teams.tableOf(game) or ""] then return end
+  local fight = { badges = data.moveBadges(), data = data }
   BossAbilities.apply(party, {
     reach = BossAbilities.reach(difficulty, data.itemBadges(), data.league()),
     laterAbilities = data.laterAbilities, giveAbility = data.giveAbility,
+    signature = Teams.signatureOf(game, romId),
+    isOrWas = function(species, now) return Teams.evolvedFrom(data.evolutions, species, now) end,
+    known = function(mon) return Known.of(mon, fight) end,
+    moves = data.moves, itemExists = data.itemExists,
   })
 end
 
@@ -126,7 +132,7 @@ local function writeTeam(trainerId, classId, party, difficulty, ctx)
     National.apply(romId, party, own, national)
   end
   Upgrade.team(party, { badges = data.moveBadges(), data = data })
-  giveAbilities(party, difficulty, data)
+  giveAbilities(romId, game, party, difficulty, data)
   giveItems(party, difficulty, data)
 end
 

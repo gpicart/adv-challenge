@@ -35,20 +35,21 @@ local Teams = {}
 Teams.SIX = 6
 
 -- { [table] = { teams = { [trainer id] = rows }, extras = { [trainer id] = rows },
---             swaps = { [trainer id] = { { species, row }, ... } } } }
+--             swaps = { [trainer id] = { { species, row }, ... } },
+--             signatures = { [trainer id] = species } } }
 Teams.TABLES = {}
 
 local function tableFor(name)
   local t = Teams.TABLES[name]
   if not t then
-    t = { teams = {}, extras = {}, swaps = {} }
+    t = { teams = {}, extras = {}, swaps = {}, signatures = {} }
     Teams.TABLES[name] = t
   end
   return t
 end
 
--- Adds a data file's rows: `data.teams`, `data.extras` and `data.swaps`, keyed by
--- trainer id.  A later file wins for a trainer both name.
+-- Adds a data file's rows: `data.teams`, `data.extras`, `data.swaps` and
+-- `data.signatures`, keyed by trainer id.  A later file wins for a trainer both name.
 function Teams.register(tableName, data)
   local t = tableFor(tableName)
   for part, into in pairs(t) do
@@ -67,6 +68,7 @@ function Teams.of(gameId, trainerId) return rowsOf("teams", gameId, trainerId) e
 
 function Teams.extrasOf(gameId, trainerId) return rowsOf("extras", gameId, trainerId) end
 function Teams.swapsOf(gameId, trainerId) return rowsOf("swaps", gameId, trainerId) end
+function Teams.signatureOf(gameId, trainerId) return rowsOf("signatures", gameId, trainerId) end
 
 -- What a trainer who goes by name is called in a table: with the level of the
 -- best of `party`, the game's own, when the table has them that way, as who

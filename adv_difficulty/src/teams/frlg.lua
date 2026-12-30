@@ -9,7 +9,7 @@
 -- may be (docs/dev/challenge-plan.md, "Difficulty").
 local boss = require((...):gsub("teams%.frlg$", "shared.Rows")).new()
 local team, extras, mon, H = boss.team, boss.addTo, boss.mon, boss.HARD
-local swap = boss.swap
+local swap, signature = boss.swap, boss.signature
 local ORAN, SITRUS = { item = "ORAN_BERRY" }, { item = "SITRUS_BERRY" }
 
 -- BROCK (0 badges)
@@ -289,5 +289,25 @@ swap({413}, {  -- Lance
 swap({736}, {  -- Bruno
   { "STEELIX", mon("HERACROSS", { "MEGAHORN", "BRICK_BREAK", "ROCK_SLIDE", "SWORDS_DANCE" }) },
 })
+
+-- Who has an ability of the later games first (src/abilities/Worth.lua), as
+-- gpicart approved them (2026-12-30).  BROCK, MISTY and LT. SURGE have nobody
+-- who gains by one.
+signature({348}, "MEOWTH")                                -- Giovanni, hideout
+signature({349}, "NIDOQUEEN")                             -- Silph Co.
+signature({350}, "NIDOKING")                              -- the gym
+signature({417}, "TANGELA")                               -- Erika
+signature({418}, "VENOMOTH")                              -- Koga
+signature({419}, "NINETALES")                             -- Blaine
+signature({420}, "ALAKAZAM")                              -- Sabrina
+signature({429, 430, 431}, "KADABRA")                     -- Rival, Pokemon Tower
+signature({432, 433, 434, 435, 436, 437}, "ALAKAZAM")     -- Silph Co. and Route 22
+signature({410, 735}, "CLOYSTER")                         -- Lorelei
+signature({411}, "HITMONCHAN")                            -- Bruno
+signature({736}, "HERACROSS")
+signature({412, 737}, "GOLBAT")                           -- Agatha
+signature({413, 738}, "DRAGONITE")                        -- Lance
+signature({438, 439, 440}, "ALAKAZAM")                    -- Champion
+signature({739, 740, 741}, "HERACROSS")
 
 return boss

@@ -6,7 +6,9 @@ species and the second one that some got later (its
 No trainer has any of them. On HARD and ULTRA the bosses get them, and the AI
 learns to use them and to play against the player's.
 
-Status: proposed. Merging this pull request is gpicart's OK to start coding.
+Status: the base, the AI and Kanto's bosses are in. Hoenn, Johto and ACE TRAINERS
+are not: `BossAbilities.TABLES` keeps the list away from bosses whose table is
+not approved.
 
 ## What gpicart picked (2026-12-30)
 
@@ -73,11 +75,6 @@ Those met before the sixth badge show theirs on ULTRA and in rematches.
 
 | Region | Boss | Pokemon | Ability |
 | --- | --- | --- | --- |
-| Kanto | ERIKA | Tangela | Regenerator |
-| Kanto | SABRINA | Alakazam | Magic Guard |
-| Kanto | BLAINE | Ninetales | Drought |
-| Kanto | GIOVANNI | Nidoking or Nidoqueen | Sheer Force |
-| Kanto | LANCE | Dragonite | Multiscale |
 | Hoenn | FLANNERY | Torkoal | Drought |
 | Hoenn | NORMAN | Kecleon | Protean |
 | Hoenn | WINONA | Xatu | Magic Bounce |
@@ -93,6 +90,48 @@ Those met before the sixth badge show theirs on ULTRA and in rematches.
 
 The rest of the bosses get theirs in the same tables. One whose Pokemon have
 nothing to gain, as MORTY's Gengar line, has none.
+
+### Kanto, approved (2026-12-30)
+
+The species each boss is known by is in `src/teams/frlg.lua` (`signature`), and
+the abilities, with the moves and items that go with them, in
+`src/abilities/Worth.lua`. BROCK, MISTY and LT. SURGE have nobody who gains.
+
+| Boss | Signature | Others that gain |
+| --- | --- | --- |
+| GIOVANNI, hideout | Meowth, Technician | |
+| ERIKA | Tangela, Regenerator | |
+| Rival, POKEMON TOWER | Kadabra, Magic Guard | |
+| KOGA | Venomoth, Tinted Lens | Muk, Poison Touch; Golbat, Infiltrator |
+| GIOVANNI, SILPH CO. | Nidoqueen, Sheer Force | Nidoking, Sheer Force |
+| Rival, SILPH CO. and Route 22 | Alakazam, Magic Guard | Charizard, Solar Power |
+| SABRINA | Alakazam, Magic Guard | Venomoth, Tinted Lens; Slowbro, Regenerator |
+| BLAINE | Ninetales, Drought | Charizard, Solar Power |
+| GIOVANNI, gym | Nidoking, Sheer Force | Nidoqueen, Sheer Force |
+| LORELEI | Cloyster, Skill Link | Slowbro, Regenerator |
+| BRUNO | Hitmonchan, Iron Fist; in the rematch Heracross, Moxie | Hitmonchan |
+| AGATHA | Golbat or Crobat, Infiltrator | |
+| LANCE | the last Dragonite, Multiscale | the other Dragonite; Charizard, Solar Power |
+| Champion | Alakazam, Magic Guard; in the rematch Heracross, Moxie | Alakazam; Charizard, Solar Power |
+
+Measured in FireRed on HARD with all of them, each boss against itself with the
+same seeds, 12 battles a side, the player's level set so that the fight is even:
+
+| Boss | Wins before | Wins with them |
+| --- | --- | --- |
+| GIOVANNI, hideout | 8% | 33% |
+| KOGA | 42% | 75% |
+| GIOVANNI, SILPH CO. | 8% | 75% |
+| BLAINE | 25% | 42% |
+| GIOVANNI, gym | 8% | 75% |
+| LANCE, first time and rematch | 42% | 71% |
+| Champion, rematch | 44% | 86% |
+
+The others won the same. That player only attacks, so what Magic Guard and
+Infiltrator stop never came up. Left out, measured: Moxie for Gyarados (the same
+as Intimidate, 96 battles a side), Reckless Hitmonlee, Technician Persian and Mr. Mime,
+Sheer Force Steelix, Harvest Exeggutor, Dry Skin Jynx, Chlorophyll Venusaur, and
+Life Orb for Alakazam's Focus Sash.
 
 ## The AI
 

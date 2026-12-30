@@ -6,8 +6,9 @@
 --
 -- For the run every species that can have one is in the list, so each step
 -- shows on every boss.  Then the real list must be of abilities its species
--- have, and one real battle must have them out.  Without Advance Items nobody
--- has any.
+-- have, one real battle must have them out, and each Kanto boss must show its
+-- signature, with moves it can have there.  Without Advance Items nobody has
+-- any.
 local VERSION = os.getenv("ADV_DRIVER_VERSION") or "?"
 local U = require("tests.drivers.util")
 local fails, checks = 0, 0
@@ -96,6 +97,48 @@ local function battle(game, ids)
   Bridge.finishPending("win")
 end
 
+-- What is wrong with a boss's Pokemon that has a later ability: moves it cannot
+-- know there, twice the same, or not four.
+local function badMoves(ex, row)
+  local data, seen, n = ex.gameData(), {}, 0
+  local species = G3.speciesName(row.species)
+  for _, id in ipairs(row.moves) do
+    local move = G3.moveName(id)
+    if move then
+      if seen[move] or not ex.Legal.how(species, row.level, move, data) then return species .. " " .. move end
+      seen[move], n = true, n + 1
+    end
+  end
+  return n ~= 4 and species .. " has " .. n or nil
+end
+
+-- The real list on the real tables, at 3 badges (one each) and at 8 (all).
+local function kanto(ex, Teams, ids)
+  ex.setOption("difficulty", "ultra")
+  for _, badges in ipairs({ 3, 8 }) do
+    setWorld(badges, false)
+    local bosses, have, wrong = 0, 0, nil
+    for _, id in ipairs(ids) do
+      local want, foe = Teams.signatureOf(VERSION, id), Trainers.foeFromId(id)
+      local got = {}
+      for _, row in ipairs(foe.party) do
+        if row.advHidden or row.advSecond then
+          got[#got + 1], have = G3.speciesName(row.species), have + 1
+          wrong = wrong or badMoves(ex, row)
+        end
+      end
+      if want then
+        bosses = bosses + 1
+        if badges == 3 and (#got ~= 1 or got[1] ~= want) and not (want == "GOLBAT" and got[1] == "CROBAT") then
+          wrong = wrong or ("trainer %d: %s, not %s"):format(id, table.concat(got, " "), want)
+        end
+      end
+    end
+    check(not wrong and (have > 0) == (bosses > 0), ("the real list, %d badges: %d in %d bosses%s"):format(badges,
+      have, bosses, wrong and "; " .. wrong or ""))
+  end
+end
+
 local function run(game)
   G3, Trainers = require("src.mods.Gen3Compat"), require("src.core.game3.scripting.trainers")
   Flags, store = require("src.core.game3.scripting.flags"), require("src.core.game3.scripting.space").getStore()
@@ -104,13 +147,16 @@ local function run(game)
   local real, list, ids = Abilities.WORTH, {}, bossIds(ex.bosses())
   check((data.laterAbilities ~= nil) == installed, "asked only of Advance Items")
   if installed then list = everybody(data.laterAbilities) end
-  for species, name in pairs(installed and real or {}) do
+  for species, entry in pairs(installed and real or {}) do
+    local name = type(entry) == "table" and entry[1] or entry
     check(data.laterAbilities(species)[name], species .. " can have " .. name)
   end
-  Abilities.WORTH = list
+  local tables = Abilities.TABLES
+  Abilities.WORTH, Abilities.TABLES = list, setmetatable({}, { __index = function() return true end })
   steps(ex, ids, list, installed)
   if installed then battle(game, ids) end
-  Abilities.WORTH = real
+  Abilities.WORTH, Abilities.TABLES = real, tables
+  if installed then kanto(ex, ex.Teams, ids) end
 end
 
 return function(game)
