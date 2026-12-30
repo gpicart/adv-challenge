@@ -74,22 +74,28 @@ local function insert(rows, row)
   rows[#rows + 1] = row
 end
 
+-- One option as the screen shows it.
+local function lineOf(row, Settings, store, extra)
+  local key = row.key
+  return {
+    id = OptionsPage.rowId(key, Settings.page),
+    label = row.label,
+    advChallengePlace = row.place,
+    value = function()
+      local text, more = Settings.label(store, key), extra and extra(key)
+      return more and (text .. " " .. more) or text
+    end,
+    step = function(_, dir) return Settings.step(store, key, dir) end,
+  }
+end
+
 -- The mod's rows, put in the list the hook is given.  `store` is the mod's
 -- save bucket (mod.save); `extra(key)`, when given, answers text shown after
--- a row's value (LEVEL CAP's "LV 15"), or nil.
+-- a row's value (LEVEL CAP's "LV 15"), or nil.  A row with a `shown()` is left
+-- out while that answers false: an option the game being played has no use for.
 function OptionsPage.append(rows, Settings, store, extra)
   for _, row in ipairs(Settings.ROWS) do
-    local key = row.key
-    insert(rows, {
-      id = OptionsPage.rowId(key, Settings.page),
-      label = row.label,
-      advChallengePlace = row.place,
-      value = function()
-        local text, more = Settings.label(store, key), extra and extra(key)
-        return more and (text .. " " .. more) or text
-      end,
-      step = function(_, dir) return Settings.step(store, key, dir) end,
-    })
+    if not row.shown or row.shown() then insert(rows, lineOf(row, Settings, store, extra)) end
   end
   return rows
 end

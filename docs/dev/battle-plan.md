@@ -155,3 +155,13 @@ How a move fares against the foe, before it is used. Status: approved 2026-12-27
 
 - Unit tests: each multiplier, fixed damage, Hidden Power, Weather Ball, Foresight, a type of another mod, an ability before and after it is named, the three values of the option.
 - Driver on the five games: single, double, target, unknown and then known after it faints, BATTLE HUD off, each value; the mark against what the battle then says. Then with every Advance mod, and on Emerald with A Tale Across the Sea.
+
+## Idle animations (added 2026-12-30)
+
+gpicart asked for the Pokemon to repeat the animation of their entrance every few seconds in battle. One more row, IDLE ANIMS, OFF / ON, ON by default.
+
+- Only while the player chooses (the menu with FIGHT and the moves), one Pokemon at a time, each every six real seconds whatever GAME SPEED is, without the cry.
+- Not asleep, frozen, behind a Substitute, out of sight, or a ghost not unveiled.
+- When the menu closes, whatever is still moving goes back to its place at once: the moves' animations use the same offsets.
+- Only Emerald has these animations; in the other games the row is not shown.
+- `IdleAnims.lua`, after `Ui.handleInput`, starts the engine's own `MonAnimBattle`.
