@@ -148,6 +148,7 @@ local function installRematch(app)
   local Game3 = app.optionRows and engine("core.Game3")
   if not Game3 then return end
   local save, Leaders = app.mod.save, app.m.LeaderRematch
+  Leaders.follow(app.mod.find)
   app.m.RematchTalk.install(app.mod, Game3, {
     value = function() return app.option("rematch") end,
     familyOf = function(id) return familyOf(app, id) end,

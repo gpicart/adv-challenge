@@ -45,7 +45,7 @@ REMATCH on TRAINERS lets you fight the trainers you have already beaten again:
 
 REMATCH on ALL adds the gym leaders, once you have beaten the champion:
 
-- Each fights again in their gym once a day, by your computer's date. Losing does not use the day up. There is no second badge or TM.
+- Each fights again in their gym once a day, by your computer's date. With Advance Day, sleeping to the next day counts as a day too. Losing does not use the day up. There is no second badge or TM.
 - In Emerald they bring the game's own rematch teams, one further each time you win, and those are double battles: they ask only when you have two Pokemon that can fight. The Match Call's own rematches go on beside this.
 - The other games have no rematch teams for them, so each brings one written for this mod: six Pokemon at Lv 55 to 58 in Ruby and Sapphire, 58 to 62 in FireRed and LeafGreen.
 - LEVEL SCALING raises them as it does the bosses, when its row says so.
