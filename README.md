@@ -34,7 +34,7 @@ Advance Challenge is a pack of three mods. You can also install them one by one.
 - A new battle screen, with each move in its type's colour and its PP in sight.
 - A mark on each move says if it is super effective, not very effective or useless against the foe. By default it only shows against Pokemon you have caught or seen faint.
 - SELECT throws the last ball you used, and you see its chance to catch before you throw it.
-- Critical captures, as in the later games. The more species you have caught, the likelier they are. This is the only part that changes a rule: it makes catching a little easier, and you can turn it off.
+- Critical captures, as in the later games. The more species you have caught, the likelier they are. This is the only part that changes a rule: it makes catching easier, and you can turn it off.
 
 Download `adv_battle-<version>.zip` from the same Release.
 

@@ -4,7 +4,7 @@ A mod for gen1recomp. Based on the Pokemon Gen 1 Recompilation Project by BOIS C
 
 A new battle screen, SELECT to throw the last ball you used, that ball's chance to catch, the later games' critical captures, and a mark on each move that says how it fares against the foe. For Ruby, Sapphire, Emerald, FireRed and LeafGreen, with gen1recomp 0.4.20 or later.
 
-It works alone. CRITICAL CATCH is the only one of its options that changes a rule of the game: it makes catching a little easier. Its options are on the ADVANCE BATTLE page of OPTIONS and belong to the save. Each one works without the others.
+It works alone. CRITICAL CATCH is the only one of its options that changes a rule of the game: it makes catching easier. Its options are on the ADVANCE BATTLE page of OPTIONS and belong to the save. Each one works without the others.
 
 | Option | Values | Default |
 | --- | --- | --- |
@@ -47,7 +47,7 @@ With CRITICAL CATCH on, it counts that too.
 
 Any ball can make a critical capture, and one always catches. The ball flies with a golden trail, wiggles three times in the air and shakes only once on the ground.
 
-It is likelier the higher the game's own odds are and the more species you have caught: never with fewer than 18, and then more often from 18, 89, 178, 268 and 357. With an Ultra Ball at a Pokemon as hard to catch as a starter and with a fifth of its HP, it happens from 2% to 12% of the time.
+It is likelier the higher the game's own odds are and the more species you have caught: never with fewer than 18, and then more often from 18, 89, 178, 268 and 357. With an Ultra Ball at a Pokemon as hard to catch as a starter and with a fifth of its HP, it happens from 5% to 25% of the time.
 
 A Master Ball and the catching lessons never have one. The Safari Zone does.
 
