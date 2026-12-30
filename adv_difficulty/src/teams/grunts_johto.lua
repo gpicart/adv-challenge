@@ -23,10 +23,10 @@ more("rocket1", "MEOWTH", { "SCRATCH", "SHOCK_WAVE", "HYPNOSIS", "GROWL" })
 -- The well's.
 team("rocket2", {
   mon("VENONAT", { "TACKLE", "DISABLE", "SUPERSONIC", "SCREECH" }),
-  mon("GEODUDE", { "ROCK_TOMB", "TACKLE", "DEFENSE_CURL", "ROLLOUT" }),
-  mon("ZUBAT", { "AERIAL_ACE", "ASTONISH", "SUPERSONIC", "FAINT_ATTACK" }),
+  mon("SANDSHREW", { "SCRATCH", "SAND_ATTACK", "DEFENSE_CURL", "RAPID_SPIN" }),
+  mon("ZUBAT", { "ASTONISH", "QUICK_ATTACK", "SUPERSONIC", "GUST" }),
 })
-more("rocket2", "SANDSHREW", { "SCRATCH", "SAND_ATTACK", "DEFENSE_CURL", "RAPID_SPIN" })
+more("rocket2", "GEODUDE", { "TACKLE", "ROCK_TOMB", "DEFENSE_CURL", "ROLLOUT" })
 -- The last one before PROTON.
 team("rocket3", {
   mon("CUBONE", { "BONE_CLUB", "HEADBUTT", "ROCK_TOMB", "GROWL" }),
