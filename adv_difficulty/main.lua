@@ -11,7 +11,8 @@
 --     (src/BossBag.lua); the row of balls before the battle counts the team
 --     it brings (src/BallTray.lua); the other trainers', from the
 --     first badge, by src/OrdinaryStep.lua (evolutions, one more where a map
---     has little, moves, items, EVs).  TRAINER DEX on NATIONAL gives both
+--     has little, moves, items, EVs).  With Advance Items bosses have abilities
+--     of the later games (src/BossAbilities.lua).  TRAINER DEX on NATIONAL gives both
 --     Pokemon of every region (src/National.lua, src/Foreign.lua);
 --   * TRAINER AI: the game's own AI scripts raised per trainer
 --     (src/AiFlags.lua), and the port's script commands that read the
@@ -36,7 +37,7 @@
 -- `mod.find("adv_difficulty").exports.option(key)`.
 
 local MODULES = {
-  "BossStep", "Difficulty", "Side", "ModernItems", "BossItems", "BossBag", "BallTray",
+  "BossStep", "BossAbilities", "Difficulty", "Side", "ModernItems", "BossItems", "BossBag", "BallTray",
   "Teams", "NewMoves", "Known", "Upgrade",
   "Legal", "AiFlags", "TurnCount", "TurnChoice", "ScriptFixes", "Field", "Sides", "Switches", "Heals",
   "Screens", "Weather", "Spent", "SetUps", "NewMovesAi", "Finish", "DoubleChoice",
@@ -148,6 +149,18 @@ local function addZones(app)
   end
 end
 
+-- The abilities of the later games, from Advance Items: the ones a species can
+-- have and giving one to a trainer's row, by name.  Without it, or with a
+-- version that does not give them, `data` has neither.
+local function addLaterAbilities(app, data)
+  local items = app.mod.find("adv_items")
+  local abilities = items and items.exports and items.exports.abilities
+  if not (abilities and abilities.later and abilities.give) then return end
+  local G3 = require("src.mods.Gen3Compat")
+  function data.laterAbilities(species) return abilities.later(G3.speciesId(species)) end
+  function data.giveAbility(mon, name) return abilities.give(mon, G3.speciesId(mon.species), name) end
+end
+
 -- app.bosses(): the game's boss list (src/shared/Bosses.lua).
 -- app.gameData(): the game's data as the difficulty reads it, built once
 -- (nil off a Gen 3 boot).
@@ -161,6 +174,13 @@ local function addGameLookups(app)
       -- What the teams hold goes by the badges of every region, as the clerk of
       -- Advance Items; with FRESH START on, badges() has only those of one.
       function data.itemBadges() return app.regions:badgeCount() or data.badges() end
+      -- Any region's League, as for what the clerk sells.
+      function data.league()
+        local won = app.regions:anyLeague()
+        if won == nil then return data.gameClear() end
+        return won
+      end
+      addLaterAbilities(app, data)
     end
     return data
   end
@@ -241,6 +261,7 @@ local function exportTeams(exports, app)
   exports.Teams = m.Teams
   exports.grunts = m.grunts
   exports.BossItems = m.BossItems
+  exports.BossAbilities = m.BossAbilities
   exports.BossBag = m.BossBag
   exports.Legal = m.Legal
   exports.gameData = app.gameData

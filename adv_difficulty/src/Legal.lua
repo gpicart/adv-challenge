@@ -3,6 +3,7 @@
 -- species, or a species it evolved from, learns by level up to its level,
 -- by TM or HM, from the game's move tutors, or as an egg move of its
 -- line's first species.  Its ability must be one of the species' two, its
+-- `later` one of those Advance Items gives the species, when it is there, its
 -- nature a nature, its spread legal (src/Difficulty.lua).  A row's `early`
 -- is the one move it may know before its level, chosen by hand.
 --
@@ -16,6 +17,7 @@
 --   data.eggMoves(species)        { move, ... }
 --   data.moveExists(move), data.itemExists(item)
 --   data.abilities(species)       { name, name? }
+--   data.laterAbilities(species)  { [name] = true }; nil without Advance Items
 -- Species, moves, items and abilities are the engine's names ("SWAMPERT",
 -- "SURF", "LEFTOVERS", "TORRENT").
 local Difficulty = require((...):gsub("Legal$", "Difficulty"))
@@ -51,6 +53,16 @@ function Legal.how(species, level, move, data)
   return nil
 end
 
+-- The abilities of a written row that its species cannot have.
+local function wrongAbilities(row, data)
+  local out, own = {}, {}
+  for _, name in ipairs(row.ability and data.abilities(row.species) or {}) do own[name] = true end
+  if row.ability and not own[row.ability] then out[1] = row.ability end
+  local later = row.later and data.laterAbilities and data.laterAbilities(row.species)
+  if later and not later[row.later] then out[#out + 1] = row.later end
+  return out
+end
+
 -- What is wrong with a written row at a level: a list of strings, empty
 -- when it is legal.
 function Legal.problems(row, level, data)
@@ -75,12 +87,8 @@ function Legal.problems(row, level, data)
   if row.item ~= nil and not data.itemExists(row.item) then
     out[#out + 1] = "no item " .. tostring(row.item)
   end
-  if row.ability ~= nil then
-    local ok = false
-    for _, a in ipairs(data.abilities(species) or {}) do
-      if a == row.ability then ok = true end
-    end
-    if not ok then out[#out + 1] = ("%s cannot have %s"):format(species, tostring(row.ability)) end
+  for _, ability in ipairs(wrongAbilities(row, data)) do
+    out[#out + 1] = ("%s cannot have %s"):format(species, tostring(ability))
   end
   if row.nature ~= nil and not Difficulty.natureOf(row.nature) then
     out[#out + 1] = "no nature " .. tostring(row.nature)

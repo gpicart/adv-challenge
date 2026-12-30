@@ -40,6 +40,13 @@ local function addGame(data, eng)
     return store and eng.Flags.countBadges(store) or 0
   end
 
+  -- Has the player won the game's League?  The flag's number is each game's.
+  function data.gameClear()
+    local store = eng.Space.getStore()
+    local flag = eng.Flags.forVersion(eng.Profile.active().id).IDS.FLAG_SYS_GAME_CLEAR
+    return store ~= nil and eng.Flags.getFlag(store, nil, flag) == true
+  end
+
   function data.random32() return eng.Rng.Random32() end
 end
 
