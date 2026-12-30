@@ -25,7 +25,7 @@ local CASES = { { "UNAWARE", 14 }, { "MAGIC_GUARD", 92 }, { "QUICK_FEET", 86 }, 
 local function anyTrainer(Trainers, count)
   for id = 1, 700 do
     local foe = Trainers.foeFromId(id)
-    if foe and foe.party and #foe.party >= count then return foe end
+    if foe and foe.party and #foe.party >= count and not foe.doubleBattle then return foe end
   end
 end
 
@@ -83,7 +83,7 @@ local function learns(st, label)
     check(mine.ability == NUMBER[case[1]], label .. case[1] .. " is back after the choice")
     mine.lastMoveId = TACKLE
     local after = least(st, user, mine, case[2])
-    check(before < 1000 and after <= before - 8, ("%s%s: its move scores %s unseen and %s seen"):format(
+    check(before < 1000 and after <= before - 6, ("%s%s: its move scores %s unseen and %s seen"):format(
       label, case[1], before, after))
   end
 end

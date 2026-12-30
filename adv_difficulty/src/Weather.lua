@@ -23,10 +23,13 @@ Weather.TEAM = 2
 -- Type numbers (src/core/game3/battle/types.lua).
 local GROUND, ROCK, STEEL, FIRE, WATER, ICE = 4, 5, 8, 10, 11, 15
 local GAINS = {
-  SUN = { attack = FIRE, moves = { SOLARBEAM = true }, ability = "CHLOROPHYLL" },
-  RAIN = { attack = WATER, moves = { THUNDER = true }, ability = "SWIFT_SWIM" },
-  SAND = { types = { [GROUND] = true, [ROCK] = true, [STEEL] = true } },
-  HAIL = { types = { [ICE] = true } },
+  SUN = { attack = FIRE, moves = { SOLARBEAM = true },
+    abilities = { CHLOROPHYLL = true, SOLAR_POWER = true, HARVEST = true } },
+  RAIN = { attack = WATER, moves = { THUNDER = true },
+    abilities = { SWIFT_SWIM = true, DRY_SKIN = true, HYDRATION = true } },
+  SAND = { types = { [GROUND] = true, [ROCK] = true, [STEEL] = true },
+    abilities = { SAND_RUSH = true, SAND_FORCE = true } },
+  HAIL = { types = { [ICE] = true }, abilities = {} },
 }
 
 Weather.stats = { first = 0 }
@@ -37,15 +40,15 @@ local function hp(b) return tonumber(b and b.mon and b.mon.hp) or 0 end
 local function maxHp(b) return tonumber(b and b.mon and b.mon.maxHp) or 0 end
 
 -- Does this battler gain from the weather?  Sun and rain: an attack they
--- raise or make better, or the ability that doubles its Speed; sandstorm
--- and hail: a type they do not hurt.
+-- raise or make better; sandstorm and hail: a type they do not hurt.  In any,
+-- an ability that is good for it there.
 function Weather.gains(env, kind, b)
   local gain = GAINS[kind]
+  if gain.abilities[env.ability(b)] then return true end
   if gain.types then return gain.types[b.type1] or gain.types[b.type2] or false end
-  if env.ability(b) == gain.ability then return true end
   for _, num in ipairs(env.ownAttacks(b)) do
-    local name, kindOf = env.move(num)
-    if kindOf == gain.attack or gain.moves[name] then return true end
+    local name, kindOf, power = env.move(num)
+    if power ~= 0 and (kindOf == gain.attack or gain.moves[name]) then return true end
   end
   return false
 end
@@ -114,7 +117,7 @@ function Weather.env(Switches, Sides)
   end
   function env.move(num)
     local ok, row = pcall(eng.Moves.get, num)
-    return G3.moveName(num), ok and row and row.type
+    return G3.moveName(num), ok and row and row.type, ok and row and tonumber(row.power) or 0
   end
   function env.ability(b)
     local name = tonumber(b.ability) and Pokemon.abilityName(b.ability) or b.ability

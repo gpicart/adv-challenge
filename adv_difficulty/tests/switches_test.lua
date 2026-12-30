@@ -85,6 +85,23 @@ st = battle(mon("E", 90, 50, { 10 }), { mon("B2", 100, 60, { 12 }) }, player)
 st.player.ability = 23
 check(Switches.decide(env, st) == nil, "Shadow Tag: no switch")
 
+-- REST: hurt, with Regenerator, for one that takes the hit well.
+DAMAGE = { P = { stab5 = { E = 10, B1 = 30, B2 = 40 } },
+  E = { ["10"] = 30 }, B1 = { ["11"] = 30 }, B2 = { ["12"] = 30 } }
+env.adapter = function() return { abilityOf = function(_, b) return b.ability end } end
+local function rests(hp, ability, bench)
+  local hurt = mon("E", 100, 50, { 10 })
+  hurt.hp = hp
+  local fight = battle(hurt, { bench or mon("B1", 100, 60, { 11 }) }, player)
+  fight.enemy.ability = ability
+  local out = Switches.decide(env, fight)
+  return out and out.reason
+end
+check(rests(50, "REGENERATOR") == "rest" and rests(50, "KEEN_EYE") == nil, "Regenerator: leaves at half its HP")
+check(rests(51, "REGENERATOR") == nil and rests(20, "REGENERATOR") == nil, "not over it, nor about to fall")
+check(rests(50, "REGENERATOR", mon("B2", 100, 60, { 12 })) == nil, "nor for one that loses a third or more")
+env.adapter = nil
+
 -- NO TOUCH: the enemy does a tenth, the bench a half and takes little.
 DAMAGE = {
   P = { stab5 = { E = 20, B1 = 10 } },
