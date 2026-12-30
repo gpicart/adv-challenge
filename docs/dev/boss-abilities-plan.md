@@ -1,0 +1,163 @@
+# Later abilities for bosses, trainers and the AI: plan
+
+Advance Items has 62 abilities of the later games, the hidden ability of each
+species and the second one that some got later (its
+[abilities-plan.md](https://github.com/gpicart/adv-moves/blob/main/docs/dev/abilities-plan.md)).
+No trainer has any of them. On HARD and ULTRA the bosses get them, and the AI
+learns to use them and to play against the player's.
+
+Status: proposed. Merging this pull request is gpicart's OK to start coding.
+
+## What gpicart picked (2026-12-30)
+
+They come little by little, by the badges:
+
+| | HARD | ULTRA |
+| --- | --- | --- |
+| Up to 2 badges | none | none |
+| 3 to 5 badges | none | the boss's signature Pokemon |
+| 6 badges to the League | the signature | every Pokemon that gains by it |
+| After the first League | every Pokemon that gains by it | the same |
+
+- NORMAL does not change. The Ability Capsule goes on sale at 6 badges and the
+  Ability Patch after the first League, hence the steps.
+- With A Tale Across the Sea the badges are those of all regions, as for what
+  bosses hold, and a League is any region's: what the player can buy goes by
+  the same count.
+- The battles the difficulty leaves alone stay so: the rival's first, the
+  Battle Frontier and the others.
+
+## What was measured
+
+Bosses of Emerald and FireRed, single battles, with the later ability on some
+55 species that seemed to gain by it; same moves, same items, same AI. The
+player always uses its strongest attack.
+
+| | Battles a side | Boss wins today | With them |
+| --- | --- | --- | --- |
+| HARD, player at the boss's level | 340 | 72% | 74% |
+| ULTRA, the same | 255 | 87% | 89% |
+| HARD, player 25% higher | 255 | 18% | 20% |
+
+- The ability alone does close to nothing: two points are within the noise.
+  The set around it and the AI are the work, and the AI goes first.
+- FLANNERY with Drought was the clearest exception: 1.8 to 4.2 knock-outs a
+  battle on HARD, in only 4 battles a side. The weather that abilities bring
+  never ends in Gen 3. Drought and Drizzle are measured one boss at a time.
+- Not measured: double battles, Ruby, Sapphire, LeafGreen and Johto.
+
+## The rules
+
+- **Signature.** One Pokemon a boss, in the boss's table with its ability and,
+  when it needs them, its moves and item for it.
+- **Every Pokemon that gains by it.** One list by species, for all bosses and
+  both values of TRAINER DEX. On NATIONAL a boss without its signature uses the
+  last Pokemon of its team that is in the list.
+- A change that costs more than it gives is left out: Azumarill keeps Huge
+  Power. Intimidate for Moxie (Gyarados, Salamence) is compared in the
+  simulator first.
+- Moody is out: it is luck, not difficulty.
+- An ability must be one the species has in Advance Items. `src/Legal.lua`
+  checks it, and the sets stay legal with Advance Moves and without it.
+- Without Advance Items the boss has its written set and its Gen 3 ability, as
+  today.
+- A signature whose Pokemon LEVEL SCALING evolves has the ability its new
+  species has, if it is in the list; else its ordinary one.
+- Ordinary trainers: only ACE TRAINERS (COOLTRAINERS), one Pokemon a team at
+  most, on ULTRA from 6 badges and on HARD after the first League.
+
+### Signatures to start from
+
+Each region's table goes to gpicart, with moves and items, before it is coded.
+Those met before the sixth badge show theirs on ULTRA and in rematches.
+
+| Region | Boss | Pokemon | Ability |
+| --- | --- | --- | --- |
+| Kanto | ERIKA | Tangela | Regenerator |
+| Kanto | SABRINA | Alakazam | Magic Guard |
+| Kanto | BLAINE | Ninetales | Drought |
+| Kanto | GIOVANNI | Nidoking or Nidoqueen | Sheer Force |
+| Kanto | LANCE | Dragonite | Multiscale |
+| Hoenn | FLANNERY | Torkoal | Drought |
+| Hoenn | NORMAN | Kecleon | Protean |
+| Hoenn | WINONA | Xatu | Magic Bounce |
+| Hoenn | MATT, ARCHIE | Sharpedo | Speed Boost |
+| Hoenn | JUAN | Crawdaunt | Adaptability |
+| Hoenn | DRAKE | Salamence | Moxie |
+| Johto | JASMINE | Steelix | Sheer Force |
+| Johto | PRYCE | Cloyster | Skill Link |
+| Johto | CLAIR | Kingdra | Sniper |
+| Johto | KAREN | Murkrow | Prankster |
+| Johto | WILL | Xatu | Magic Bounce |
+| Johto | LANCE | Dragonite | Multiscale |
+
+The rest of the bosses get theirs in the same tables. One whose Pokemon have
+nothing to gain, as MORTY's Gengar line, has none.
+
+## The AI
+
+On IMPROVED and SHARP, in single and double battles.
+
+**Against the player's.** The AI knows an ability once the battle has shown it,
+the rule Advance Items has for the nine that stop a move
+(its `AiEyes.lua`). One that says nothing counts as shown after it has acted
+once. The damage the AI works out counts the player's Multiscale, Unaware and
+others from the first turn today: until shown, it will not.
+
+| Shown | The AI does not |
+| --- | --- |
+| Unaware | raise its stats against it |
+| Magic Guard | use Toxic, Leech Seed or a weather for its damage |
+| Quick Feet, Toxic Boost | give it the status that helps it |
+| Infiltrator | put up Reflect, Light Screen or a Substitute |
+| Justified | hit it with Dark, unless that knocks it out |
+
+**With its own.**
+
+| Ability | What the AI learns |
+| --- | --- |
+| Regenerator | to leave when hurt, if another takes the hit well |
+| Speed Boost | Protect on its first turn while it is the slower one |
+| Multiscale | to raise its stats at full HP |
+| Prankster | that its status move goes first |
+| Solar Power, Dry Skin, Hydration, Harvest, Sand Rush, Sand Force | that they gain from a weather (`src/Weather.lua` knows Chlorophyll and Swift Swim) |
+
+Each rule stays only if the simulator shows it does not lose battles.
+
+## The code
+
+- A trainer's Pokemon is built by the engine (`battle/init.lua`), which copies
+  only the fields it knows, so a mark on the trainer's row is lost. Advance
+  Items gets exports: the later abilities of a species, and giving one to a
+  row. It carries the mark from the row to the battle's Pokemon.
+- `adv_difficulty/src/BossAbilities.lua`: who gets one, by difficulty, badges
+  and League, after the team is written and before items, which look at the
+  ability (`BossItems`). `src/abilities/Worth.lua`: the list by species.
+- `src/ShownAbilities.lua` and `src/OwnAbilities.lua`: the two halves of the
+  AI, as wraps of the engine's layer step like `src/Spent.lua`.
+- Functions of 40 lines at most, one job each.
+
+## Pull requests
+
+1. The base: the exports in adv-moves; here who gets one, the check of
+   `Legal.lua` and the reports. No boss has one yet.
+2. The AI against the player's abilities.
+3. The AI with its own.
+4. Kanto's bosses, with their table approved first.
+5. Hoenn's, for Emerald, Ruby and Sapphire.
+6. Johto's, with A Tale Across the Sea.
+7. ACE TRAINERS, the last measures, README and changelog.
+
+2 and 3 can go at the same time after 1; 4, 5 and 6 at the same time after 3.
+The tables of 4 to 6 are made after #107, which changes bosses' final moves.
+
+## Tests
+
+- Unit: each step of the badges table, the League, no Advance Items, an
+  ability the species does not have, a Pokemon that evolves, each AI rule
+  before and after the ability is shown.
+- Drivers: `boss_report` prints the ability of every boss's Pokemon in the five
+  games, with Advance Items and without it; one real battle a region.
+- Simulator: bosses before and after each pull request, 400 battles a side
+  where a number decides, double battles too. With nobody using a later
+  ability, 2 and 3 change no result.
