@@ -1,5 +1,6 @@
--- BATTLE HUD, LAST BALL, CATCH CHANCE, CRITICAL CATCH and EFFECTIVENESS: the
--- rows src/shared/Settings.lua and src/shared/OptionsPage.lua read, and their page.
+-- BATTLE HUD, LAST BALL, CATCH CHANCE, CRITICAL CATCH, EFFECTIVENESS and IDLE
+-- ANIMS (only in Emerald: main.lua gives it a `shown`): the rows
+-- src/shared/Settings.lua and src/shared/OptionsPage.lua read, and their page.
 local OFF_ON = { { "off", "OFF" }, { "on", "ON" } }
 
 return {
@@ -9,6 +10,7 @@ return {
   { key = "critical", label = "CRITICAL CATCH", place = 4, values = OFF_ON, default = "on" },
   { key = "effectiveness", label = "EFFECTIVENESS", place = 5, default = "known",
     values = { { "off", "OFF" }, { "known", "KNOWN" }, { "always", "ALWAYS" } } },
+  { key = "idle", label = "IDLE ANIMS", place = 6, values = OFF_ON, default = "on" },
   page = {
     id = "group.adv_battle",
     label = "ADVANCE BATTLE",

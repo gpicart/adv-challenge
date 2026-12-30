@@ -33,6 +33,11 @@ local ENGINE = {
   Pokemon = "core.game3.pokemon", Profile = "core.game3.battle.profile", RomText = "core.game3.rom_text",
   Runtime = "core.game3.runtime", State = "core.game3.battle.state", Types = "core.game3.battle.types",
 }
+local IDLE = {
+  Adapter = "core.game3.battle.adapter", Anim = "core.game3.battle.anim", BattleUi = "core.game3.battle.ui",
+  MonAnim = "core.game3.mon_anim", MonAnimBattle = "core.game3.battle.mon_anim_battle",
+  State = "core.game3.battle.state",
+}
 -- The card of a new level has its own: without them the game's window stays.
 local LEVEL = {
   ExpSeq = "core.game3.battle.exp_seq", Pokemon = "core.game3.pokemon", Profile = "core.game3.profile",
@@ -106,6 +111,23 @@ local function installHud(src, engine, turn, option, find, marks)
   }):install()
 end
 
+-- IDLE ANIMS: the entrances again while the player chooses.  `row` is its row
+-- in OPTIONS, there only in the game that has those animations.
+local function installIdle(src, parts, option, row)
+  row.shown = function() return parts ~= nil and parts.MonAnim.enabled() end
+  if not parts then return nil end
+  local BoxFacts = require(src .. "BoxFacts")
+  parts.clock = love.timer.getTime
+  parts.isOn = function() return option("idle") == "on" end
+  parts.isVeiled = function(state, id) return BoxFacts.isVeiled(state, id, parts.Anim.present(id)) end
+  parts.statusOf = function(battler)
+    return parts.Adapter.normStatus(battler.status or battler.mon and battler.mon.status)
+  end
+  local idle = require(src .. "IdleAnims").new(parts)
+  idle:install()
+  return idle
+end
+
 return function(mod)
   local src = mod.path:gsub("[/\\]", ".") .. ".src."
   local Engine, Options = require(src .. "shared.Engine"), require(src .. "Options")
@@ -134,6 +156,7 @@ return function(mod)
   local marks = newMarks(mod, src, engine, Engine)
   installHud(src, engine, turn, mod.exports.option, mod.find, marks)
   turn:install()
+  mod.exports.idleAnims = installIdle(src, Engine.parts(IDLE), mod.exports.option, Settings.byKey.idle)
   local level = Engine.parts(LEVEL)
   if level then
     require(src .. "LevelCard").new(level, function() return mod.exports.option("hud") == "on" end):install()

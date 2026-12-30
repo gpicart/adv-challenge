@@ -34,8 +34,13 @@ end
 t.check(opened and opened.title == "ADVANCE BATTLE", "A opens ADVANCE BATTLE")
 local labels = {}
 for i, row in ipairs(opened and opened.rows or {}) do labels[i] = row.label .. " " .. row.value() end
-t.check(table.concat(labels, ",") == "BATTLE HUD ON,LAST BALL ON,CATCH CHANCE ON,CRITICAL CATCH ON,EFFECTIVENESS KNOWN",
-  table.concat(labels, ","))
+t.check(table.concat(labels, ",") == "BATTLE HUD ON,LAST BALL ON,CATCH CHANCE ON,CRITICAL CATCH ON,"
+  .. "EFFECTIVENESS KNOWN,IDLE ANIMS ON", table.concat(labels, ","))
 opened.rows[1].step(nil, 1)
 t.check(ours.get(store, "hud") == "off" and ours.get(store, "lastBall") == "on", "RIGHT turns off that one alone")
+
+ours.byKey.idle.shown = function() return false end
+local ids = {}
+for _, row in ipairs(OptionsPage.append({}, ours, store)) do ids[#ids + 1] = row.id end
+t.check(#ids == 5 and not table.concat(ids, ","):find("idle", 1, true), "no IDLE ANIMS where the game has none")
 t.finish()
