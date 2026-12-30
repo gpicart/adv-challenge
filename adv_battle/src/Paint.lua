@@ -94,11 +94,15 @@ function Paint.pill(label, color, x, y, w)
   return w
 end
 
--- The place of each ball in the engine's sheet, by its item.
-local SHEET = { 4, 3, 1, 0, 2, 5, 6, 7, 8, 9, 10, 11 }
+-- A ball's picture by its item, as the one that is thrown: the engine knows
+-- which, and other mods' balls too.
+function Paint.picture(item)
+  local id = require("src.core.game3.battle.ball_open").ballIdForItem(item)
+  return require("src.core.game3.battle.ui").ballQuad(id, 0)
+end
 
 function Paint.ball(item, x, y)
-  local image, quad = require("src.core.game3.battle.ui").ballQuad(SHEET[item] or 0, 0)
+  local image, quad = Paint.picture(item)
   if not image then return end
   love.graphics.setColor(1, 1, 1, 1)
   love.graphics.draw(image, quad, x, y)
