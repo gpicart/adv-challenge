@@ -48,7 +48,7 @@ local SHARED = { "Engine", "OptionsPage", "Bosses", "Evolution", "SpeciesData", 
 -- The bosses' written teams, one table for each (src/teams/).
 local TEAM_TABLES = { "emerald", "rs", "frlg", "johto", "rocket" }
 -- And the GRUNTS', into the table of their region.
-local GRUNT_TABLES = { "johto" }
+local GRUNT_TABLES = { "frlg", "johto" }
 
 -- The mod's own modules by name; `src` is the folder as `require` takes it.
 local function loadModules(src)
@@ -57,7 +57,11 @@ local function loadModules(src)
   m.Settings = require(src .. "shared.Settings").new(require(src .. "Options"))
   for _, name in ipairs(SHARED) do m[name] = require(src .. "shared." .. name) end
   for _, name in ipairs(TEAM_TABLES) do m.Teams.register(name, require(src .. "teams." .. name)) end
-  for _, name in ipairs(GRUNT_TABLES) do m.Teams.register(name, require(src .. "teams.grunts_" .. name)) end
+  m.grunts = {}
+  for _, name in ipairs(GRUNT_TABLES) do
+    m.grunts[name] = require(src .. "teams.grunts_" .. name)
+    m.Teams.register(name, m.grunts[name])
+  end
   m.Switches.Heals, m.Switches.Field, m.Switches.Sides = m.Heals, m.Field, m.Sides
   return m
 end
@@ -235,6 +239,7 @@ local function exportTeams(exports, app)
   exports.Difficulty = m.Difficulty
   exports.Side = m.Side
   exports.Teams = m.Teams
+  exports.grunts = m.grunts
   exports.BossItems = m.BossItems
   exports.BossBag = m.BossBag
   exports.Legal = m.Legal

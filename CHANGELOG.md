@@ -9,6 +9,7 @@
 - In Advance Battle, critical captures are twice as likely, from 18 species caught on. With 178 caught, a throw that had 45% to catch now has 51%. CATCH CHANCE counts it, as before.
 - In Advance Battle, in Emerald, the Pokemon do the animation of their entrance again every few seconds while you choose what to do, yours too, without the cry. Asleep or frozen they stay still. The new IDLE ANIMS option turns it off.
 - In Advance Battle, with BATTLE HUD on, the foe's box shows how many Pokemon a trainer has left during the whole battle, as a row of balls over it: red for one that can fight, yellow with a status, grey fainted. In double battles too; with two trainers, each one's are apart.
+- On HARD and ULTRA the GRUNTS of TEAM ROCKET in Kanto have teams of their own, in FireRed, LeafGreen and A Tale Across the Sea's Kanto: nearly all with a theme, and none with the same Pokemon twice. The ROCKET BROTHERS each have their element, the one who boasts of being adorable brings the cute ones, and a whole pack waits in the ROCKET WAREHOUSE. Three Pokemon for most on HARD and one more on ULTRA. NORMAL does not change.
 
 ## 1.2.0 (2026-12-28)
 

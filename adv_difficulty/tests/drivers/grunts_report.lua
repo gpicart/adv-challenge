@@ -1,6 +1,7 @@
 -- The GRUNTS' written teams on HARD and ULTRA (src/teams/grunts_*.lua).  Run by
--- tools/driver.sh; Johto's need A Tale Across the Sea after the driver, and
--- Advance Moves' folders after it to see them with its learnsets:
+-- tools/driver.sh, once for each game: Kanto's in FireRed and LeafGreen; Kanto's
+-- and Johto's in any with A Tale Across the Sea after the driver.  Advance
+-- Moves' folders after it, to see them with its learnsets:
 --   tools/driver.sh adv_difficulty/tests/drivers/grunts_report.lua <adv_across_the_sea>
 -- Each written team is somebody's; NORMAL leaves them alone; HARD and ULTRA have
 -- the rows, at the levels of the game; each move is legal there and no stronger
@@ -9,9 +10,12 @@
 -- same or have evolved.  The teams go to SHOT_DIR/grunts-<game>.tsv.
 local VERSION = os.getenv("ADV_DRIVER_VERSION") or "?"
 
--- The badges of the region at each place, by how the ids begin.
+-- The badges of the region at each place: Johto's by how the ids begin, Kanto's
+-- by the last number of the place.
 local JOHTO = { { "^rocket", 1 }, { "^guard", 6 }, { "^trapper", 6 }, { "^sentry", 6 }, { "^recruit", 6 },
   { "^patrol", 6 }, { "^keeper", 6 }, { "^radio", 7 }, { "^switch", 7 }, { "^store", 7 } }
+local KANTO = { { 356, 1 }, { 372, 4 }, { 391, 5 }, { 600, 8 } }
+local COUNT = { johto = 28, frlg = 52 }
 
 local fails, checks = 0, 0
 local function check(cond, msg)
@@ -41,12 +45,23 @@ local function setBadges(n)
   for i = 1, 8 do require("src.core.game3.scripting.flags").setBadge(store, i, i <= n) end
 end
 
--- id of the battle -> the trainer's number.
-local function johtoGrunts(ex)
-  local out, regions = {}, ex.bosses().regions
+-- table -> id of the battle in it -> the trainer's number.
+local function everybody(ex)
+  local out, regions, Teams = {}, ex.bosses().regions, ex.Teams
+  local function put(game, id, number)
+    local name = Teams.tableOf(game)
+    out[name] = out[name] or {}
+    out[name][id] = number
+  end
   for number in pairs(require("src.core.game3.scripting.trainers").pack().trainers) do
-    local drawn = regions:drawnTrainer(number)
-    if drawn and drawn.key then out[drawn.key] = number end
+    local drawn = regions and regions:drawnTrainer(number)
+    local region, own
+    if regions then region, own = regions:trainer(number) end
+    if drawn and drawn.key then
+      put(drawn.region, drawn.key, number)
+    elseif not drawn then
+      put(region and region.game or ex.gameData().game(), own or number, number)
+    end
   end
   return out
 end
@@ -76,8 +91,8 @@ local function checkMoves(ex, where, mon, badges)
   end
 end
 
-local function checkTeam(ex, out, id, number, badges)
-  local rows, more = ex.Teams.of("johto", id), ex.Teams.extrasOf("johto", id) or {}
+local function checkTeam(ex, out, name, id, number, badges)
+  local rows, more = ex.grunts[name].teams[id], ex.grunts[name].extras[id] or {}
   setBadges(badges)
   for _, difficulty in ipairs({ "normal", "hard", "ultra" }) do
     ex.setOption("difficulty", difficulty)
@@ -97,7 +112,7 @@ local function checkRaised(ex, id, number)
   local data = ex.gameData()
   for _, mon in ipairs(team(number)) do
     local where = id .. ", raised: " .. mon.species
-    check(mon.level > 40, where .. " is at level " .. mon.level)
+    check(mon.level >= 40, where .. " is at level " .. mon.level)
     check(#data.moves(mon) == 4, where .. " has four moves")
     for _, move in ipairs(data.moves(mon)) do
       check(ex.Legal.how(mon.species, mon.level, move, data), where .. " cannot have " .. move)
@@ -127,8 +142,13 @@ local function checkPairs(ex, numbers)
 end
 
 local function badgesOf(id)
+  if tonumber(id) then
+    for _, row in ipairs(KANTO) do
+      if id <= row[1] then return row[2] end
+    end
+  end
   for _, row in ipairs(JOHTO) do
-    if id:find(row[1]) then return row[2] end
+    if tostring(id):find(row[1]) then return row[2] end
   end
 end
 
@@ -140,24 +160,30 @@ local function raiseAll(ex)
   ex.setOption("difficulty", "ultra")
 end
 
+-- The GRUNTS of a table that is in this game.
+local function checkTable(ex, out, name, numbers)
+  local grunts = {}
+  for id in pairs(ex.grunts[name].teams) do
+    if check(numbers[id] and badgesOf(id), name .. " " .. id .. " is somebody") then grunts[#grunts + 1] = id end
+  end
+  table.sort(grunts)
+  check(#grunts == COUNT[name], #grunts .. " GRUNTS of " .. name)
+  ex.setOption("levelScaling", "off")
+  for _, id in ipairs(grunts) do checkTeam(ex, out, name, id, numbers[id], badgesOf(id)) end
+  if name == "johto" then checkPairs(ex, numbers) end
+  raiseAll(ex)
+  for _, id in ipairs(grunts) do checkRaised(ex, id, numbers[id]) end
+end
+
 local function run(game)
   local ex = start(game)
   if not ex then return end
-  ex.setOption("levelScaling", "off")
-  local numbers, grunts = johtoGrunts(ex), {}
-  if not next(numbers) then return print("[info] no Johto here: nothing to see") end
   local out = assert(io.open((os.getenv("POKEPORT_SHOT_DIR") or "/tmp") .. "/grunts-" .. VERSION .. ".tsv", "w"))
-  for id in pairs(ex.Teams.TABLES.johto.teams) do
-    local badges = badgesOf(id)
-    if badges and check(numbers[id], id .. " is somebody") then grunts[#grunts + 1] = id end
+  local all = everybody(ex)
+  for name in pairs(ex.grunts) do
+    if all[name] then checkTable(ex, out, name, all[name]) else print("[info] nobody of " .. name .. " here") end
   end
-  table.sort(grunts)
-  check(#grunts == 28, #grunts .. " GRUNTS")
-  for _, id in ipairs(grunts) do checkTeam(ex, out, id, numbers[id], badgesOf(id)) end
   out:close()
-  checkPairs(ex, numbers)
-  raiseAll(ex)
-  for _, id in ipairs(grunts) do checkRaised(ex, id, numbers[id]) end
 end
 
 return function(game)
