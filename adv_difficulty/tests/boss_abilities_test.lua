@@ -116,6 +116,21 @@ t.check(inTable("emerald") == "SHEER_FORCE DIG TACKLE", "its table's: " .. inTab
 t.check(inTable("rs") == "SHEER_FORCE TACKLE", "elsewhere the ability with its own moves: " .. inTable("rs"))
 BossAbilities.WORTH.NIDOKING = "SHEER_FORCE"
 
+-- What one table's bosses have instead.
+local function inJohto(species, row)
+  local e, mon = env("all"), { species = species, adv_row = row }
+  e.table = "johto"
+  BossAbilities.apply({ mon }, e)
+  return mon.adv_later
+end
+local worthIn = BossAbilities.WORTH_IN
+BossAbilities.WORTH_IN = { johto = { NIDOKING = false, ALAKAZAM = "SYNCHRONIZE", TORCHIC = "SPEED_BOOST" } }
+t.check(inJohto("NIDOKING") == nil, "none there")
+t.check(inJohto("ALAKAZAM") == nil and inJohto("TORCHIC") == "SPEED_BOOST", "its own, before the list's")
+t.check(inJohto("DRAGONITE") == "MULTISCALE", "the list's when it has nothing to say")
+t.check(inJohto("DRAGONITE", { later = false }) == nil, "none for the row that says so")
+BossAbilities.WORTH_IN = worthIn
+
 -- In the step of a boss: before what it holds, by the badges of all regions.
 local function stepData(badges, league, installed)
   local base = { hp = 60, atk = 60, def = 60, spe = 60, spa = 60, spd = 60 }
@@ -137,7 +152,7 @@ local function stepData(badges, league, installed)
   return data
 end
 local tables = BossAbilities.TABLES
-t.check(tables.frlg and tables.emerald and tables.rs and not tables.johto, "Kanto's and Hoenn's bosses, for now")
+t.check(tables.frlg and tables.emerald and tables.rs and tables.johto and not tables.rocket, "whose bosses have them")
 BossAbilities.TABLES = { emerald = true }
 local function boss(difficulty, badges, league, installed)
   local party = { { species = "ALAKAZAM", level = 50, moves = { "TACKLE" }, personality = 0 },
@@ -156,13 +171,16 @@ t.check(boss("ultra", 8, true, true) == "- -", "nor in a table that is not appro
 BossAbilities.TABLES = tables
 
 -- Who each boss is known by.
-for _, name in ipairs({ "frlg", "emerald", "rs" }) do
+for _, name in ipairs({ "frlg", "emerald", "rs", "johto" }) do
   Teams.register(name, require("adv_difficulty.src.teams." .. name))
 end
 t.check(Teams.signatureOf("leafgreen", 413) == "DRAGONITE" and Teams.signatureOf("firered", 414) == nil
   and Teams.signatureOf("emerald", 413) == nil, "Kanto's")
 t.check(Teams.signatureOf("emerald", 272) == "KINGDRA" and Teams.signatureOf("ruby", 272) == nil
   and Teams.signatureOf("sapphire", 34) == "SHARPEDO", "Hoenn's, JUAN's in Emerald and WALLACE's in Ruby")
+
+t.check(Teams.signatureOf("johto", "SILVER 26") == "KADABRA" and Teams.signatureOf("johto", "CLAIR") == nil
+  and Teams.signatureOf("johto", "RED") == "ESPEON", "Johto's, by name")
 
 -- Legality.
 local function problems(later, installed)

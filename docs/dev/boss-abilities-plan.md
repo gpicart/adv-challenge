@@ -6,9 +6,8 @@ species and the second one that some got later (its
 No trainer has any of them. On HARD and ULTRA the bosses get them, and the AI
 learns to use them and to play against the player's.
 
-Status: the base, the AI and the bosses of Kanto and Hoenn are in. Johto and ACE
-TRAINERS are not: `BossAbilities.TABLES` keeps the list away from bosses whose table is
-not approved.
+Status: the base, the AI and the bosses of Kanto, Hoenn and Johto are in. ACE TRAINERS
+are not. `BossAbilities.TABLES` has the tables of bosses that are approved.
 
 ## What gpicart picked (2026-12-30)
 
@@ -46,14 +45,14 @@ player always uses its strongest attack.
 - FLANNERY with Drought was the clearest exception: 1.8 to 4.2 knock-outs a
   battle on HARD, in only 4 battles a side. The weather that abilities bring
   never ends in Gen 3. Drought and Drizzle are measured one boss at a time.
-- Not measured: double battles, Ruby, Sapphire, LeafGreen and Johto.
+- Not measured then: double battles, Ruby, Sapphire, LeafGreen and Johto.
 
 ## The rules
 
 - **Signature.** One Pokemon a boss, in the boss's table with its ability and,
   when it needs them, its moves and item for it.
 - **Every Pokemon that gains by it.** One list by species, for all bosses and
-  both values of TRAINER DEX. On NATIONAL a boss without its signature uses the
+  both values of TRAINER DEX, with a short one of what Johto's have instead. On NATIONAL a boss without its signature uses the
   last Pokemon of its team that is in the list.
 - A change that costs more than it gives is left out: Azumarill keeps Huge
   Power. Intimidate for Moxie (Gyarados, Salamence) is compared in the
@@ -67,23 +66,6 @@ player always uses its strongest attack.
   species has, if it is in the list; else its ordinary one.
 - Ordinary trainers: only ACE TRAINERS (COOLTRAINERS), one Pokemon a team at
   most, on ULTRA from 6 badges and on HARD after the first League.
-
-### Signatures to start from
-
-Each region's table goes to gpicart, with moves and items, before it is coded.
-Those met before the sixth badge show theirs on ULTRA and in rematches.
-
-| Region | Boss | Pokemon | Ability |
-| --- | --- | --- | --- |
-| Johto | JASMINE | Steelix | Sheer Force |
-| Johto | PRYCE | Cloyster | Skill Link |
-| Johto | CLAIR | Kingdra | Sniper |
-| Johto | KAREN | Murkrow | Prankster |
-| Johto | WILL | Xatu | Magic Bounce |
-| Johto | LANCE | Dragonite | Multiscale |
-
-The rest of the bosses get theirs in the same tables. One whose Pokemon have
-nothing to gain, as MORTY's Gengar line, has none.
 
 ### Kanto, approved (2026-12-30)
 
@@ -184,6 +166,46 @@ them. The player's level is set for each boss on HARD and 5 higher on ULTRA:
   battles), Super Luck Absol, Sheer Force Tauros, Technician Hitmontop, Speed Boost
   Carvanha.
 
+### Johto, approved (2026-12-31)
+
+With A Tale Across the Sea. In `src/teams/johto.lua`, by the trainer's name, and what is
+not as in the common list in `src/abilities/WorthJohto.lua`.
+
+| Boss | Signature | Others that gain |
+| --- | --- | --- |
+| SILVER, level 26 to 48 | Kadabra, Magic Guard | Golbat, Infiltrator |
+| PETREL, level 34 | Raticate, Hustle | Golbat, Infiltrator |
+| PRYCE | Cloyster, Skill Link | |
+| PROTON, level 40 | Raticate, Hustle | Muk, Poison Touch; Golbat, Infiltrator |
+| PETREL, level 39 | Persian, Technician | |
+| WILL | Xatu, Magic Bounce | Alakazam, Magic Guard; Slowbro, Regenerator; Espeon, Magic Bounce |
+| KOGA | Venomoth, Tinted Lens | Muk, Poison Touch; Crobat, Infiltrator |
+| BRUNO | Heracross, Moxie | Hitmonchan, Iron Fist |
+| LANCE | the last Dragonite, Multiscale | the other Dragonite; Kingdra, Sniper; Charizard, Solar Power |
+| SILVER, level 58 and 62 | Alakazam, Magic Guard | Golbat or Crobat, Infiltrator |
+| RED and LEAF | Espeon, Magic Bounce | Charizard, Solar Power |
+
+Boss wins, each boss against itself with the same seeds, before and with all of them,
+in single battles (none of these is a double one). The player's level is the same on
+both difficulties:
+
+| | Battles a side | Before | With them |
+| --- | --- | --- | --- |
+| HARD, 15 bosses | 480 | 58% | 67% |
+| ULTRA, the same | 480 | 64% | 71% |
+
+- With the final code, 16 bosses, 256 a side: HARD +9 points, ULTRA +8.
+- WILL, PROTON, PETREL, LANCE and PRYCE are the ones that win more. SILVER, BRUNO,
+  KOGA, RED and LEAF stay within the noise.
+- CLAIR has none: Sniper costs her Kingdra the Swift Swim it uses with Rain Dance (54%
+  to 29%, 24 battles a side). Neither has PETREL's Nidoking (29% to 0%).
+- Heracross keeps its Swords Dance: BRUNO wins 87% with it and 58% with the Choice Band
+  of the other regions.
+- Left out, measured: Sheer Force Steelix, Technician Scizor and Hitmontop, Reckless
+  Hitmonlee, Super Luck and Prankster Murkrow, Tinted Lens Noctowl, Sniper Octillery,
+  Analytic Magneton, and Life Orb for SILVER's Kadabra.
+- NATIONAL was not measured.
+
 ## The AI
 
 On IMPROVED and SHARP, in single and double battles.
@@ -281,7 +303,8 @@ The tables of 4 to 6 are made after #107, which changes bosses' final moves.
   ability the species does not have, a Pokemon that evolves, each AI rule
   before and after the ability is shown.
 - Drivers: `boss_report` prints the ability of every boss's Pokemon in the five
-  games, with Advance Items and without it; one real battle a region.
+  games, with Advance Items and without it; one real battle a region. For Johto,
+  `boss_abilities_johto`, run from A Tale Across the Sea.
 - Simulator: bosses before and after each pull request, 400 battles a side
   where a number decides, double battles too. With nobody using a later
   ability, 2 and 3 change no result.

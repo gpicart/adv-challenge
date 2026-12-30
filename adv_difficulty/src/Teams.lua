@@ -8,7 +8,8 @@
 --     ability = "TORRENT", nature = "RELAXED", evs = { hp = 252, ... } }
 --
 -- `later = "SHEER_FORCE"` in the row of a boss's signature Pokemon: the ability
--- of the later games it has with Advance Items (src/BossAbilities.lua).
+-- of the later games it has with Advance Items (src/BossAbilities.lua); `later =
+-- false`: none, though its species gains by one elsewhere.
 --
 -- Only `species` is needed.  Without `moves` the Pokemon has the ROM's
 -- level moves; without `item` none; without `ability` the slot its
