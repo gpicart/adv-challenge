@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- With Advance Battle, the background no longer leaves a dark bar at each side of the screen when a move shakes it: Earthquake, Magnitude, Fissure, Eruption and others. It was an error of gen1recomp; the original games draw the whole width.
 - With A Tale Across the Sea, JESSIE and JAMES bring as many POKéMON each on HARD too. In ROCKET HIDEOUT, POKéMON TOWER and MT. CHIMNEY JAMES had two against her three.
 - Advance Scaling tells the DexNav of the next Advance Dex which wild Pokemon WILD SCALING evolves and to what level, so it shows the ones you will fight, and lets it call one that has not evolved.
 - With Advance Day, sleeping to the next day lets you rematch the gym leaders again, as a day gone by does.

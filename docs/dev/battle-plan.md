@@ -167,3 +167,7 @@ gpicart asked for the Pokemon to repeat the animation of their entrance every fe
 - When the menu closes, whatever is still moving goes back to its place at once: the moves' animations use the same offsets.
 - Only Emerald has these animations; in the other games the row is not shown.
 - `IdleAnims.lua`, after `Ui.handleInput`, starts the engine's own `MonAnimBattle`.
+
+## The background in a quake (added 2026-12-30)
+
+gpicart found Earthquake's animation ugly. The games' battle background is 512 pixels wide (two screens) and goes round; gen1recomp (0.4.20 to 0.4.25) moves only the 240 it shows at rest, so a bar up to 13 pixels wide flashed at each side while the ground shook. `WideTerrain.lua` wraps `BattleBg.draw`: while the background is out of its place it draws both screens, with the second one that the engine already takes from the ROM for the page of a newly caught Pokemon. There is no option: it is how the games look.

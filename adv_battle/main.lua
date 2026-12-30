@@ -38,6 +38,9 @@ local IDLE = {
   MonAnim = "core.game3.mon_anim", MonAnimBattle = "core.game3.battle.mon_anim_battle",
   State = "core.game3.battle.state",
 }
+local TERRAIN = {
+  Anim = "core.game3.battle.anim", BattleBg = "core.game3.battle.bg", Chrome = "ui.game3.battle_chrome",
+}
 -- The card of a new level has its own: without them the game's window stays.
 local LEVEL = {
   ExpSeq = "core.game3.battle.exp_seq", Pokemon = "core.game3.pokemon", Profile = "core.game3.profile",
@@ -157,6 +160,8 @@ return function(mod)
   installHud(src, engine, turn, mod.exports.option, mod.find, marks)
   turn:install()
   mod.exports.idleAnims = installIdle(src, Engine.parts(IDLE), mod.exports.option, Settings.byKey.idle)
+  local terrain = Engine.parts(TERRAIN)
+  if terrain then require(src .. "WideTerrain").new(terrain):install() end
   local level = Engine.parts(LEVEL)
   if level then
     require(src .. "LevelCard").new(level, function() return mod.exports.option("hud") == "on" end):install()
