@@ -31,6 +31,12 @@ function Field.stopped(env, adapter, defender, num, moveType)
   return not (flags and flags.super)
 end
 
+-- Telepathy: the attacks of its own partner do not reach it.
+function Field.outOfTheWay(adapter, attacker, defender)
+  return attacker ~= defender and attacker.side ~= nil and attacker.side == defender.side
+    and adapter:abilityOf(defender) == "TELEPATHY"
+end
+
 -- The move target that reaches both Pokemon of the other side.
 local BOTH = 8
 

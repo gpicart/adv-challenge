@@ -34,6 +34,9 @@
 --   AUDIT_DIFFICULTY  normal (default), hard or ultra; the last two play SHARP
 --   AUDIT_BADGES  how many badges the player has (default 0)
 --   AUDIT_LIMIT   at most this many trainers (a quick try)
+--   AUDIT_TEAM    the player's Pokemon in place of the stock ones, a comma
+--                 list; "RHYDON:LIGHTNING_ROD" is one with that ability, which
+--                 may be of the later games with Advance Items
 --   DRIVER_SEED   the battles' random stream (default 1)
 local VERSION = os.getenv("ADV_DRIVER_VERSION") or "emerald"
 
@@ -128,6 +131,7 @@ local function readConfig()
     doubles = os.getenv("AUDIT_DOUBLES") == "1",
     difficulty = os.getenv("AUDIT_DIFFICULTY") or "normal",
     badges = tonumber(os.getenv("AUDIT_BADGES") or "") or 0,
+    team = os.getenv("AUDIT_TEAM"),
     out = os.getenv("AUDIT_OUT") or "/tmp/ai_report.tsv",
   }
 end
@@ -261,15 +265,35 @@ end
 
 -- ------------------------------------------------------------ the teams
 
+-- The names of the player's Pokemon at a level, "SPECIES" or "SPECIES:ABILITY".
+local function teamNames(run, level)
+  local out = {}
+  for name in (run.config.team or ""):gmatch("[^,%s]+") do out[#out + 1] = name end
+  if #out > 0 then return out end
+  for _, tier in ipairs(TIERS) do if level <= tier[1] then return tier[2] end end
+end
+
+-- Gives a Pokemon of the player's one of its species' abilities, by name.
+local function giveAbility(run, mon, species, name)
+  if run.abilities and run.abilities.give(mon, species, name) then return end
+  for _, number in ipairs(run.eng.Pokemon.abilities(species)) do
+    if require("src.core.game3.battle.adapter").ABILITY_BY_ID[number] == name then
+      mon.ability, mon.abilityId = number, number
+      return
+    end
+  end
+  error(name .. " is no ability of number " .. species)
+end
+
 local function playerTeam(run, level)
   local eng, session = run.eng, run.session
   session.party = {}
-  local species
-  for _, tier in ipairs(TIERS) do if level <= tier[1] then species = tier[2] break end end
-  for _, name in ipairs(species) do
+  for i, entry in ipairs(teamNames(run, level)) do
+    local name, ability = entry:match("^([^:]+):?(.*)$")
     local sp = eng.Pokemon.speciesFromName(name)
     assert(sp, "no species " .. name)
     eng.Party.giveMon(session, sp, level)
+    if ability ~= "" then giveAbility(run, session.party[i], sp, ability) end
   end
   return (eng.PartyView.fromSession(session.party, nil))
 end
@@ -503,6 +527,8 @@ local function sayStats(challenge, level)
     say("stats heals %s: kept to finish %d, kept as wasted %d", level, hs.finish or 0, hs.wasted or 0)
   end
   if sc then say("stats screens %s: moves set to 0 %d", level, sc.zeroed or 0) end
+  local fa = stats("foeAbilityStats")
+  if fa then say("stats abilities %s: hidden %d, lowered %d, drawn %d", level, fa.hidden, fa.lowered, fa.drawn) end
   local db = stats("doubleStats")
   if db then
     say("stats doubles %s: chosen %d, other than the game's %d, to finish %d", level,
@@ -563,6 +589,7 @@ local function newRun(game)
   return {
     doubles = doubles, columns = doubles and doubles.COLUMNS or COLUMNS,
     eng = eng, R = newReader(eng), config = config, session = session,
+    abilities = game.mods.exports.adv_items and game.mods.exports.adv_items.abilities,
     challenge = dofile(os.getenv("ADV_MODS_ROOT") .. "/shared/tests/pack.lua")(game),
     trainers = tonumber(eng.Trainers.pack().trainerCount) or 0,
     counts = { battles = 0, stalled = 0, errors = 0, skipped = 0, empty = 0 },

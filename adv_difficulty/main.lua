@@ -19,9 +19,10 @@
 --     battle wrong fixed so the scripts' own rules fire (src/TurnCount.lua,
 --     src/ScriptFixes.lua), and the foe's choice made before the player's
 --     item works, not after (src/TurnChoice.lua); on IMPROVED and SHARP, no
---     move that would do nothing now (src/Spent.lua), no set-up that is not
---     worth its turn (src/SetUps.lua), the knock-out first
---     (src/Finish.lua), and adv_moves' new moves judged
+--     move that would do nothing now (src/Spent.lua), nor one that the
+--     ability in front makes bad, once seen (src/FoeAbilities.lua), no
+--     set-up that is not worth its turn (src/SetUps.lua), the knock-out
+--     first (src/Finish.lua), and adv_moves' new moves judged
 --     (src/NewMovesAi.lua), in double battles for each of the player's two
 --     (src/DoubleChoice.lua) and the player's ally too, on SHARP as a team
 --     (src/Teamwork.lua); a move at several that an ability absorbs no
@@ -40,7 +41,7 @@ local MODULES = {
   "BossStep", "BossAbilities", "Difficulty", "Side", "ModernItems", "BossItems", "BossBag", "BallTray",
   "Teams", "NewMoves", "Known", "Upgrade",
   "Legal", "AiFlags", "TurnCount", "TurnChoice", "ScriptFixes", "Field", "Sides", "Switches", "Heals",
-  "Screens", "Weather", "Spent", "SetUps", "NewMovesAi", "Finish", "DoubleChoice",
+  "Screens", "Weather", "Spent", "FoeAbilities", "SetUps", "NewMovesAi", "Finish", "DoubleChoice",
   "Teamwork", "SpreadAbsorb", "Categories",
   "Sets", "Extras", "OrdinaryItems", "GruntStep", "OrdinaryStep", "Zones", "National", "Foreign", "Late",
 }
@@ -80,6 +81,31 @@ local function newApp(mod)
   return app
 end
 
+-- The rules over the scripts' scores, in the order they are asked, and the
+-- choice in a double battle.  `plays.raised(st)`: does the battle play
+-- IMPROVED or SHARP?  `plays.sharp(st)`: SHARP?
+local function installRules(app, ModBattle, Ai, Engine, plays)
+  local mod, m = app.mod, app.m
+  m.Spent.install(ModBattle, plays.raised, m.Spent.env(m.Switches.note, m.Switches.shownMoves, m.Sides))
+  local categories = m.Categories.new(m.SplitMod.new(mod.find))
+  m.Screens.install(ModBattle, plays.sharp,
+    m.Screens.env(categories.of, categories.splitOn, m.Switches.threatMoves))
+  local weatherEnv = m.Weather.env(m.Switches, m.Sides)
+  local abilitiesEnv = m.FoeAbilities.env(weatherEnv, m.SetUps.RISES, m.Switches)
+  m.FoeAbilities.install(ModBattle, plays.raised, abilitiesEnv)
+  m.SetUps.install(ModBattle, plays.raised, weatherEnv)
+  m.Weather.install(ModBattle, plays.sharp, weatherEnv)
+  local newMovesEnv = m.NewMovesAi.env(weatherEnv)
+  m.NewMovesAi.install(ModBattle, plays.raised, newMovesEnv)
+  local finishEnv = m.Finish.env(newMovesEnv, m.NewMovesAi)
+  m.Finish.install(ModBattle, plays.raised, finishEnv) -- the last word
+  if not Ai then return end
+  local team = m.DoubleChoice.teams(m.Teamwork, m.Teamwork.env(m.Finish, finishEnv), plays.sharp,
+    m.DoubleChoice.playerChose)
+  m.DoubleChoice.install(Ai, plays.raised, m.DoubleChoice.env(Ai, ModBattle, weatherEnv, team, m.Sides))
+  if Engine then m.FoeAbilities.hide(Ai, Engine, plays.raised, abilitiesEnv) end -- around all of them
+end
+
 -- TRAINER AI: the scripts' flags and fixes at every level, the moves that
 -- would do nothing and the knock-out on IMPROVED and SHARP, SHARP's switches,
 -- heals, screens and weather.
@@ -106,22 +132,7 @@ local function installAi(app)
   m.SpreadAbsorb.install(Engine)
   if Engine and Ai then m.Switches.install(mod.hooks, Engine, Ai, sharpFor) end
   local ModBattle = engine("core.game3.battle.mod_registries")
-  if ModBattle then
-    m.Spent.install(ModBattle, raisedFor, m.Spent.env(m.Switches.note, m.Switches.shownMoves, m.Sides))
-    local categories = m.Categories.new(m.SplitMod.new(mod.find))
-    m.Screens.install(ModBattle, sharpFor,
-      m.Screens.env(categories.of, categories.splitOn, m.Switches.threatMoves))
-    local weatherEnv = m.Weather.env(m.Switches, m.Sides)
-    m.SetUps.install(ModBattle, raisedFor, weatherEnv)
-    m.Weather.install(ModBattle, sharpFor, weatherEnv)
-    local newMovesEnv = m.NewMovesAi.env(weatherEnv)
-    m.NewMovesAi.install(ModBattle, raisedFor, newMovesEnv)
-    local finishEnv = m.Finish.env(newMovesEnv, m.NewMovesAi)
-    m.Finish.install(ModBattle, raisedFor, finishEnv) -- the last word
-    local team = m.DoubleChoice.teams(m.Teamwork, m.Teamwork.env(m.Finish, finishEnv), sharpFor,
-      m.DoubleChoice.playerChose)
-    if Ai then m.DoubleChoice.install(Ai, raisedFor, m.DoubleChoice.env(Ai, ModBattle, weatherEnv, team, m.Sides)) end
-  end
+  if ModBattle then installRules(app, ModBattle, Ai, Engine, { raised = raisedFor, sharp = sharpFor }) end
 end
 
 -- app.zones(region): where the trainers of a region (a row of
@@ -287,6 +298,7 @@ local function exportAi(exports, app)
   exports.healStats = function() return Heals.stats end
   exports.screenStats = function() return Screens.stats end
   exports.spentStats = function() return app.m.Spent.stats end
+  exports.foeAbilityStats = function() return app.m.FoeAbilities.stats end
   exports.setUpStats = function() return app.m.SetUps.stats end
   exports.newMovesStats = function() return app.m.NewMovesAi.stats end
   exports.finishStats = function() return app.m.Finish.stats end
@@ -300,16 +312,8 @@ local function exportAi(exports, app)
     return out
   end
   exports.resetAiStats = function()
-    app.m.DoubleChoice.resetStats()
-    app.m.Teamwork.resetStats()
-    Switches.resetStats()
-    Heals.resetStats()
-    Screens.resetStats()
-    Weather.resetStats()
-    app.m.Spent.resetStats()
-    app.m.SetUps.resetStats()
-    app.m.Finish.resetStats()
-    app.m.NewMovesAi.resetStats()
+    for _, name in ipairs({ "DoubleChoice", "Teamwork", "Switches", "Heals", "Screens", "Weather", "Spent",
+      "FoeAbilities", "SetUps", "Finish", "NewMovesAi" }) do app.m[name].resetStats() end
   end
 end
 

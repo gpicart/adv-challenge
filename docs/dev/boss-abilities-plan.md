@@ -112,6 +112,19 @@ others from the first turn today: until shown, it will not.
 | Infiltrator | put up Reflect, Light Screen or a Substitute |
 | Justified | hit it with Dark, unless that knocks it out |
 
+In the code (`src/FoeAbilities.lua`) the whole choice, the scripts and the
+damage too, is made with the unseen ability as the ordinary one. In a double
+battle each target is judged apart. Two more rules came out of looking at
+double battles: an Electric move is not aimed past a Lightning Rod that takes
+nothing from it, and the moves of its partner do not hurt one with Telepathy.
+A Lightning Rod that is hurt by the move is left as it was: not attacking lost
+battles (2.95 to 2.80 knock-outs a battle, 231 battles a side).
+
+Measured on HARD, before and after, with a player's team of these abilities:
+double battles in Emerald 3.16 to 3.17 knock-outs a battle (231 a side), single
+ones 2.29 to 2.31 (150 a side). Against a Rhydon with Lightning Rod, 3.01 to
+3.09 (154 a side).
+
 **With its own.**
 
 | Ability | What the AI learns |
@@ -133,7 +146,7 @@ Each rule stays only if the simulator shows it does not lose battles.
 - `adv_difficulty/src/BossAbilities.lua`: who gets one, by difficulty, badges
   and League, after the team is written and before items, which look at the
   ability (`BossItems`). `src/abilities/Worth.lua`: the list by species.
-- `src/ShownAbilities.lua` and `src/OwnAbilities.lua`: the two halves of the
+- `src/FoeAbilities.lua` and `src/OwnAbilities.lua`: the two halves of the
   AI, as wraps of the engine's layer step like `src/Spent.lua`.
 - Functions of 40 lines at most, one job each.
 

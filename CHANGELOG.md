@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- On IMPROVED, SHARP, HARD and ULTRA, trainers play around the abilities that Advance Items gives your Pokemon, in single and double battles. They do not know them from the start: only once your Pokemon has used a move, or its ability has stopped one. From then on they do not raise their stats against Unaware, poison Magic Guard, help Quick Feet or Toxic Boost with a status, put up screens against Infiltrator, or feed Justified with a Dark move that does not knock it out. Until then a Multiscale can surprise them.
+- In double battles they no longer aim Electric moves at one of your Pokemon when the other is a Ground type with Lightning Rod, which drew them all and took nothing.
 - With Advance Moves, on HARD and ULTRA, a boss's Pokemon no longer gets a new move when it can have an older one that is clearly better. With A Tale Across the Sea, KAREN's Gengar has Shadow Ball and no longer Hex, and so do AGATHA's and SILVER's last ones. Some of the other bosses' Pokemon have Sludge Bomb in place of Venoshock, or Earthquake in place of Bulldoze, when your badges allow it.
 - With Advance Battle, the background no longer leaves a dark bar at each side of the screen when a move shakes it: Earthquake, Magnitude, Fissure, Eruption and others. It was an error of gen1recomp; the original games draw the whole width.
 - With A Tale Across the Sea, JESSIE and JAMES bring as many POKéMON each on HARD too. In ROCKET HIDEOUT, POKéMON TOWER and MT. CHIMNEY JAMES had two against her three.
