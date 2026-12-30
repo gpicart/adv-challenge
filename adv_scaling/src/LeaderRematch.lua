@@ -20,6 +20,7 @@ local Written = require((...):gsub("LeaderRematch$", "teams.leaders"))
 local LeaderRematch = {}
 
 LeaderRematch.PREFIX = "rematch.day."
+LeaderRematch.now = os.time
 
 -- The leader's written team in the game (an id of src/shared/GameTable.lua) and
 -- its levels, or nil.
@@ -44,7 +45,18 @@ function LeaderRematch.team(game, id, teams, beaten)
   return last
 end
 
-function LeaderRematch.today() return os.date("%Y-%m-%d") end
+-- The date a leader's "once a day" goes by: the day and night mod's
+-- (gpicart/adv-day), which counts the nights slept to the next day, or the
+-- computer's.  `find`: mod.find.
+function LeaderRematch.follow(find)
+  LeaderRematch.now = function()
+    local day = find("adv_day")
+    local now = day and day.exports and day.exports.now
+    return now and now() or os.time()
+  end
+end
+
+function LeaderRematch.today() return os.date("%Y-%m-%d", LeaderRematch.now()) end
 
 -- Did the leader lose to the player today?
 function LeaderRematch.done(store, id)
