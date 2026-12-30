@@ -21,7 +21,7 @@ BossAbilities.SIGNATURE, BossAbilities.ALL = "signature", "all"
 BossAbilities.WORTH = require((...):gsub("BossAbilities$", "abilities.Worth"))
 -- The tables of bosses (src/Teams.lua) whose signatures gpicart has approved:
 -- the others' bosses have none yet.
-BossAbilities.TABLES = { frlg = true }
+BossAbilities.TABLES = { frlg = true, emerald = true, rs = true }
 
 -- From how many badges, by difficulty.
 local FROM = { hard = { signature = 6 }, ultra = { signature = 3, all = 6 } }
@@ -69,7 +69,7 @@ end
 -- The moves and the item the list has for the ability.
 local function equip(mon, name, env)
   local ability, row = listed(mon.species)
-  if not row or ability ~= name then return end
+  if not row or ability ~= name or row.only and row.only ~= env.table then return end
   if row.moves then mon.moves, mon.moveIds = movesFor(mon, row.moves, env), nil end
   if row.item and env.itemExists(row.item) then mon.heldItem, mon.heldItemId = row.item, nil end
 end
@@ -106,6 +106,7 @@ end
 --   env.laterAbilities(species)   { [name] = true } of those it can have
 --   env.giveAbility(mon, name)    puts it on the row; false when it cannot
 --   env.reach                     BossAbilities.reach's answer
+--   env.table                     the name of the table of teams it is in
 --   env.signature                 the species its table names, if it does
 --   env.isOrWas(species, now)     is `now` that species or an evolution of it?
 --   env.known(mon)                { [move] = true } of those it may have here

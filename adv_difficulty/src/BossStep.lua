@@ -76,12 +76,13 @@ local function giveItems(party, difficulty, data)
 end
 
 local function giveAbilities(romId, game, party, difficulty, data)
-  if not data.giveAbility or not BossAbilities.TABLES[Teams.tableOf(game) or ""] then return end
+  local tableName = Teams.tableOf(game)
+  if not data.giveAbility or not BossAbilities.TABLES[tableName or ""] then return end
   local fight = { badges = data.moveBadges(), data = data }
   BossAbilities.apply(party, {
     reach = BossAbilities.reach(difficulty, data.itemBadges(), data.league()),
     laterAbilities = data.laterAbilities, giveAbility = data.giveAbility,
-    signature = Teams.signatureOf(game, romId),
+    table = tableName, signature = Teams.signatureOf(game, romId),
     isOrWas = function(species, now) return Teams.evolvedFrom(data.evolutions, species, now) end,
     known = function(mon) return Known.of(mon, fight) end,
     moves = data.moves, itemExists = data.itemExists,

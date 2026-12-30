@@ -6,7 +6,7 @@
 --
 -- For the run every species that can have one is in the list, so each step
 -- shows on every boss.  Then the real list must be of abilities its species
--- have, one real battle must have them out, and each Kanto boss must show its
+-- have, one real battle must have them out, and each boss must show its
 -- signature, with moves it can have there.  Without Advance Items nobody has
 -- any.
 local VERSION = os.getenv("ADV_DRIVER_VERSION") or "?"
@@ -98,10 +98,13 @@ local function battle(game, ids)
 end
 
 -- What is wrong with a boss's Pokemon that has a later ability: moves it cannot
--- know there, twice the same, or not four.
-local function badMoves(ex, row)
+-- know there, twice the same, or not four.  Only of those the list gives moves:
+-- the others have the ones of their team.
+local function badMoves(ex, tableName, row)
   local data, seen, n = ex.gameData(), {}, 0
   local species = G3.speciesName(row.species)
+  local entry = ex.BossAbilities.WORTH[species]
+  if type(entry) ~= "table" or entry.only and entry.only ~= tableName then return nil end
   for _, id in ipairs(row.moves) do
     local move = G3.moveName(id)
     if move then
@@ -113,7 +116,8 @@ local function badMoves(ex, row)
 end
 
 -- The real list on the real tables, at 3 badges (one each) and at 8 (all).
-local function kanto(ex, Teams, ids)
+local function realList(ex, Teams, ids)
+  local evolutions = ex.gameData().evolutions
   ex.setOption("difficulty", "ultra")
   for _, badges in ipairs({ 3, 8 }) do
     setWorld(badges, false)
@@ -124,12 +128,13 @@ local function kanto(ex, Teams, ids)
       for _, row in ipairs(foe.party) do
         if row.advHidden or row.advSecond then
           got[#got + 1], have = G3.speciesName(row.species), have + 1
-          wrong = wrong or badMoves(ex, row)
+          wrong = wrong or badMoves(ex, Teams.tableOf(VERSION), row)
         end
       end
       if want then
         bosses = bosses + 1
-        if badges == 3 and (#got ~= 1 or got[1] ~= want) and not (want == "GOLBAT" and got[1] == "CROBAT") then
+        local itsOwn = #got == 1 and Teams.evolvedFrom(evolutions, want, got[1])
+        if badges == 3 and not itsOwn then
           wrong = wrong or ("trainer %d: %s, not %s"):format(id, table.concat(got, " "), want)
         end
       end
@@ -156,7 +161,7 @@ local function run(game)
   steps(ex, ids, list, installed)
   if installed then battle(game, ids) end
   Abilities.WORTH, Abilities.TABLES = real, tables
-  if installed then kanto(ex, ex.Teams, ids) end
+  if installed then realList(ex, ex.Teams, ids) end
 end
 
 return function(game)
