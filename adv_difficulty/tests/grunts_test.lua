@@ -86,6 +86,7 @@ check(raised({ stale = true })[2].moves[1] ~= nil and #raised({ stale = true })[
 -- --------------------------------------------------------------- the teams
 local LEAST, MOST = 2, 4
 local FILES = {
+  emerald = { pairs = {}, count = 51 },
   frlg = { pairs = { 541, 542, 543, 544 }, crowds = { 361, 363, 371, 374, 382, 385, 390 }, count = 52 },
   johto = { pairs = { "radio2", "radio4", "radio7", "radio9", "keeper1", "switch1", "switch2" }, count = 28 },
 }

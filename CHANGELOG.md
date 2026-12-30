@@ -11,6 +11,7 @@
 - In Advance Battle, with BATTLE HUD on, the foe's box shows how many Pokemon a trainer has left during the whole battle, as a row of balls over it: red for one that can fight, yellow with a status, grey fainted. In double battles too; with two trainers, each one's are apart.
 - On HARD and ULTRA the GRUNTS of TEAM ROCKET in Kanto have teams of their own, in FireRed, LeafGreen and A Tale Across the Sea's Kanto: nearly all with a theme, and none with the same Pokemon twice. The ROCKET BROTHERS each have their element, the one who boasts of being adorable brings the cute ones, and a whole pack waits in the ROCKET WAREHOUSE. Three Pokemon for most on HARD and one more on ULTRA. NORMAL does not change.
 - On HARD and ULTRA the Pokemon of ordinary trainers have a nature that fits them, and IVs that grow with their EVs: a third of the way to 31 from the first badge, two thirds with four, 31 from six; on ULTRA 31 from the first. Their nature used to be left to chance and their IVs were the game's, often 0.
+- In Emerald, on HARD and ULTRA, the GRUNTS of TEAM MAGMA and TEAM AQUA have teams of their own too, each with a theme and none with the same Pokemon twice. Many had only one. AQUA brings rain, hail or whatever swims deep; MAGMA brings sun, fossils or a NUMEL that shakes the ground under partners that float. Three Pokemon for most on HARD and one more on ULTRA. NORMAL does not change.
 
 ## 1.2.0 (2026-12-28)
 
