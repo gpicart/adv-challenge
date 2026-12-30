@@ -67,6 +67,11 @@ local hard = step("hard", 3)
 check(read(hard) == "RATICATE20 HOUNDOUR22", "HARD: the written team, at the levels of always: " .. read(hard))
 check(table.concat(hard[1].moves, " ") == "BITE CRUNCH", "a better move, if the POKeMON can have it")
 check(hard[1].heldItem and hard[1].evs.atk > 0 and hard[1].ivs.atk == 10, "an ordinary trainer's items, EVs and IVs")
+for _, case in ipairs({ { "hard", 1 }, { "hard", 4 }, { "hard", 6 }, { "ultra", 1 } }) do
+  local own, other = step(case[1], case[2])[1], step(case[1], case[2], { romId = "nobody" })[1]
+  check(own.ivs.atk == other.ivs.atk and own.evs.atk == other.evs.atk,
+    "trained by the badges as any ordinary trainer: " .. table.concat(case, " "))
+end
 check(read(step("ultra", 3)) == "RATICATE20 SNEASEL20 HOUNDOUR22", "ULTRA: one more")
 check(read(step("hard", 3, { romId = "nobody" })) == "RATTATA20 RATTATA22", "the others as always")
 check(read(step("hard", 3, { national = true })) == "RATICATE20 HOUNDOUR22", "the same on NATIONAL")
@@ -88,6 +93,7 @@ local LEAST, MOST = 2, 4
 local FILES = {
   emerald = { pairs = {}, count = 51 },
   frlg = { pairs = { 541, 542, 543, 544 }, crowds = { 361, 363, 371, 374, 382, 385, 390 }, count = 52 },
+  rs = { pairs = {}, crowds = { 568, 3 }, count = 40 },
   johto = { pairs = { "radio2", "radio4", "radio7", "radio9", "keeper1", "switch1", "switch2" }, count = 28 },
 }
 

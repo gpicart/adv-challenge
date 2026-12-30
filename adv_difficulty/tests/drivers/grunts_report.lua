@@ -1,7 +1,8 @@
 -- The GRUNTS' written teams on HARD and ULTRA (src/teams/grunts_*.lua).  Run by
--- tools/driver.sh, once for each game: Hoenn's in Emerald; Kanto's in FireRed
--- and LeafGreen; Kanto's and Johto's in any with A Tale Across the Sea after the
--- driver.  Advance Moves' folders after it, to see them with its learnsets:
+-- tools/driver.sh, once for each game: Hoenn's in Emerald, Ruby and Sapphire;
+-- Kanto's in FireRed and LeafGreen; Kanto's and Johto's in any with A Tale
+-- Across the Sea after the driver.  Advance Moves' folders after it, to see them
+-- with its learnsets:
 --   tools/driver.sh adv_difficulty/tests/drivers/grunts_report.lua <adv_across_the_sea>
 -- Each written team is somebody's; NORMAL leaves them alone; HARD and ULTRA have
 -- the rows, at the levels of the game; each move is legal there and no stronger
@@ -15,12 +16,18 @@ local VERSION = os.getenv("ADV_DRIVER_VERSION") or "?"
 local JOHTO = { { "^rocket", 1 }, { "^guard", 6 }, { "^trapper", 6 }, { "^sentry", 6 }, { "^recruit", 6 },
   { "^patrol", 6 }, { "^keeper", 6 }, { "^radio", 7 }, { "^switch", 7 }, { "^store", 7 } }
 local KANTO = { { 356, 1 }, { 372, 4 }, { 391, 5 }, { 600, 8 } }
--- Hoenn's by the badges of their place.
+-- Hoenn's by the badges of their place, six but for these.
 local HOENN = {
-  { 1, 16 }, { 2, 20, 21 }, { 3, 146, 579 }, { 4, 570 }, { 5, 17, 18, 19, 26, 596 },
-  { 7, 6, 7, 8, 14, 22, 116, 567, 586, 587, 588, 589, 590 },
+  emerald = {
+    { 1, 16 }, { 2, 20, 21 }, { 3, 146, 579 }, { 4, 570 }, { 5, 17, 18, 19, 26, 596 },
+    { 7, 6, 7, 8, 14, 22, 116, 567, 586, 587, 588, 589, 590 },
+  },
+  rs = {
+    { 1, 16, 581 }, { 2, 20, 21, 585, 586 }, { 3, 14, 579 }, { 5, 17, 18, 19, 26, 582, 583, 584, 591 },
+    { 7, 6, 7, 8, 571, 572, 573 },
+  },
 }
-local COUNT = { johto = 28, frlg = 52, emerald = 51 }
+local COUNT = { johto = 28, frlg = 52, emerald = 51, rs = 40 }
 
 local fails, checks = 0, 0
 local function check(cond, msg)
@@ -147,8 +154,8 @@ local function checkPairs(ex, numbers)
 end
 
 local function badgesOf(id, name)
-  if name == "emerald" then
-    for _, row in ipairs(HOENN) do
+  if HOENN[name] then
+    for _, row in ipairs(HOENN[name]) do
       for i = 2, #row do if row[i] == id then return row[1] end end
     end
     return 6
