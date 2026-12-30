@@ -123,12 +123,13 @@ check(item({ species = "PIKACHU", moves = { "EMBER" } }, 4, 1) == "LIGHT_BALL", 
 check(item({ species = "VULPIX", moves = { "REST" } }, 1, 1) == "CHESTO_BERRY", "Rest: a Chesto Berry")
 
 -- ------------------------------------------------------------------ step
-local function step(difficulty, badges, party, who)
+local function step(difficulty, badges, party, who, most)
   local e = env(badges)
   local data = {}
   for k, v in pairs(e) do data[k] = v end
   data.badges = function() return badges end
   data.itemBadges = data.badges
+  data.moveBadges = function() return most or badges end
   data.game = function() return "emerald" end
   data.random32 = function() return 0x12345679 end
   data.build = function(_, species, level) return { species = species, level = level, evs = {} } end
@@ -156,6 +157,10 @@ check(#team == 3 and team[1].species == "ABRA" and team[1].level == 28,
 check(team[2].species == "NINETALES", "past its level: evolved")
 check(#team[2].moves == 4 and table.concat(team[3].moves) == "ROAR", "a set, but the ROM's moves stay")
 check(team[2].heldItem and team[2].evs.spa == 252, "an item and its EVs")
+
+local first = step("hard", 0, { vulpix(30), vulpix(20, { "ROAR" }) }, nil, 8)
+check(#first == 2 and first[1].species == "VULPIX" and not first[1].heldItem and first[1].moves[1] == "FLAMETHROWER"
+  and first[2].moves[1] == "ROAR", "a new region with the eight badges of another: only the moves, any power")
 
 local function trained(badges, mon)
   local got = step("hard", badges, { mon })

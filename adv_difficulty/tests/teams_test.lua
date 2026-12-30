@@ -249,7 +249,7 @@ local stepData = {
   game = function() return "firered" end,
   evolutions = env.evolutions, build = env.build,
   badges = function() return 8 end,
-  itemBadges = function() return 8 end,
+  itemBadges = function() return 8 end, moveBadges = function() return 8 end,
   base = function() return { hp = 80, atk = 100, def = 100, spe = 40, spa = 40, spd = 50 } end,
   moves = function(mon) trained = trained + 1; return mon.moves or {} end,
   categoryOf = function() return "physical" end,
@@ -303,6 +303,7 @@ check(mtMoon(false) == "BELLSPROUT MEOWTH", "not raised: " .. mtMoon(false))
 -- region has (A Tale Across the Sea's FRESH START).
 local function evsAndItems(items)
   stepData.badges, stepData.itemBadges = function() return 0 end, function() return items end
+  stepData.moveBadges = stepData.badges
   stepData.itemExists, stepData.evolutions = function() return true end, env.evolutions
   local team, held, evs = rom(), 0, 0
   BossStep.apply(414, 84, team, ctx("hard", true, false))

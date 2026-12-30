@@ -25,6 +25,8 @@ local Sets = {}
 -- Badges from which a TM attack is in, and the most power it may have.
 Sets.TM_BADGES = 2
 Sets.CAPS = { { 5, 60 }, { 8, 80 } }
+-- All of one region's badges: from there on no trainer of any has a cap.
+Sets.FREE_BADGES = 8
 
 -- `env` from src/shared/GameData.lua's table.
 function Sets.env(data, badges, seed)

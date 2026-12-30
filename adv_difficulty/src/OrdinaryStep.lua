@@ -9,6 +9,8 @@
 --   4. moves (src/Sets.lua), but for the ones the ROM gave moves to;
 --   5. what they hold (src/OrdinaryItems.lua);
 --   6. EVs and IVs, a share by the badges, and a nature that fits them.
+-- Before the first badge of a region only 4, and only for a player who has all
+-- the badges of another.
 -- A GRUNT with a written team (src/GruntStep.lua) has it in place of 1 to 3.
 --
 -- Pure Lua: everything comes in `ctx`:
@@ -29,7 +31,7 @@ OrdinaryStep.MIN_BADGES = 1
 
 function OrdinaryStep.applies(trainerId, classId, ctx)
   return Difficulty.raised(ctx.difficulty)
-    and ctx.data.badges() >= OrdinaryStep.MIN_BADGES
+    and ctx.data.moveBadges() >= OrdinaryStep.MIN_BADGES
     and not ctx.isBoss(trainerId, classId)
     and not ctx.untouched(trainerId)
 end
@@ -98,15 +100,17 @@ local function addExtra(trainerId, classId, party, ctx, seed)
   if mon then table.insert(party, 1, mon) end
 end
 
-local function setsAndItems(party, ctx, seed)
-  local env = Sets.env(ctx.data, ctx.data.badges(), seed)
+local function giveSets(party, ctx, seed)
+  local env = Sets.env(ctx.data, ctx.data.moveBadges(), seed)
   for _, mon in ipairs(party) do
     if not (mon.moves and #mon.moves > 0) then
       mon.moves, mon.moveIds = Sets.build(mon, env), nil
     end
   end
-  env.badges = ctx.data.itemBadges()
-  OrdinaryItems.give(party, env)
+end
+
+local function giveItems(party, ctx, seed)
+  OrdinaryItems.give(party, Sets.env(ctx.data, ctx.data.itemBadges(), seed))
 end
 
 local function train(party, ctx)
@@ -118,12 +122,17 @@ end
 function OrdinaryStep.apply(trainerId, classId, party, ctx)
   if not OrdinaryStep.applies(trainerId, classId, ctx) then return party end
   local seed = ctx.seed(classId, trainerId)
+  if ctx.data.badges() < OrdinaryStep.MIN_BADGES then
+    giveSets(party, ctx, seed)
+    return party
+  end
   if not GruntStep.write(trainerId, classId, party, ctx) then
     evolve(party, ctx, seed)
     if ctx.national then changeSome(trainerId, classId, party, ctx, seed) end
     addExtra(trainerId, classId, party, ctx, seed)
   end
-  setsAndItems(party, ctx, seed)
+  giveSets(party, ctx, seed)
+  giveItems(party, ctx, seed)
   train(party, ctx)
   return party
 end

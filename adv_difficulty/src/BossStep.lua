@@ -112,7 +112,7 @@ local function writeTeam(trainerId, classId, party, difficulty, ctx)
   local env = { game = game, evolutions = data.evolutions, evolvesAt = data.evolvesAt,
     build = data.build, grow = ctx.raised and rowGrowth(trainerId, classId, ctx) or nil,
     canKnow = function(species, level, move) return Legal.how(species, level, move, data) ~= nil end }
-  local national = { game = game, romId = romId, badges = data.badges(), data = data, tableOf = Teams.tableOf }
+  local national = { game = game, romId = romId, badges = data.moveBadges(), data = data, tableOf = Teams.tableOf }
   local own = ctx.national and National.own(party, data)
   if not ctx.written then
     Teams.apply(romId, party, env)
@@ -120,12 +120,12 @@ local function writeTeam(trainerId, classId, party, difficulty, ctx)
     Teams.swap(romId, party, env)
     Teams.better(party, env)
     if ctx.late then fitLate(trainerId, classId, party, ctx, national) end
-    if ctx.stale then Upgrade.team(party, { badges = data.badges(), data = data, all = true }) end
+    if ctx.stale then Upgrade.team(party, { badges = data.moveBadges(), data = data, all = true }) end
   end
   if ctx.national then
     National.apply(romId, party, own, national)
   end
-  Upgrade.team(party, { badges = data.badges(), data = data })
+  Upgrade.team(party, { badges = data.moveBadges(), data = data })
   giveAbilities(party, difficulty, data)
   giveItems(party, difficulty, data)
 end

@@ -281,7 +281,9 @@ Same rules as Crystal's `gleaming_difficulty`, with Gen 3's data:
   - A Pokemon past its evolution level evolves (LEVEL SCALING's rules).
   - Moves: the best by level, and from the second badge one TM or HM attack
     at most, under the bosses' power cap (60, 80 from five badges, any from
-    eight). Rows with the ROM's own moves keep them.
+    eight). Rows with the ROM's own moves keep them. No cap in any region
+    once the player has the eight badges of one (gpicart, 2026-12-30), and
+    then the moves come before the first badge of a new one too.
   - Items: its best type's or a berry; Leftovers for a bulky one, once a
     team, from the fourth badge. None of luck.
   - EVs: HARD a third up to three badges, two thirds with four or five, all

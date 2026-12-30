@@ -95,13 +95,19 @@ t.check(regions:badgeCount() == nil, "a version that does not count the badges")
 badges = { count = function() return 11 end }
 t.check(regions:badgeCount() == 11, "the badges of every region")
 
+local had = { rows[1].badges, rows[2].badges }
+rows[1].badges, rows[2].badges = function() return 2 end, function() return 8 end
+drawn[1].badges = function() return 5 end
+t.check(regions:mostBadges() == 8, "the most of one region")
+rows[1].badges, rows[2].badges = had[1], had[2]
+
 t.check(regions:anyLeague() == false, "no League won")
 drawn[1].league = function() return true end
 t.check(regions:anyLeague() == true, "Johto's counts")
 
 installed = false
 t.check(regions:anyLeague() == nil, "nobody to say without the mod")
-t.check(regions:badgeCount() == nil, "none without the mod")
+t.check(regions:badgeCount() == nil and regions:mostBadges() == nil, "none without the mod")
 row, own = regions:trainer(265)
 t.check(#regions:rows() == 0 and row == nil and own == 265, "without the mod: no regions")
 t.check(#regions:all() == 0 and #Regions.new(nil):rows() == 0, "nor without mod.find")
