@@ -1,7 +1,7 @@
 -- The GRUNTS' written teams on HARD and ULTRA (src/teams/grunts_*.lua).  Run by
--- tools/driver.sh, once for each game: Kanto's in FireRed and LeafGreen; Kanto's
--- and Johto's in any with A Tale Across the Sea after the driver.  Advance
--- Moves' folders after it, to see them with its learnsets:
+-- tools/driver.sh, once for each game: Hoenn's in Emerald; Kanto's in FireRed
+-- and LeafGreen; Kanto's and Johto's in any with A Tale Across the Sea after the
+-- driver.  Advance Moves' folders after it, to see them with its learnsets:
 --   tools/driver.sh adv_difficulty/tests/drivers/grunts_report.lua <adv_across_the_sea>
 -- Each written team is somebody's; NORMAL leaves them alone; HARD and ULTRA have
 -- the rows, at the levels of the game; each move is legal there and no stronger
@@ -15,7 +15,12 @@ local VERSION = os.getenv("ADV_DRIVER_VERSION") or "?"
 local JOHTO = { { "^rocket", 1 }, { "^guard", 6 }, { "^trapper", 6 }, { "^sentry", 6 }, { "^recruit", 6 },
   { "^patrol", 6 }, { "^keeper", 6 }, { "^radio", 7 }, { "^switch", 7 }, { "^store", 7 } }
 local KANTO = { { 356, 1 }, { 372, 4 }, { 391, 5 }, { 600, 8 } }
-local COUNT = { johto = 28, frlg = 52 }
+-- Hoenn's by the badges of their place.
+local HOENN = {
+  { 1, 16 }, { 2, 20, 21 }, { 3, 146, 579 }, { 4, 570 }, { 5, 17, 18, 19, 26, 596 },
+  { 7, 6, 7, 8, 14, 22, 116, 567, 586, 587, 588, 589, 590 },
+}
+local COUNT = { johto = 28, frlg = 52, emerald = 51 }
 
 local fails, checks = 0, 0
 local function check(cond, msg)
@@ -141,7 +146,13 @@ local function checkPairs(ex, numbers)
   end
 end
 
-local function badgesOf(id)
+local function badgesOf(id, name)
+  if name == "emerald" then
+    for _, row in ipairs(HOENN) do
+      for i = 2, #row do if row[i] == id then return row[1] end end
+    end
+    return 6
+  end
   if tonumber(id) then
     for _, row in ipairs(KANTO) do
       if id <= row[1] then return row[2] end
@@ -164,12 +175,12 @@ end
 local function checkTable(ex, out, name, numbers)
   local grunts = {}
   for id in pairs(ex.grunts[name].teams) do
-    if check(numbers[id] and badgesOf(id), name .. " " .. id .. " is somebody") then grunts[#grunts + 1] = id end
+    if check(numbers[id] and badgesOf(id, name), name .. " " .. id .. " is somebody") then grunts[#grunts + 1] = id end
   end
   table.sort(grunts)
   check(#grunts == COUNT[name], #grunts .. " GRUNTS of " .. name)
   ex.setOption("levelScaling", "off")
-  for _, id in ipairs(grunts) do checkTeam(ex, out, name, id, numbers[id], badgesOf(id)) end
+  for _, id in ipairs(grunts) do checkTeam(ex, out, name, id, numbers[id], badgesOf(id, name)) end
   if name == "johto" then checkPairs(ex, numbers) end
   raiseAll(ex)
   for _, id in ipairs(grunts) do checkRaised(ex, id, numbers[id]) end
