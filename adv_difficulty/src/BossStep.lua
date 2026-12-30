@@ -125,21 +125,9 @@ function BossStep.apply(trainerId, classId, party, ctx)
   if ctx.untouched and ctx.untouched(trainerId, classId) then return party end
   local data = ctx.data
   writeTeam(trainerId, classId, party, difficulty, ctx)
-  Difficulty.trainTeam(party, {
-    difficulty = difficulty,
-    badges = data.badges(),
-    base = data.base,
-    moves = data.moves,
-    categoryOf = data.categoryOf,
-    moveType = data.moveType,
-    types = data.types,
-    shiny = data.shiny,
-    random32 = data.random32,
-    abilitySlot = function(mon)
-      local row = mon.adv_row
-      return row and row.ability and data.abilitySlot(mon.species, row.ability) or nil
-    end,
-  })
+  local env = Difficulty.envOf(data)
+  env.difficulty, env.badges = difficulty, data.badges()
+  Difficulty.trainTeam(party, env)
   return party
 end
 

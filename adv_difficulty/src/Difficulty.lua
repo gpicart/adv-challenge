@@ -236,12 +236,23 @@ end
 
 -- ------------------------------------------------------------ the team
 
--- Trains a boss's team (party rows with names, as Gen3Compat.partyNames
--- gives them, in place) for the difficulty.  Each Pokemon gets:
+-- What trains a Pokemon asks of the game, from src/shared/GameData.lua's table.
+function Difficulty.envOf(data)
+  return {
+    base = data.base, moves = data.moves, categoryOf = data.categoryOf, moveType = data.moveType,
+    types = data.types, shiny = data.shiny, random32 = data.random32,
+    abilitySlot = function(mon)
+      local row = mon.adv_row
+      return row and row.ability and data.abilitySlot(mon.species, row.ability) or nil
+    end,
+  }
+end
+
+-- Trains one Pokemon (a party row with names, as Gen3Compat.partyNames gives
+-- them, in place) at a share of thirds.  It gets:
 --   * EVs: its row's written spread or the full one, at the share;
---   * IVs: raised by the share (31 on Ultra);
+--   * IVs: raised by the share (31 with all of it);
 --   * a nature: its row's, else one that fits the spread.
---   env.difficulty, env.badges
 --   env.base(species)          its base stats (hp, atk, def, spe, spa, spd)
 --   env.moves(mon)             its move list as the battle will have it
 --   env.categoryOf(move), env.moveType(move), env.types(species)
@@ -250,7 +261,31 @@ end
 --   env.random32()             optional: a personality for a row with none
 --   env.abilitySlot(mon)       optional: 0 or 1, the written ability's slot
 -- A row Teams.lua wrote carries `adv_row` (its `evs`, `nature`, `ability`).
--- Returns how many Pokemon were trained.
+function Difficulty.trainMon(mon, share, env)
+  local side = Side.of(mon, env)
+  local row = type(mon.adv_row) == "table" and mon.adv_row or {}
+  local full, first
+  if type(row.evs) == "table" then
+    full, first = Difficulty.ownSpread(row.evs)
+  else
+    full, first = Difficulty.fullSpread(env.base(mon.species), side)
+  end
+  mon.evs = Difficulty.atShare(full, share, first)
+  mon.ivs = Difficulty.raiseIvs(mon.ivs, mon.iv, share)
+  mon.iv = nil
+  local nature = Difficulty.natureOf(row.nature) or Difficulty.natureFor(side, full)
+  -- Emerald's single battles leave it to the battle (a random one):
+  -- rolled here instead, so the nature can be set.
+  if mon.personality == nil and env.random32 then mon.personality = env.random32() end
+  mon.personality = Personality.withNature(mon.personality, nature,
+    env.shiny and function(p) return env.shiny(mon, p) end,
+    env.abilitySlot and env.abilitySlot(mon))
+  mon.nature = nil
+end
+
+-- Trains a boss's team (in place) for env.difficulty with env.badges, and the
+-- rest of `env` as Difficulty.trainMon takes it.  Returns how many Pokemon
+-- were trained.
 function Difficulty.trainTeam(party, env)
   if type(party) ~= "table" or #party == 0 then return 0 end
   local share = Difficulty.share(env.difficulty, env.badges)
@@ -258,26 +293,7 @@ function Difficulty.trainTeam(party, env)
   local n = 0
   for _, mon in ipairs(party) do
     if type(mon) == "table" and not mon.isEgg then
-      local base = env.base(mon.species) or {}
-      local side = Side.of(mon, env)
-      local row = type(mon.adv_row) == "table" and mon.adv_row or {}
-      local full, first
-      if type(row.evs) == "table" then
-        full, first = Difficulty.ownSpread(row.evs)
-      else
-        full, first = Difficulty.fullSpread(base, side)
-      end
-      mon.evs = Difficulty.atShare(full, share, first)
-      mon.ivs = Difficulty.raiseIvs(mon.ivs, mon.iv, share)
-      mon.iv = nil
-      local nature = Difficulty.natureOf(row.nature) or Difficulty.natureFor(side, full)
-      -- Emerald's single battles leave it to the battle (a random one):
-      -- rolled here instead, so the nature can be set.
-      if mon.personality == nil and env.random32 then mon.personality = env.random32() end
-      mon.personality = Personality.withNature(mon.personality, nature,
-        env.shiny and function(p) return env.shiny(mon, p) end,
-        env.abilitySlot and env.abilitySlot(mon))
-      mon.nature = nil
+      Difficulty.trainMon(mon, share, env)
       mon.adv_difficulty = Difficulty.normalize(env.difficulty)
       n = n + 1
     end
