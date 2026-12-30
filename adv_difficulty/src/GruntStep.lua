@@ -17,10 +17,6 @@ local Teams = require((...):gsub("GruntStep$", "Teams"))
 
 local GruntStep = {}
 
--- A written team is harder already, so its training (Difficulty.trainMon) is
--- this many thirds under an ordinary trainer's, never less than one third.
-GruntStep.LESS_TRAINING = 1
-
 local function envFor(trainerId, classId, ctx, game)
   local data, seed = ctx.data, ctx.seed(classId, trainerId)
   local function grow(species, level, row)

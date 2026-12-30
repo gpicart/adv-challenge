@@ -39,9 +39,8 @@ Every GRUNT with a person on a map, on HARD with six badges in each region
   the game's team the level of the last one.  LEVEL SCALING goes first, as for
   bosses, and a written Pokemon evolves for the level it is raised to.
 - They are still ordinary trainers: ordinary items, no healing items in the
-  bag, from the first badge, and the ordinary training (EVs and IVs) but for a
-  third, as a written team is harder already.  With all of it they were as hard
-  as their bosses.
+  bag, from the first badge, and the ordinary training: EVs and IVs by the
+  badges of the region, and a nature that fits.
 - Moves are written, legal with Advance Moves and without it, and within the
   power that the badges allow (`Sets.CAPS`).  `better` gives an Advance Moves
   move where it can be known.
@@ -126,3 +125,6 @@ and Sapphire's 20 each.  What changed on the way:
 - The themes are more than the ones above; the comment over each team in
   `src/teams/grunts_*.lua` says its own.  Ruby and Sapphire have no move
   tutors, so theirs have other moves than Emerald's.
+- Ordinary trainers got IVs and natures by the badges while this was built, and
+  the GRUNTS have them in full, so on ULTRA some are about as hard as the boss
+  of their place.

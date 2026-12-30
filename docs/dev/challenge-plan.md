@@ -289,7 +289,7 @@ Same rules as Crystal's `gleaming_difficulty`, with Gen 3's data:
     thirds, and the nature fits the spread (`Difficulty.trainMon`, the
     bosses' own).
 - The GRUNTS of TEAM ROCKET, TEAM MAGMA and TEAM AQUA have written teams
-  instead, with the items of the rest and a third less of their training
+  instead, with the items and the training of the rest
   (`src/GruntStep.lua`, [their plan](grunts-plan.md)).
 - ULTRA: six Pokemon for every boss, full EVs, IVs 31.
 - EVs always legal: 510 total, 252 per stat, never 252 in all six.
