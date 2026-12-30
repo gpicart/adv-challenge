@@ -13,6 +13,7 @@ It works alone. CRITICAL CATCH is the only one of its options that changes a rul
 | CATCH CHANCE | OFF / ON | ON |
 | CRITICAL CATCH | OFF / ON | ON |
 | EFFECTIVENESS | OFF / KNOWN / ALWAYS | KNOWN |
+| IDLE ANIMS (Emerald) | OFF / ON | ON |
 
 ## Battle HUD
 
@@ -59,6 +60,12 @@ A small mark on each move, before you use it: a green arrow up if it is super ef
 - In double battles each move has two marks, in the order the foes stand: the left one is for the foe on the left. An empty square is a foe you do not know yet; if you know neither, there are none. While you choose the target the card says it in words.
 - With BATTLE HUD off the marks are beside the names in the game's own window. There, in double battles, only while you choose the target.
 
+## Idle animations
+
+While you choose what to do, each Pokemon does the animation of its entrance again every six seconds, one at a time and without its cry. Yours do too, and the four of a double battle. A Pokemon that is asleep, frozen or behind a Substitute stays still.
+
+Only Emerald has these animations, so the option is only there, A Tale Across the Sea included. With the game's BATTLE SCENE off there are none.
+
 ## Works with
 
 These are optional:
@@ -66,7 +73,7 @@ These are optional:
 - [Advance Moves](https://github.com/gpicart/adv-moves): with Advance Split, the move's card shows if it is physical, special or status. Advance Fairy's type has its colour.
 - [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea) and the other Advance mods.
 
-Other mods read the options with `mod.find("adv_battle").exports.option(key)` (`hud`, `lastBall`, `catchChance`, `critical`, `effectiveness`); `exports.catchChance(ball)` answers a ball's chance now, nil out of a battle, and `exports.critical:force()` makes the next ball a critical capture, for tests.
+Other mods read the options with `mod.find("adv_battle").exports.option(key)` (`hud`, `lastBall`, `catchChance`, `critical`, `effectiveness`, `idle`); `exports.catchChance(ball)` answers a ball's chance now, nil out of a battle, and `exports.critical:force()` makes the next ball a critical capture, for tests.
 
 ## Credits
 

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- In Advance Battle, in Emerald, the Pokemon do the animation of their entrance again every few seconds while you choose what to do, yours too, without the cry. Asleep or frozen they stay still. The new IDLE ANIMS option turns it off.
 - In Advance Battle, with BATTLE HUD on, the foe's box shows how many Pokemon a trainer has left during the whole battle, as a row of balls over it: red for one that can fight, yellow with a status, grey fainted. In double battles too; with two trainers, each one's are apart.
 
 ## 1.2.0 (2026-12-28)
