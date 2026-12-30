@@ -41,7 +41,7 @@ local MODULES = {
   "BossStep", "BossAbilities", "Difficulty", "Side", "ModernItems", "BossItems", "BossBag", "BallTray",
   "Teams", "NewMoves", "Known", "Upgrade",
   "Legal", "AiFlags", "TurnCount", "TurnChoice", "ScriptFixes", "Field", "Sides", "Switches", "Heals",
-  "Screens", "Weather", "Spent", "FoeAbilities", "SetUps", "NewMovesAi", "Finish", "DoubleChoice",
+  "Screens", "Weather", "Spent", "FoeAbilities", "SetUps", "NewMovesAi", "OwnAbilities", "Finish", "DoubleChoice",
   "Teamwork", "SpreadAbsorb", "Categories",
   "Sets", "Extras", "OrdinaryItems", "GruntStep", "OrdinaryStep", "Zones", "National", "Foreign", "Late",
 }
@@ -98,6 +98,7 @@ local function installRules(app, ModBattle, Ai, Engine, plays)
   local newMovesEnv = m.NewMovesAi.env(weatherEnv)
   m.NewMovesAi.install(ModBattle, plays.raised, newMovesEnv)
   local finishEnv = m.Finish.env(newMovesEnv, m.NewMovesAi)
+  m.OwnAbilities.install(ModBattle, plays.raised, m.OwnAbilities.env(finishEnv))
   m.Finish.install(ModBattle, plays.raised, finishEnv) -- the last word
   if not Ai then return end
   local team = m.DoubleChoice.teams(m.Teamwork, m.Teamwork.env(m.Finish, finishEnv), plays.sharp,
@@ -305,6 +306,7 @@ local function exportAi(exports, app)
   exports.screenStats = function() return Screens.stats end
   exports.spentStats = function() return app.m.Spent.stats end
   exports.foeAbilityStats = function() return app.m.FoeAbilities.stats end
+  exports.ownAbilityStats = function() return app.m.OwnAbilities.stats end
   exports.setUpStats = function() return app.m.SetUps.stats end
   exports.newMovesStats = function() return app.m.NewMovesAi.stats end
   exports.finishStats = function() return app.m.Finish.stats end
@@ -319,7 +321,8 @@ local function exportAi(exports, app)
   end
   exports.resetAiStats = function()
     for _, name in ipairs({ "DoubleChoice", "Teamwork", "Switches", "Heals", "Screens", "Weather", "Spent",
-      "FoeAbilities", "SetUps", "Finish", "NewMovesAi" }) do app.m[name].resetStats() end
+      "FoeAbilities", "OwnAbilities", "SetUps", "Finish",
+      "NewMovesAi" }) do app.m[name].resetStats() end
   end
 end
 

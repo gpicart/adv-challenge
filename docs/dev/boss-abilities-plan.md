@@ -129,13 +129,34 @@ ones 2.29 to 2.31 (150 a side). Against a Rhydon with Lightning Rod, 3.01 to
 
 | Ability | What the AI learns |
 | --- | --- |
-| Regenerator | to leave when hurt, if another takes the hit well |
-| Speed Boost | Protect on its first turn while it is the slower one |
-| Multiscale | to raise its stats at full HP |
-| Prankster | that its status move goes first |
+| Regenerator | to leave between a fifth and half of its HP, if another loses under a third to the hit |
+| Speed Boost | Protect on its first turn while it is the slower one and will not be after it |
+| Prankster | that its status move fails against a Dark type |
 | Solar Power, Dry Skin, Hydration, Harvest, Sand Rush, Sand Force | that they gain from a weather (`src/Weather.lua` knows Chlorophyll and Swift Swim) |
 
-Each rule stays only if the simulator shows it does not lose battles.
+Each rule stays only if the simulator shows it does not lose battles. Two of
+the first draft went out: raising stats at full HP with Multiscale (95% to 94%
+of the battles won, 100 a side; the scripts do it enough) and a status before
+falling with Prankster (2.41 to 2.37 knock-outs). Looser limits for
+Regenerator won less.
+
+Measured in Emerald on HARD with a made-up team of each ability (AUDIT_FOES of
+`tools/ai_audit.lua`), battles won before and after:
+
+| Team | Battles | Won |
+| --- | --- | --- |
+| Regenerator, single, against six fast attackers | 180 a side | 11% to 49% |
+| Regenerator, single, against the stock team | 100 | 27% to 26% |
+| Speed Boost, double, against six fast attackers | 80 | 55% to 76% |
+| Speed Boost, single, the same | 80 | 97.5%, the same |
+| Three of four with Sunny Day for nothing, single | 80 | 11% to 22% |
+
+In double battles Regenerator hardly ever leaves: few Pokemon stay between a
+fifth and half of their HP there. The teams of today do not change: single
+battles the same in 300 of 300, double ones in 152 of 154.
+
+The weather rule counted Sunny Day itself, a Fire move, as an attack that gains
+from the sun, so any two that knew it set it for nothing. Only attacks count now.
 
 ## The code
 

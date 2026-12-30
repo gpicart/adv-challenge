@@ -22,6 +22,9 @@
 --     (the types, an ability, or a Choice Band's lock on the wrong move):
 --     switch to a bench Pokemon that takes a quarter and is not knocked out
 --     on its way in.
+--   * REST: one with Regenerator (Advance Items) between a fifth and half of
+--     its HP: switch to a bench Pokemon that loses under a third of its HP and
+--     takes as much from the player's, or half of it.
 --   * REPLACEMENT: after a knock-out (and when the game's own rules switch
 --     without naming whom), the bench Pokemon with the best trade: the share
 --     of the player's HP it takes minus the share of its own HP it loses,
@@ -60,7 +63,7 @@ Switches.MAX_PER_FOE = 2
 Switches.STUCK = 20
 
 function Switches.resetStats()
-  Switches.stats = { threat = 0, notouch = 0, stuck = 0, replaced = 0, changed = 0 }
+  Switches.stats = { threat = 0, notouch = 0, stuck = 0, rest = 0, replaced = 0, changed = 0 }
 end
 Switches.resetStats()
 
@@ -328,6 +331,21 @@ local function outOfWeak(env, st, e, foes, low, high)
   return Switches.bestBench(env, st, e, foes, function(takes, loses) return loses < 1 and takes >= 1 / 4 end), "stuck"
 end
 
+-- Regenerator: hurt, with a third of its HP to win by leaving.
+local function rests(env, e)
+  local adapter = env.adapter and env.adapter()
+  local name = adapter and adapter.abilityOf and adapter:abilityOf(e)
+  local most = tonumber(e.mon.maxHp) or 0
+  return name == "REGENERATOR" and hp(e) * 2 <= most and hp(e) * 5 > most
+end
+
+-- It goes for one that takes the hit well and is no worse at hurting them.
+local function outToRest(env, st, e, foes, low)
+  return Switches.bestBench(env, st, e, foes, function(takes, loses)
+    return loses < 1 / 3 and takes >= math.min(low, 1 / 2)
+  end), "rest"
+end
+
 local function choose(env, st, e, foes)
   local attacks, threatened = usableAttacks(env, e), false
   local low, high = 0, 0
@@ -343,7 +361,11 @@ local function choose(env, st, e, foes)
   if threatened then
     return Switches.bestBench(env, st, e, foes, function(_, loses) return loses < 0.5 end), "threat"
   end
-  if high * 4 <= 1 then return outOfWeak(env, st, e, foes, low, high) end
+  if high * 4 <= 1 then
+    local slot, reason = outOfWeak(env, st, e, foes, low, high)
+    if slot then return slot, reason end
+  end
+  if rests(env, e) then return outToRest(env, st, e, foes, low) end
 end
 
 -- The switch SHARP makes this turn at a position, or nil: { slot, reason }.

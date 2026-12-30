@@ -587,6 +587,11 @@ local function sayStats(challenge, level)
   if sc then say("stats screens %s: moves set to 0 %d", level, sc.zeroed or 0) end
   local fa = stats("foeAbilityStats")
   if fa then say("stats abilities %s: hidden %d, lowered %d, drawn %d", level, fa.hidden, fa.lowered, fa.drawn) end
+  local own = stats("ownAbilityStats")
+  if own then
+    say("stats own abilities %s: protects %d, lowered %d, rests %d", level, own.protects, own.lowered,
+      sw.rest)
+  end
   local db = stats("doubleStats")
   if db then
     say("stats doubles %s: chosen %d, other than the game's %d, to finish %d", level,
