@@ -5,6 +5,8 @@
 --            first: on ULTRA up to six, on HARD only the rows with `hard`
 --   swaps    [trainer id] = { { species, row }, ... }: in the whole team, the
 --            first Pokemon of that species gives its place to the row's
+--   signatures   [trainer id] = the species a boss is known by, the one that
+--            has an ability of the later games first (src/BossAbilities.lua)
 local Rows = {}
 
 -- `more` of an extra that joins on HARD too.
@@ -33,10 +35,12 @@ local function setter(into)
 end
 
 function Rows.new()
-  local data = { teams = {}, extras = {}, swaps = {}, mon = Rows.mon, oneOf = Rows.oneOf, HARD = Rows.HARD }
+  local data = { teams = {}, extras = {}, swaps = {}, signatures = {},
+    mon = Rows.mon, oneOf = Rows.oneOf, HARD = Rows.HARD }
   data.team = setter(data.teams)
   data.addTo = setter(data.extras)
   data.swap = setter(data.swaps)
+  data.signature = setter(data.signatures)
   return data
 end
 

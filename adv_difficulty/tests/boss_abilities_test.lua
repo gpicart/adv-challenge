@@ -4,6 +4,7 @@ package.path = "./?.lua;" .. package.path
 local BossAbilities = require("adv_difficulty.src.BossAbilities")
 local BossStep = require("adv_difficulty.src.BossStep")
 local Legal = require("adv_difficulty.src.Legal")
+local Teams = require("adv_difficulty.src.Teams")
 local t = require("shared.tests.kit").new()
 
 -- Every step of the badges, before the League.
@@ -62,6 +63,48 @@ t.check(given({ { species = "NIDOKING", adv_row = { later = "SPEED_BOOST" } } },
   "evolved into one that lacks it: its species' in the list")
 t.check(given({ { species = "TORCHIC", adv_row = { later = "MAGIC_GUARD" } } }, "all") == "-", "and if not, none")
 
+-- The species the boss's table names, before the last of the list.
+local function namedOne(party, species)
+  local e = env("signature")
+  e.signature = species
+  e.isOrWas = function(from, now) return from == now or from == "KADABRA" and now == "ALAKAZAM" end
+  BossAbilities.apply(party, e)
+  local out = {}
+  for i, mon in ipairs(party) do out[i] = mon.adv_later or "-" end
+  return table.concat(out, " ")
+end
+local function names(...)
+  local out = {}
+  for i, species in ipairs({ ... }) do out[i] = { species = species } end
+  return out
+end
+t.check(namedOne(names("NIDOKING", "DRAGONITE"), "NIDOKING") == "SHEER_FORCE -", "the one its table names")
+t.check(namedOne(names("DRAGONITE", "NIDOKING", "DRAGONITE"), "DRAGONITE") == "- - MULTISCALE", "of two, the last")
+t.check(namedOne(names("ALAKAZAM", "DRAGONITE"), "KADABRA") == "MAGIC_GUARD -", "evolved since")
+t.check(namedOne(names("NIDOKING", "DRAGONITE"), "TANGELA") == "- MULTISCALE", "not in the team: the last of the list")
+
+-- Moves and an item for the ability.
+local function equipped(known, items, later)
+  BossAbilities.WORTH.NIDOKING = { "SHEER_FORCE", item = "LIFE_ORB",
+    moves = "EARTH_POWER/DIG SLUDGE_BOMB ICE_BEAM DIG" }
+  local e, mon = env("all"), { species = "NIDOKING", moves = { "TACKLE", "DIG", "PECK", "THRASH" },
+    moveIds = { 1 }, heldItem = "ORAN_BERRY", adv_row = { later = later } }
+  e.known = function() return known end
+  e.moves = function(m) return m.moves end
+  e.itemExists = function() return items end
+  BossAbilities.apply({ mon }, e)
+  return table.concat(mon.moves, " ") .. " " .. mon.heldItem, mon
+end
+local got, first = equipped({ EARTH_POWER = true, SLUDGE_BOMB = true, ICE_BEAM = true, DIG = true }, true)
+t.check(got == "EARTH_POWER SLUDGE_BOMB ICE_BEAM DIG LIFE_ORB" and first.moveIds == nil, "all of them: " .. got)
+got = equipped({ DIG = true }, true)
+t.check(got == "DIG TACKLE PECK THRASH LIFE_ORB", "what it may have, then its own, none twice: " .. got)
+got = equipped({}, false)
+t.check(got == "TACKLE DIG PECK THRASH ORAN_BERRY", "nothing it can have: as it was: " .. got)
+got = equipped({ EARTH_POWER = true }, true, "RIVALRY")
+t.check(got == "TACKLE DIG PECK THRASH ORAN_BERRY", "not with another ability: " .. got)
+BossAbilities.WORTH.NIDOKING = "SHEER_FORCE"
+
 -- In the step of a boss: before what it holds, by the badges of all regions.
 local function stepData(badges, league, installed)
   local base = { hp = 60, atk = 60, def = 60, spe = 60, spa = 60, spd = 60 }
@@ -82,6 +125,9 @@ local function stepData(badges, league, installed)
   end
   return data
 end
+local tables = BossAbilities.TABLES
+t.check(tables.frlg and not tables.emerald and not tables.rs and not tables.johto, "Kanto's bosses only, for now")
+BossAbilities.TABLES = { emerald = true }
 local function boss(difficulty, badges, league, installed)
   local party = { { species = "ALAKAZAM", level = 50, moves = { "TACKLE" }, personality = 0 },
     { species = "DRAGONITE", level = 50, moves = { "TACKLE" }, personality = 0 } }
@@ -93,6 +139,14 @@ t.check(boss("hard", 6, false, true) == "- MULTISCALE", "HARD, 6 badges: " .. bo
 t.check(boss("hard", 5, false, true) == "- -" and boss("normal", 8, true, true) == "- -", "not sooner, nor on NORMAL")
 t.check(boss("hard", 8, true, true) == "MAGIC_GUARD MULTISCALE", "HARD after the League")
 t.check(boss("ultra", 8, true, false) == "- -", "nor without Advance Items")
+
+BossAbilities.TABLES = tables
+t.check(boss("ultra", 8, true, true) == "- -", "nor in a table that is not approved yet")
+
+-- Kanto's bosses.
+Teams.register("frlg", require("adv_difficulty.src.teams.frlg"))
+t.check(Teams.signatureOf("leafgreen", 413) == "DRAGONITE" and Teams.signatureOf("firered", 414) == nil
+  and Teams.signatureOf("emerald", 413) == nil, "who each is known by")
 
 -- Legality.
 local function problems(later, installed)
