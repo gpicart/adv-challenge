@@ -9,16 +9,18 @@
 --   4. moves (src/Sets.lua), but for the ones the ROM gave moves to;
 --   5. what they hold (src/OrdinaryItems.lua);
 --   6. EVs, a share by the badges; their IVs and nature stay the ROM's.
+-- A GRUNT with a written team (src/GruntStep.lua) has it in place of 1 to 3.
 --
 -- Pure Lua: everything comes in `ctx`:
 --   ctx.difficulty, ctx.data (src/shared/GameData.lua's), ctx.isBoss(id, classId),
 --   ctx.untouched(id), ctx.zones (src/Zones.lua's), ctx.seed(classId, id),
---   ctx.national (is TRAINER DEX on NATIONAL?)
+--   ctx.national (is TRAINER DEX on NATIONAL?), and src/GruntStep.lua's
 local Side = require((...):gsub("OrdinaryStep$", "Side"))
 local Difficulty = require((...):gsub("OrdinaryStep$", "Difficulty"))
 local Extras = require((...):gsub("OrdinaryStep$", "Extras"))
 local FoeParty = require((...):gsub("OrdinaryStep$", "shared.FoeParty"))
 local Foreign = require((...):gsub("OrdinaryStep$", "Foreign"))
+local GruntStep = require((...):gsub("OrdinaryStep$", "GruntStep"))
 local OrdinaryItems = require((...):gsub("OrdinaryStep$", "OrdinaryItems"))
 local Sets = require((...):gsub("OrdinaryStep$", "Sets"))
 
@@ -123,9 +125,11 @@ end
 function OrdinaryStep.apply(trainerId, classId, party, ctx)
   if not OrdinaryStep.applies(trainerId, classId, ctx) then return party end
   local seed = ctx.seed(classId, trainerId)
-  evolve(party, ctx, seed)
-  if ctx.national then changeSome(trainerId, classId, party, ctx, seed) end
-  addExtra(trainerId, classId, party, ctx, seed)
+  if not GruntStep.write(trainerId, classId, party, ctx) then
+    evolve(party, ctx, seed)
+    if ctx.national then changeSome(trainerId, classId, party, ctx, seed) end
+    addExtra(trainerId, classId, party, ctx, seed)
+  end
   setsAndItems(party, ctx, seed)
   train(party, ctx)
   return party

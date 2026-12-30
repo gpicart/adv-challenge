@@ -129,6 +129,7 @@ local function step(difficulty, badges, party, who)
   for k, v in pairs(e) do data[k] = v end
   data.badges = function() return badges end
   data.itemBadges = data.badges
+  data.game = function() return "emerald" end
   data.build = function(_, species, level) return { species = species, level = level, evs = {} } end
   local ctx = {
     difficulty = difficulty, data = data, seed = function() return 1 end,

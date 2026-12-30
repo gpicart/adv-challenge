@@ -41,12 +41,14 @@ local MODULES = {
   "Legal", "AiFlags", "TurnCount", "TurnChoice", "ScriptFixes", "Field", "Sides", "Switches", "Heals",
   "Screens", "Weather", "Spent", "SetUps", "NewMovesAi", "Finish", "DoubleChoice",
   "Teamwork", "SpreadAbsorb", "Categories",
-  "Sets", "Extras", "OrdinaryItems", "OrdinaryStep", "Zones", "National", "Foreign", "Late",
+  "Sets", "Extras", "OrdinaryItems", "GruntStep", "OrdinaryStep", "Zones", "National", "Foreign", "Late",
 }
 local SHARED = { "Engine", "OptionsPage", "Bosses", "Evolution", "SpeciesData", "GameData", "SplitMod", "FoeSteps",
   "Regions" }
 -- The bosses' written teams, one table for each (src/teams/).
 local TEAM_TABLES = { "emerald", "rs", "frlg", "johto", "rocket" }
+-- And the GRUNTS', into the table of their region.
+local GRUNT_TABLES = { "johto" }
 
 -- The mod's own modules by name; `src` is the folder as `require` takes it.
 local function loadModules(src)
@@ -55,6 +57,7 @@ local function loadModules(src)
   m.Settings = require(src .. "shared.Settings").new(require(src .. "Options"))
   for _, name in ipairs(SHARED) do m[name] = require(src .. "shared." .. name) end
   for _, name in ipairs(TEAM_TABLES) do m.Teams.register(name, require(src .. "teams." .. name)) end
+  for _, name in ipairs(GRUNT_TABLES) do m.Teams.register(name, require(src .. "teams.grunts_" .. name)) end
   m.Switches.Heals, m.Switches.Field, m.Switches.Sides = m.Heals, m.Field, m.Sides
   return m
 end
@@ -171,25 +174,27 @@ end
 -- Where the trainer is from, for src/BossStep.lua: only with more than one
 -- region is it anything but the game being played.  A boss of a region read
 -- from no game goes by name in its table (src/teams/johto.lua), and so do that
--- mod's own (src/teams/rocket.lua).
+-- mod's own (src/teams/rocket.lua); an ordinary trainer of it by the `key` that
+-- mod says (src/teams/grunts_johto.lua).
 local function addRegion(ctx, app, foe)
   local region, romId = app.regions:trainer(foe.trainerId)
   ctx.zones = app.zones(region or app.regions:rows()[1])
   local drawn = not region and app.regions:drawnTrainer(foe.trainerId)
   local isOwn = app.bosses():isOwn(foe.trainerId)
-  local rom = engine("core.game3.scripting.trainers").get(foe.trainerId)
+  local Trainers = engine("core.game3.scripting.trainers")
+  local rom = Trainers.get(foe.trainerId)
   local Late, was = app.m.Late, rom and rom.party
   ctx.raised, ctx.stale = Late.raised(foe.party, was), Late.stale(foe.party, was)
   ctx.late = Late.is(foe.party, was)
-  if not region and not isOwn and not (drawn and drawn.boss) then return end
+  ctx.lent = rom and Trainers.pack().trainers[rom.id].lent -- what `get` gives has only the game's fields
   if region then
     ctx.game, ctx.romId = region.game, romId
   elseif isOwn then
     ctx.game, ctx.anyDex = "rocket", true
     ctx.romId = app.m.Teams.ownKey(rom.name, rom.party, require("src.mods.Gen3Compat").speciesName)
-  else
+  elseif drawn then
     ctx.game, ctx.anyDex = drawn.region, true
-    ctx.romId = rom and app.m.Teams.keyOf(drawn.region, rom.name, rom.party)
+    ctx.romId = not drawn.boss and drawn.key or rom and app.m.Teams.keyOf(drawn.region, rom.name, rom.party)
   end
 end
 
