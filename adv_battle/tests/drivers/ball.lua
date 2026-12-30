@@ -141,6 +141,48 @@ local function picker()
   Kit.stop()
 end
 
+-- As many kinds of ball as the bag takes, other mods' first (the highest
+-- numbers: A Tale Across the Sea's seven of KURT's).
+local function everyKind()
+  local ItemsData, counts = require("src.core.game3.items_data"), 0
+  for id = 999, 1, -1 do
+    if id ~= 5 and ItemsData.pocketOf(id) == "POKE_BALLS" and M.Bag.add(Kit.session().bag, id, 5) then
+      counts = counts + 1
+    end
+  end
+  return counts
+end
+
+-- What a ball looks like, to tell two apart.
+local function look(id)
+  local image, quad = require("mods.adv_battle.src.Paint").picture(id)
+  return tostring(image) .. " " .. table.concat({ quad:getViewport() }, ",")
+end
+
+-- RIGHT goes through them all, and each has a picture of its own.
+local function every()
+  if not beldum({}) then return end
+  local kinds, seen, looks, twice = everyKind(), 0, {}, {}
+  Kit.mod.lastBall:pick(rows()[1].id)
+  for _ = 1, kinds do
+    local id = last()
+    local own = look(id)
+    if looks[own] then twice[#twice + 1] = id .. " as " .. looks[own] else seen = seen + 1 end
+    looks[own] = id
+    Kit.mod.ballTurn.pouch:move(1)
+  end
+  Kit.equal(seen, kinds, "balls SELECT goes through, each with its picture")
+  Kit.equal(table.concat(twice, ", "), "", "none looks like another")
+  Kit.mod.setOption("hud", "off")
+  for k = 1, kinds, 3 do
+    Kit.mod.lastBall:pick(rows()[math.min(k + 1, kinds)].id)
+    holdFor(0.7, function() Kit.shot("every-" .. k) end)
+  end
+  Kit.mod.setOption("hud", "on")
+  Kit.mod.lastBall:pick(POKE)
+  Kit.stop()
+end
+
 local function boxesFull()
   if not beldum({ [POKE] = 5 }) then return end
   local BagMenu = require("src.ui.game3.bag_menu")
@@ -176,4 +218,4 @@ local function trainer()
   Kit.stop()
 end
 
-return Kit.run({ options, throw, sure, selectThrows, holdIsRealTime, picker, boxesFull, safari, trainer })
+return Kit.run({ options, throw, sure, selectThrows, holdIsRealTime, picker, every, boxesFull, safari, trainer })
