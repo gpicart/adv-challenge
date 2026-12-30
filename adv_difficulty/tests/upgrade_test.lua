@@ -23,10 +23,15 @@ local MOVES = {
   ROOST = { "FLYING", 0, 0 }, GIGA_IMPACT = { "NORMAL", 150, 90 }, SPIKES = { "GROUND", 0, 0 },
   ROCK_THROW = { "ROCK", 50, 90 }, DIG = { "GROUND", 60, 100 },
   SEISMIC_TOSS = { "FIGHTING", 100, 100 },
+  HEX = { "GHOST", 65, 100, "special" }, SHADOW_BALL = { "GHOST", 80, 100, "special" },
+  ICE_PUNCH = { "ICE", 75, 100, "special" }, PSYCHIC = { "PSYCHIC", 90, 100, "special" },
+  THUNDERBOLT = { "ELECTRIC", 95, 100, "special" }, DESTINY_BOND = { "GHOST", 0, 0 },
 }
 local SPECIES = {
   GOLEM = { types = { "ROCK", "GROUND" }, base = { atk = 110, spa = 55 }, pre = { "GEODUDE" }, tms = { "STONE_EDGE" },
     level = {} },
+  GENGAR = { types = { "GHOST", "POISON" }, base = { atk = 65, spa = 130 }, tms = { "SHADOW_BALL" },
+    level = { { 19, "HEX" } } },
   GEODUDE = { types = { "ROCK", "GROUND" }, base = { atk = 80, spa = 30 },
     tms = { "BULLDOZE", "DUAL_CHOP", "SEISMIC_TOSS" },
     level = { { 30, "IRON_HEAD" }, { 20, "ROCK_SLIDE" }, { 1, "U_TURN" }, { 1, "GIGA_IMPACT" } } },
@@ -83,6 +88,12 @@ check(not moves("GEODUDE", 40, 8, OLD):match("U_TURN") and not moves("GEODUDE", 
   "U-turn and Giga Impact never go in on their own")
 check(moves("SKARMORY", 40, 8, { "STEEL_WING", "SPIKES", "WHIRLWIND", "EARTHQUAKE" })
   == "STEEL_WING SPIKES ROOST EARTHQUAKE", "Roost for the ones that hold, in Whirlwind's place")
+
+local GENGAR_SET = { "THUNDERBOLT", "PSYCHIC", "ICE_PUNCH", "DESTINY_BOND" }
+check(moves("GENGAR", 45, 8, GENGAR_SET) == "THUNDERBOLT PSYCHIC SHADOW_BALL DESTINY_BOND",
+  "an older attack of the new type worth more goes in: " .. moves("GENGAR", 45, 8, GENGAR_SET))
+check(moves("GENGAR", 45, 4, GENGAR_SET) == "THUNDERBOLT PSYCHIC HEX DESTINY_BOND",
+  "but only within what the badges allow")
 
 local party = { { species = "GOLEM", level = 45, moves = OLD, moveIds = {} }, { species = "SKARMORY", level = 40,
   moves = { "SPIKES" }, moveIds = {} } }
