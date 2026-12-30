@@ -11,7 +11,7 @@ local Catching = require("src.core.game3.battle.catching")
 local t = require("shared.tests.kit").new()
 local MASTER, ULTRA, POKE, SURE = 1, 2, 4, 60
 
-for _, case in ipairs({ { 0, 0 }, { 17, 0 }, { 18, 1 }, { 88, 1 }, { 89, 2 }, { 178, 3 }, { 268, 4 },
+for _, case in ipairs({ { 0, 0 }, { 4, 0 }, { 5, 1 }, { 88, 1 }, { 89, 2 }, { 178, 3 }, { 268, 4 },
   { 357, 5 }, { 386, 5 } }) do
   t.check(CriticalCapture.factor(case[1]) == case[2], case[1] .. " caught: x" .. case[2])
 end
@@ -47,7 +47,7 @@ local state = { enemy = target, turn = 1 }
 local function said(ball)
   return CatchChance.of(Catching, ball, state, {}, function(...) return critical:threshold(...) end)
 end
-for _, count in ipairs({ 0, 18, 89, 178, 268, 357 }) do
+for _, count in ipairs({ 0, 5, 89, 178, 268, 357 }) do
   caught = count
   local all, criticals = throws(ULTRA, target, state)
   local odds = Catching.catchOdds(ULTRA, target, state, {})

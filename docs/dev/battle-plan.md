@@ -85,11 +85,11 @@ The later games' critical capture, with an animation of its own. Status: approve
 - Before the game's own roll, a critical one: `floor(odds * factor / 6)` out of 256, where `odds` is `Catching.catchOdds` (1 to 255: ball, HP, status, species). If it comes out, the ball catches, always; if not, the game's four shakes are rolled as ever.
 - The factor grows with the species caught. The later games' steps, put on the 386 species of these games:
 
-| Species caught | 0 | 18 | 89 | 178 | 268 | 357 |
+| Species caught | 0 | 5 | 89 | 178 | 268 | 357 |
 | --- | --- | --- | --- | --- | --- | --- |
 | Factor | none | x1 | x2 | x3 | x4 | x5 |
 
-  These are twice the later games' own factors (x0.5 to x2.5), which this mod had until 1.2.0: critical captures were too rare to notice (changed 2026-12-30).
+  These are twice the later games' own factors (x0.5 to x2.5), which this mod had until 1.2.0: critical captures were too rare to notice (changed 2026-12-30). The first step was 18 until then too: it is 5 so that a new player meets one early, when A Tale Across the Sea's professor calls to explain them.
 
 - The count is the whole Pokedex of the save, so inside A Tale Across the Sea every region adds to it.
 - It helps: an Ultra Ball at a species of catch rate 45 with a fifth of its HP goes from 31% to between 34% and 48%. A legendary of rate 3 hardly changes.

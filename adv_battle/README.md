@@ -47,7 +47,7 @@ With CRITICAL CATCH on, it counts that too.
 
 Any ball can make a critical capture, and one always catches. The ball flies with a golden trail, wiggles three times in the air and shakes only once on the ground.
 
-It is likelier the higher the game's own odds are and the more species you have caught: never with fewer than 18, and then more often from 18, 89, 178, 268 and 357. With an Ultra Ball at a Pokemon as hard to catch as a starter and with a fifth of its HP, it happens from 5% to 25% of the time.
+It is likelier the higher the game's own odds are and the more species you have caught: never with fewer than 5, and then more often from 5, 89, 178, 268 and 357. With an Ultra Ball at a Pokemon as hard to catch as a starter and with a fifth of its HP, it happens from 5% to 25% of the time.
 
 A Master Ball and the catching lessons never have one. The Safari Zone does.
 
