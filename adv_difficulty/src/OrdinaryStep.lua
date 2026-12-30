@@ -109,8 +109,9 @@ local function setsAndItems(party, ctx, seed)
   OrdinaryItems.give(party, env)
 end
 
-local function train(party, ctx)
+local function train(party, ctx, written)
   local share, env = Difficulty.ordinaryShare(ctx.difficulty, ctx.data.badges()), Difficulty.envOf(ctx.data)
+  if written then share = math.max(1, share - GruntStep.LESS_TRAINING) end
   for _, mon in ipairs(party) do Difficulty.trainMon(mon, share, env) end
 end
 
@@ -118,13 +119,14 @@ end
 function OrdinaryStep.apply(trainerId, classId, party, ctx)
   if not OrdinaryStep.applies(trainerId, classId, ctx) then return party end
   local seed = ctx.seed(classId, trainerId)
-  if not GruntStep.write(trainerId, classId, party, ctx) then
+  local written = GruntStep.write(trainerId, classId, party, ctx)
+  if not written then
     evolve(party, ctx, seed)
     if ctx.national then changeSome(trainerId, classId, party, ctx, seed) end
     addExtra(trainerId, classId, party, ctx, seed)
   end
   setsAndItems(party, ctx, seed)
-  train(party, ctx)
+  train(party, ctx, written)
   return party
 end
 

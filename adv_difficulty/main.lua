@@ -48,7 +48,7 @@ local SHARED = { "Engine", "OptionsPage", "Bosses", "Evolution", "SpeciesData", 
 -- The bosses' written teams, one table for each (src/teams/).
 local TEAM_TABLES = { "emerald", "rs", "frlg", "johto", "rocket" }
 -- And the GRUNTS', into the table of their region.
-local GRUNT_TABLES = { "emerald", "frlg", "johto" }
+local GRUNT_TABLES = { "emerald", "rs", "frlg", "johto" }
 
 -- The mod's own modules by name; `src` is the folder as `require` takes it.
 local function loadModules(src)

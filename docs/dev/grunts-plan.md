@@ -38,8 +38,10 @@ Every GRUNT with a person on a map, on HARD with six badges in each region
 - Levels stay: a written Pokemon takes the level of its slot, and those past
   the game's team the level of the last one.  LEVEL SCALING goes first, as for
   bosses, and a written Pokemon evolves for the level it is raised to.
-- They are still ordinary trainers: the ordinary share of EVs, ordinary items,
-  no healing items in the bag, from the first badge.
+- They are still ordinary trainers: ordinary items, no healing items in the
+  bag, from the first badge, and the ordinary training (EVs and IVs) but for a
+  third, as a written team is harder already.  With all of it they were as hard
+  as their bosses.
 - Moves are written, legal with Advance Moves and without it, and within the
   power that the badges allow (`Sets.CAPS`).  `better` gives an Advance Moves
   move where it can be known.
@@ -109,3 +111,18 @@ its teams as a table, before and after.
   Advance Moves and without, within the badges' power, no species twice.
 - The battle simulator on each place, before and after: harder, but a GRUNT
   is never harder than the boss of the place.
+
+## As it was built
+
+All five are in: Johto's 28, Kanto's 50 (and the two ADMINS of the ROCKET
+WAREHOUSE, who are ordinary trainers for the game), Emerald's 51, and Ruby's
+and Sapphire's 20 each.  What changed on the way:
+
+- The crowds, four or five Pokemon of a lower level in the game, bring four on
+  HARD and on ULTRA.
+- The first ones of the story bring two on HARD, and so do the three of
+  Emerald's SPACE CENTER who battle one after the other.
+- The GRUNT of PETALBURG WOODS keeps the game's team: there is no badge yet.
+- The themes are more than the ones above; the comment over each team in
+  `src/teams/grunts_*.lua` says its own.  Ruby and Sapphire have no move
+  tutors, so theirs have other moves than Emerald's.
