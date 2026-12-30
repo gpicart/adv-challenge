@@ -87,10 +87,12 @@ The later games' critical capture, with an animation of its own. Status: approve
 
 | Species caught | 0 | 18 | 89 | 178 | 268 | 357 |
 | --- | --- | --- | --- | --- | --- | --- |
-| Factor | none | x0.5 | x1 | x1.5 | x2 | x2.5 |
+| Factor | none | x1 | x2 | x3 | x4 | x5 |
+
+  These are twice the later games' own factors (x0.5 to x2.5), which this mod had until 1.2.0: critical captures were too rare to notice (changed 2026-12-30).
 
 - The count is the whole Pokedex of the save, so inside A Tale Across the Sea every region adds to it.
-- It helps a little: an Ultra Ball at a species of catch rate 45 with a fifth of its HP goes from 31% to between 32% and 39%. A legendary of rate 3 hardly changes.
+- It helps: an Ultra Ball at a species of catch rate 45 with a fifth of its HP goes from 31% to between 34% and 48%. A legendary of rate 3 hardly changes.
 - A ball that cannot fail can still be a critical capture, for the show. Never with a Master Ball, in the catching lessons, or with a ball that catches on its own from another mod. In the Safari Zone, yes.
 
 ### The chance
