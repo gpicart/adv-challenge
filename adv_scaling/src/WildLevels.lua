@@ -35,16 +35,18 @@ local function leftAlone(encounter, opts)
   return false
 end
 
--- The map the player stands on (or `mapId`), and its encounter table.
-local function currentMap(mapId)
+-- The map the player stands on (or `mapId`), and its encounter table (or
+-- `areas`).
+local function currentMap(mapId, areas)
   local session = engine("runtime").getSession()
   mapId = mapId or session and session.map
   if not mapId then
     local Map = package.loaded["src.core.game3.map"]
     mapId = Map and Map.current
   end
-  local ok, areas = pcall(function() return engine("encounters").tableFor(mapId) end)
-  return mapId, ok and areas or nil
+  if areas then return mapId, areas end
+  local ok, found = pcall(function() return engine("encounters").tableFor(mapId) end)
+  return mapId, ok and found or nil
 end
 
 -- The table its slot is looked for in: the map's own or, for a guest of
@@ -63,6 +65,10 @@ end
 --   opts.mapId, opts.guestsOf   for one that appears on the map: where, and
 --                    the guests' slots of a map's table (in a battle Advance
 --                    Wild puts them in the table itself)
+--   opts.areas, opts.reference   its table and the level it follows, when
+--                    they are known already (WildLevels.preview)
+-- An encounter with `keepSpecies` goes up without evolving: Advance DexNav's
+-- call of the one that lives on the map.
 -- Returns true when it was raised.
 function WildLevels.apply(encounter, battleOpts, opts)
   if not opts.on or type(encounter) ~= "table" or leftAlone(encounter, battleOpts) then return false end
@@ -70,13 +76,14 @@ function WildLevels.apply(encounter, battleOpts, opts)
   local level = tonumber(encounter.level)
   if not (species and level) then return false end
   local Scaling = opts.Scaling
-  local mapId, areas = currentMap(opts.mapId)
+  local mapId, areas = currentMap(opts.mapId, opts.areas)
   local roll = { species = species, level = level, personality = encounter.personality }
   local raised = Scaling.raiseWild(roll, {
     areas = tableOf(Scaling, areas, areas and opts.guestsOf and opts.guestsOf(areas), species, level),
     scripted = (battleOpts and (battleOpts.wildScripted or battleOpts.legendary))
       or encounter.wildScripted or encounter.legendary or encounter.specialWild,
-    reference = opts.TrainerLevels.reference(opts.scaleFrom, Scaling),
+    keepSpecies = encounter.keepSpecies,
+    reference = opts.reference or opts.TrainerLevels.reference(opts.scaleFrom, Scaling),
     data = opts.data, mapId = mapId,
   })
   if not raised then return false end
@@ -93,6 +100,19 @@ function WildLevels.apply(encounter, battleOpts, opts)
     encounter[key] = nil
   end
   return true
+end
+
+-- What the wild ones of `areas`, a map's encounter table, are in a battle: a
+-- function (species, level) that answers both as they would be there.  Nil
+-- with WILD SCALING off.  `opts` as for WildLevels.apply.
+function WildLevels.preview(areas, opts)
+  if not opts.on then return nil end
+  opts.areas, opts.reference = areas, opts.TrainerLevels.reference(opts.scaleFrom, opts.Scaling)
+  return function(species, level)
+    local encounter = { species = species, level = level }
+    WildLevels.apply(encounter, nil, opts)
+    return encounter.species, encounter.level
+  end
 end
 
 -- Wraps BattleBridge.startWild once.  `options()` answers the opts of

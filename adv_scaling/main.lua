@@ -19,7 +19,8 @@
 -- `exports.writtenRematch(trainerId)` says whether the battle being built is
 -- a leader's rematch with a team of src/teams/leaders.lua;
 -- `exports.rolledSpecies(encounter)` what a wild one that evolved on the map
--- was before, for Advance DexNav's chain.
+-- was before, for Advance DexNav's chain; `exports.wildPreview(areas)` what
+-- the wild ones of a map's table are in a battle, for its screens.
 
 local MODULES = { "Scaling", "TrainerLevels", "WildLevels", "Rematch", "RematchTalk", "LeaderRematch",
   "LeaderToday", "SeenWild" }
@@ -106,12 +107,16 @@ local function installWild(app)
       TrainerLevels = m.TrainerLevels,
     }
   end
-  app.seen = m.SeenWild.install(app.mod, function(encounter, mapId)
-    local opts = app.wildOptions()
-    local wild = app.mod.find("adv_wild")
+  -- And Advance Wild's guests, for one that is not in a battle.
+  local function mapOptions(mapId)
+    local opts, wild = app.wildOptions(), app.mod.find("adv_wild")
     opts.mapId, opts.guestsOf = mapId, wild and wild.exports and wild.exports.guestsOf
-    m.WildLevels.apply(encounter, nil, opts)
+    return opts
+  end
+  app.seen = m.SeenWild.install(app.mod, function(encounter, mapId)
+    m.WildLevels.apply(encounter, nil, mapOptions(mapId))
   end)
+  function app.wildPreview(areas) return m.WildLevels.preview(areas, mapOptions()) end
   m.WildLevels.install(engine("core.game3.battle_bridge"), app.wildOptions, app.seen.raised)
 end
 
@@ -170,6 +175,7 @@ local function export(exports, app)
   exports.bosses = app.bosses
   for _, name in ipairs(MODULES) do exports[name] = m[name] end
   exports.wildOptions, exports.rolledSpecies = app.wildOptions, app.seen.rolledSpecies
+  exports.wildPreview = app.wildPreview
 end
 
 return function(mod)

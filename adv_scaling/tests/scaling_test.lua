@@ -204,6 +204,10 @@ roll = { species = ids.ZIGZAGOON, level = 3 }
 Scaling.raiseWild(roll, { areas = areas, reference = 45, data = data, mapId = 1 })
 check(roll.level == 33 and roll.species == ids.LINOONE and roll.evolvedFrom == ids.ZIGZAGOON,
   "common Zigzagoon 33 counts 23: Linoone")
+roll = { species = ids.ZIGZAGOON, level = 3 }
+Scaling.raiseWild(roll, { areas = areas, reference = 45, data = data, mapId = 1, keepSpecies = true })
+check(roll.level == 33 and roll.species == ids.ZIGZAGOON and not roll.evolvedFrom,
+  "keepSpecies: raised, still a Zigzagoon")
 roll = { species = ids.ODDISH, level = 5 }
 Scaling.raiseWild(roll, { areas = areas, reference = 31, data = data, mapId = 1 })
 check(roll.level == 21 and names[roll.species] == "GLOOM", "rare Oddish 21 -> Gloom")
