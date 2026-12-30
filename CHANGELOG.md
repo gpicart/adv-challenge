@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- With Advance Moves, on HARD and ULTRA, a boss's Pokemon no longer gets a new move when it can have an older one that is clearly better. With A Tale Across the Sea, KAREN's Gengar has Shadow Ball and no longer Hex, and so do AGATHA's and SILVER's last ones. Some of the other bosses' Pokemon have Sludge Bomb in place of Venoshock, or Earthquake in place of Bulldoze, when your badges allow it.
 - With Advance Battle, the background no longer leaves a dark bar at each side of the screen when a move shakes it: Earthquake, Magnitude, Fissure, Eruption and others. It was an error of gen1recomp; the original games draw the whole width.
 - With A Tale Across the Sea, JESSIE and JAMES bring as many POKéMON each on HARD too. In ROCKET HIDEOUT, POKéMON TOWER and MT. CHIMNEY JAMES had two against her three.
 - Advance Scaling tells the DexNav of the next Advance Dex which wild Pokemon WILD SCALING evolves and to what level, so it shows the ones you will fight, and lets it call one that has not evolved.

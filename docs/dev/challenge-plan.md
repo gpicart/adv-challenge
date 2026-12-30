@@ -399,7 +399,10 @@ New moves (adv_moves; Pokemon and moves approved by gpicart as tables,
   NATIONAL share it and a set without adv_moves stays as written. A new move
   goes in as a status move for the species in `Upgrade.STATUS`, for an attack
   of its type worth 1.15 times less, or, up to two a set, for a move that does
-  little or the weakest attack when it brings a type the set lacks.
+  little or the weakest attack when it brings a type the set lacks. If the
+  Pokemon may have an older attack of that type and side worth over 1.2 times
+  the new one, with no drawback, that one goes in instead (`Upgrade.OLDER`;
+  gpicart, 2026-12-30: KAREN's Gengar had Hex and not Shadow Ball).
 - `src/NewMoves.lua` has the moves by name and what each is worth: the engine
   gives them all effect 0. `src/Known.lua` answers what a Pokemon may know:
   its level, the TMs (items 751-799) and tutors (from 101) of adv_moves, none
