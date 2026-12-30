@@ -48,6 +48,14 @@ local store = {
   get = function(_, key, default) local v = bucket[key]; if v == nil then return default end; return v end,
   set = function(_, key, value) bucket[key] = value end,
 }
+-- Whose date it is: the computer's, or that of the day and night mod.
+check(Leaders.today() == os.date("%Y-%m-%d"), "the computer's date")
+local day
+Leaders.follow(function() return day end)
+check(Leaders.today() == os.date("%Y-%m-%d"), "without the day and night mod too")
+day = { exports = { now = function() return os.time({ year = 2026, month = 5, day = 6, hour = 12 }) end } }
+check(Leaders.today() == "2026-05-06", "with it, the nights slept count")
+
 Leaders.today = function() return "2026-12-25" end
 check(not Leaders.done(store, 265), "not fought yet")
 Leaders.won(store, 265)
