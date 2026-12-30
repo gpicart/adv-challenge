@@ -103,6 +103,17 @@ got = equipped({}, false)
 t.check(got == "TACKLE DIG PECK THRASH ORAN_BERRY", "nothing it can have: as it was: " .. got)
 got = equipped({ EARTH_POWER = true }, true, "RIVALRY")
 t.check(got == "TACKLE DIG PECK THRASH ORAN_BERRY", "not with another ability: " .. got)
+
+-- Moves for the bosses of one table only.
+local function inTable(name)
+  BossAbilities.WORTH.NIDOKING = { "SHEER_FORCE", only = "emerald", moves = "DIG" }
+  local e, mon = env("all"), { species = "NIDOKING", moves = { "TACKLE" } }
+  e.table, e.known, e.moves = name, function() return { DIG = true } end, function(m) return m.moves end
+  BossAbilities.apply({ mon }, e)
+  return mon.adv_later .. " " .. table.concat(mon.moves, " ")
+end
+t.check(inTable("emerald") == "SHEER_FORCE DIG TACKLE", "its table's: " .. inTable("emerald"))
+t.check(inTable("rs") == "SHEER_FORCE TACKLE", "elsewhere the ability with its own moves: " .. inTable("rs"))
 BossAbilities.WORTH.NIDOKING = "SHEER_FORCE"
 
 -- In the step of a boss: before what it holds, by the badges of all regions.
@@ -126,7 +137,7 @@ local function stepData(badges, league, installed)
   return data
 end
 local tables = BossAbilities.TABLES
-t.check(tables.frlg and not tables.emerald and not tables.rs and not tables.johto, "Kanto's bosses only, for now")
+t.check(tables.frlg and tables.emerald and tables.rs and not tables.johto, "Kanto's and Hoenn's bosses, for now")
 BossAbilities.TABLES = { emerald = true }
 local function boss(difficulty, badges, league, installed)
   local party = { { species = "ALAKAZAM", level = 50, moves = { "TACKLE" }, personality = 0 },
@@ -140,13 +151,18 @@ t.check(boss("hard", 5, false, true) == "- -" and boss("normal", 8, true, true) 
 t.check(boss("hard", 8, true, true) == "MAGIC_GUARD MULTISCALE", "HARD after the League")
 t.check(boss("ultra", 8, true, false) == "- -", "nor without Advance Items")
 
-BossAbilities.TABLES = tables
+BossAbilities.TABLES = { frlg = true }
 t.check(boss("ultra", 8, true, true) == "- -", "nor in a table that is not approved yet")
+BossAbilities.TABLES = tables
 
--- Kanto's bosses.
-Teams.register("frlg", require("adv_difficulty.src.teams.frlg"))
+-- Who each boss is known by.
+for _, name in ipairs({ "frlg", "emerald", "rs" }) do
+  Teams.register(name, require("adv_difficulty.src.teams." .. name))
+end
 t.check(Teams.signatureOf("leafgreen", 413) == "DRAGONITE" and Teams.signatureOf("firered", 414) == nil
-  and Teams.signatureOf("emerald", 413) == nil, "who each is known by")
+  and Teams.signatureOf("emerald", 413) == nil, "Kanto's")
+t.check(Teams.signatureOf("emerald", 272) == "KINGDRA" and Teams.signatureOf("ruby", 272) == nil
+  and Teams.signatureOf("sapphire", 34) == "SHARPEDO", "Hoenn's, JUAN's in Emerald and WALLACE's in Ruby")
 
 -- Legality.
 local function problems(later, installed)

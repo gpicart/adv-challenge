@@ -6,8 +6,8 @@ species and the second one that some got later (its
 No trainer has any of them. On HARD and ULTRA the bosses get them, and the AI
 learns to use them and to play against the player's.
 
-Status: the base, the AI and Kanto's bosses are in. Hoenn, Johto and ACE TRAINERS
-are not: `BossAbilities.TABLES` keeps the list away from bosses whose table is
+Status: the base, the AI and the bosses of Kanto and Hoenn are in. Johto and ACE
+TRAINERS are not: `BossAbilities.TABLES` keeps the list away from bosses whose table is
 not approved.
 
 ## What gpicart picked (2026-12-30)
@@ -75,12 +75,6 @@ Those met before the sixth badge show theirs on ULTRA and in rematches.
 
 | Region | Boss | Pokemon | Ability |
 | --- | --- | --- | --- |
-| Hoenn | FLANNERY | Torkoal | Drought |
-| Hoenn | NORMAN | Kecleon | Protean |
-| Hoenn | WINONA | Xatu | Magic Bounce |
-| Hoenn | MATT, ARCHIE | Sharpedo | Speed Boost |
-| Hoenn | JUAN | Crawdaunt | Adaptability |
-| Hoenn | DRAKE | Salamence | Moxie |
 | Johto | JASMINE | Steelix | Sheer Force |
 | Johto | PRYCE | Cloyster | Skill Link |
 | Johto | CLAIR | Kingdra | Sniper |
@@ -132,6 +126,63 @@ Infiltrator stop never came up. Left out, measured: Moxie for Gyarados (the same
 as Intimidate, 96 battles a side), Reckless Hitmonlee, Technician Persian and Mr. Mime,
 Sheer Force Steelix, Harvest Exeggutor, Dry Skin Jynx, Chlorophyll Venusaur, and
 Life Orb for Alakazam's Focus Sash.
+
+### Hoenn, approved (2026-12-30)
+
+In `src/teams/emerald.lua` and `src/teams/rs.lua`. For the three games where
+none is named; RS is Ruby and Sapphire.
+
+| Boss | Signature | Others that gain |
+| --- | --- | --- |
+| TABITHA, Mt. Chimney | Torkoal, Drought | Golbat, Infiltrator (Emerald) |
+| MAXIE, Mt. Chimney | Golbat, Infiltrator | |
+| ARCHIE, Mt. Chimney (RS) | Sharpedo, Speed Boost | Golbat, Infiltrator |
+| FLANNERY | Torkoal, Drought | |
+| NORMAN | Kecleon, Protean | |
+| SHELLY, Weather Institute; COURTNEY (RS) | Golbat, Infiltrator | |
+| Rival, from Route 119 | Combusken, Speed Boost; without it Pelipper, Drizzle (Emerald) or Breloom, Technician (RS), when the team has it | Pelipper or Breloom beside Combusken |
+| WINONA | Xatu, Magic Bounce | Pelipper, Drizzle |
+| TABITHA, hideout and Space Center | Golbat, Infiltrator | |
+| MAXIE, hideout (Emerald), Seafloor Cavern (RS) | Torkoal, Drought | Crobat, Infiltrator |
+| MATT | Sharpedo, Speed Boost | Crawdaunt, Adaptability; Golbat, Infiltrator (Emerald) |
+| TATE and LIZA | Xatu, Magic Bounce | |
+| MAXIE, Space Center | Crobat, Infiltrator | |
+| SHELLY, Seafloor Cavern | Crawdaunt, Adaptability | Sharpedo, Speed Boost |
+| ARCHIE, Seafloor Cavern | Sharpedo, Speed Boost | Crawdaunt, Adaptability; Crobat, Infiltrator |
+| JUAN | Kingdra, Sniper | Crawdaunt, Adaptability |
+| SIDNEY | Crawdaunt, Adaptability | Sharpedo, Speed Boost |
+| DRAKE | Salamence, Moxie | Dragonite, Multiscale; Kingdra, Sniper |
+| STEVEN | Cradily, Storm Drain | |
+| BRAWLY, rematches | Hariyama, Sheer Force | Breloom, Technician; Heracross, Moxie; Hitmonchan, Iron Fist |
+| FLANNERY, rematches | Torkoal, Drought | Ninetales, Drought |
+| WINONA, rematches | Pelipper, Drizzle | Dragonite, Multiscale |
+| TATE and LIZA, rematches | Xatu, Magic Bounce | Slowbro or Slowking, Regenerator |
+| JUAN, rematches | Kingdra, Sniper | Politoed, Drizzle; Crawdaunt, Adaptability |
+
+Boss wins, each boss against itself with the same seeds, before and with all of
+them. The player's level is set for each boss on HARD and 5 higher on ULTRA:
+
+| | Battles a side | Before | With them |
+| --- | --- | --- | --- |
+| Emerald, HARD, single | 200 | 42% | 60% |
+| Emerald, HARD, double | 168 | 54% | 61% |
+| Emerald, ULTRA, single | 160 | 8% | 14% |
+| Emerald, ULTRA, double | 126 | 21% | 21% |
+| Ruby, HARD | 200 | 57% | 54% |
+| Ruby, ULTRA | 160 | 4% | 8% |
+
+- With the final code, Emerald HARD single +17 points (168 a side) and Ruby HARD
+  the same as before (126).
+- Sharpedo's moves are for Emerald only. In Ruby it already has a good physical
+  set and won 8 to 13 points less with the new ones (60 a side). SHELLY is known
+  by Crawdaunt because Sharpedo is the one that weighs most.
+- Sapphire has Ruby's teams and was not measured apart. NATIONAL was not measured.
+- The list is one for all regions, so in Kanto LANCE's Kingdra has Sniper in his
+  rematch, and on NATIONAL he, BRUNO and the rival gain a few more.
+- Left out, measured: Prankster Sableye with Will-O-Wisp, Cursed Body Banette, Ice
+  Body Walrein with Hail, Moxie Mightyena, Toxic Boost Zangoose (worse in double
+  battles), Super Luck Absol, Sheer Force Tauros, Technician Hitmontop, Speed Boost
+  Carvanha.
 
 ## The AI
 

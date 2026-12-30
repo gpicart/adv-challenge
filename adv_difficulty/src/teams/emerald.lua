@@ -10,7 +10,7 @@
 -- may be (docs/dev/challenge-plan.md, "Difficulty").
 local boss = require((...):gsub("teams%.emerald$", "shared.Rows")).new()
 local team, extras, mon, H = boss.team, boss.addTo, boss.mon, boss.HARD
-local swap = boss.swap
+local swap, signature = boss.swap, boss.signature
 
 -- ROXANNE (0 badges)
 team({265}, {
@@ -302,10 +302,10 @@ extras({264}, { mon("DRAGONITE", { "DRAGON_CLAW", "AERIAL_ACE", "EARTHQUAKE", "T
 -- What gpicart changed after (2026-12-24): of the game's own Pokemon and the
 -- ones above, those that should have evolved by then, second ones of a kind
 -- and very weak ones.
-swap({592, 593, 599, 769}, {  -- Rival
+swap({592, 593, 599, 600, 768, 769}, {  -- Rival
   { "ZIGZAGOON", mon("ELECTRIKE", { "SHOCK_WAVE", "THUNDER_WAVE", "HOWL", "SWIFT" }) },
 })
-swap({521, 530, 524, 527}, {  -- Rival
+swap({521, 524, 527, 530, 533, 536}, {  -- Rival
   { "ZIGZAGOON", mon("ELECTRIKE", { "SHOCK_WAVE", "QUICK_ATTACK", "THUNDER_WAVE", "HOWL" }) },
 })
 swap({597}, {  -- Tabitha
@@ -316,7 +316,7 @@ swap({597}, {  -- Tabitha
 swap({602}, {  -- Maxie
   { "ZUBAT", mon("GOLBAT", { "AERIAL_ACE", "FAINT_ATTACK", "QUICK_ATTACK", "TOXIC" }) },
 })
-swap({522, 531, 525, 528, 661, 662, 663}, {  -- Rival
+swap({522, 525, 528, 531, 534, 537, 661, 662, 663, 664, 665, 666}, {  -- Rival
   { "LINOONE", mon("MANECTRIC", { "SPARK", "CRUNCH", "THUNDER_WAVE", "HOWL" }) },
 })
 swap({732}, {  -- Tabitha
@@ -385,5 +385,30 @@ swap({798}, {  -- Juan
 swap({799, 800}, {  -- Juan
   { "POLIWHIRL", mon("POLITOED", { "SURF", "HYPNOSIS", "ICE_BEAM", "RAIN_DANCE" }) },
 })
+
+-- Who has an ability of the later games first (src/abilities/Worth.lua), as
+-- gpicart approved them (2026-12-30).  ROXANNE, WATTSON, NORMAN's
+-- rematches, WALLY, PHOEBE, GLACIA and WALLACE have nobody who gains by one.
+signature({597}, "TORKOAL")                               -- Tabitha, Mt. Chimney
+signature({602}, "GOLBAT")                                -- Maxie, Mt. Chimney
+signature({268, 782, 783, 784, 785}, "TORKOAL")           -- Flannery and her rematches
+signature({269}, "KECLEON")                               -- Norman
+signature({32}, "GOLBAT")                                 -- Shelly, Weather Institute
+signature({525, 534, 662, 665}, "COMBUSKEN")              -- Rival, Route 119 and Lilycove
+signature({522, 661, 664}, "PELIPPER")                    -- the same
+signature({270}, "XATU")                                  -- Winona
+signature({790, 791, 792, 793}, "PELIPPER")               -- her rematches
+signature({732, 514}, "GOLBAT")                           -- Tabitha, hideout and Space Center
+signature({601}, "TORKOAL")                               -- Maxie, Magma Hideout
+signature({734}, "CROBAT")                                -- Space Center
+signature({30}, "SHARPEDO")                               -- Matt
+signature({271, 794, 795, 796, 797}, "XATU")              -- Tate&Liza and their rematches
+signature({33}, "CRAWDAUNT")                              -- Shelly, Seafloor Cavern
+signature({34}, "SHARPEDO")                               -- Archie
+signature({272, 798, 799, 800, 801}, "KINGDRA")           -- Juan and his rematches
+signature({774, 775, 776, 777}, "HARIYAMA")               -- Brawly's rematches
+signature({261}, "CRAWDAUNT")                             -- Sidney
+signature({264}, "SALAMENCE")                             -- Drake
+signature({804}, "CRADILY")                               -- Steven
 
 return boss

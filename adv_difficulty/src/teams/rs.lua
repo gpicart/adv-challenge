@@ -10,7 +10,7 @@
 -- may be (docs/dev/challenge-plan.md, "Difficulty").
 local boss = require((...):gsub("teams%.rs$", "shared.Rows")).new()
 local team, extras, mon, H = boss.team, boss.addTo, boss.mon, boss.HARD
-local swap = boss.swap
+local swap, signature = boss.swap, boss.signature
 
 -- ROXANNE (0 badges)
 team({265}, {
@@ -280,16 +280,16 @@ extras({264}, { mon("KINGDRA", { "SURF", "ICE_BEAM", "DRAGONBREATH", "RAIN_DANCE
 -- What gpicart changed after (2026-12-24): of the game's own Pokemon and the
 -- ones above, those that should have evolved by then, second ones of a kind
 -- and very weak ones.
-swap({521, 530, 524, 527}, {  -- Rival
+swap({521, 524, 527, 530, 533, 536}, {  -- Rival
   { "ZIGZAGOON", mon("ELECTRIKE", { "SHOCK_WAVE", "QUICK_ATTACK", "THUNDER_WAVE", "HOWL" }) },
 })
 swap({597, 31}, {  -- Matt, Tabitha
   { "POOCHYENA", mon("MIGHTYENA", { "BITE", "POISON_FANG", "YAWN", "HOWL" }) },
 })
-swap({522, 661}, {  -- Rival
+swap({522, 531, 661, 664}, {  -- Rival
   { "LINOONE", mon("MANECTRIC", { "SPARK", "CRUNCH", "THUNDER_WAVE", "HOWL" }) },
 })
-swap({525, 528, 662, 663}, {  -- Rival
+swap({525, 528, 534, 537, 662, 663, 665, 666}, {  -- Rival
   { "SHROOMISH", mon("BRELOOM", { "STUN_SPORE", "LEECH_SEED", "BRICK_BREAK", "GIGA_DRAIN" }) },
   { "LINOONE", mon("MANECTRIC", { "SPARK", "CRUNCH", "THUNDER_WAVE", "HOWL" }) },
 })
@@ -307,5 +307,28 @@ swap({264}, {  -- Drake
 swap({657, 658, 659, 660}, {  -- Wally
   { "DELCATTY", mon("AGGRON", { "ROCK_TOMB", "EARTHQUAKE", "DOUBLE_EDGE", "IRON_TAIL" }) },
 })
+
+-- Who has an ability of the later games first (src/abilities/Worth.lua), as
+-- gpicart approved them (2026-12-30).  ROXANNE, WATTSON, WALLACE,
+-- WALLY, PHOEBE, GLACIA and MATT at Mt. Chimney have nobody who gains by one.
+signature({597}, "TORKOAL")                               -- Tabitha, Mt. Chimney
+signature({602}, "GOLBAT")                                -- Maxie, Mt. Chimney
+signature({35}, "SHARPEDO")                               -- Archie, Mt. Chimney
+signature({268}, "TORKOAL")                               -- Flannery
+signature({269}, "KECLEON")                               -- Norman
+signature({32}, "GOLBAT")                                 -- Shelly, Weather Institute
+signature({599, 600}, "GOLBAT")                           -- Courtney
+signature({525, 534, 662, 665}, "COMBUSKEN")              -- Rival, Route 119 and Lilycove
+signature({528, 537, 663, 666}, "BRELOOM")                -- the same
+signature({270}, "XATU")                                  -- Winona
+signature({596}, "GOLBAT")                                -- Tabitha, hideout
+signature({30}, "SHARPEDO")                               -- Matt
+signature({271}, "XATU")                                  -- Tate&Liza
+signature({601}, "TORKOAL")                               -- Maxie, Seafloor Cavern
+signature({33}, "CRAWDAUNT")                              -- Shelly
+signature({34}, "SHARPEDO")                               -- Archie
+signature({261}, "CRAWDAUNT")                             -- Sidney
+signature({264}, "SALAMENCE")                             -- Drake
+signature({335}, "CRADILY")                               -- Steven
 
 return boss
