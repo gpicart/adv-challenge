@@ -66,7 +66,8 @@ t.check(given({ { species = "TORCHIC", adv_row = { later = "MAGIC_GUARD" } } }, 
 local function stepData(badges, league, installed)
   local base = { hp = 60, atk = 60, def = 60, spe = 60, spa = 60, spd = 60 }
   local data = {
-    badges = function() return 0 end, itemBadges = function() return badges end, league = function() return league end,
+    badges = function() return 0 end, moveBadges = function() return 0 end,
+    itemBadges = function() return badges end, league = function() return league end,
     game = function() return "emerald" end, base = function() return base end, evolutions = function() return {} end,
     preEvolutions = function() return {} end, levelMoves = function() return {} end,
     machineMoves = function() return {} end, tutorMoves = function() return {} end, eggMoves = function() return {} end,

@@ -185,6 +185,12 @@ local function addGameLookups(app)
       -- What the teams hold goes by the badges of every region, as the clerk of
       -- Advance Items; with FRESH START on, badges() has only those of one.
       function data.itemBadges() return app.regions:badgeCount() or data.badges() end
+      -- The moves of the teams go by the region's badges until the player has
+      -- the eight of one: then they carry its TMs, and so do the trainers.
+      function data.moveBadges()
+        local most = app.regions:mostBadges() or 0
+        return most >= m.Sets.FREE_BADGES and most or data.badges()
+      end
       -- Any region's League, as for what the clerk sells.
       function data.league()
         local won = app.regions:anyLeague()

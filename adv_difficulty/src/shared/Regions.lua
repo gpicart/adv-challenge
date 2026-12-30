@@ -62,6 +62,13 @@ function Regions:badgeCount()
   return badges and badges.count() or nil
 end
 
+-- The most badges the player has of one region; nil without the mod.
+function Regions:mostBadges()
+  local most
+  for _, row in ipairs(self:all()) do most = math.max(most or 0, row.badges()) end
+  return most
+end
+
 -- Has the player won a League, any region's?  nil without the mod.
 function Regions:anyLeague()
   local all = self:all()

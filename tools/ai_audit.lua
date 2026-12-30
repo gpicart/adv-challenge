@@ -33,10 +33,17 @@
 --   AUDIT_DOUBLES 1: the trainers who fight double battles
 --   AUDIT_DIFFICULTY  normal (default), hard or ultra; the last two play SHARP
 --   AUDIT_BADGES  how many badges the player has (default 0)
+--   AUDIT_FREE    1: as if the player had all the badges of another region
+--   AUDIT_TMS     1: the player's Pokemon have the best attacks they can learn
+--                 by level, TM, tutor or egg, of four types
 --   AUDIT_LIMIT   at most this many trainers (a quick try)
 --   AUDIT_TEAM    the player's Pokemon in place of the stock ones, a comma
 --                 list; "RHYDON:LIGHTNING_ROD" is one with that ability, which
 --                 may be of the later games with Advance Items
+--   AUDIT_FOES    one team for every trainer, at level 50, to try a rule: a
+--                 comma list of "BLAZIKEN:SPEED_BOOST:PROTECT+BLAZE_KICK"
+--                 (the ability may be empty); any trainer then counts for
+--                 AUDIT_DOUBLES
 --   DRIVER_SEED   the battles' random stream (default 1)
 local VERSION = os.getenv("ADV_DRIVER_VERSION") or "emerald"
 
@@ -131,7 +138,9 @@ local function readConfig()
     doubles = os.getenv("AUDIT_DOUBLES") == "1",
     difficulty = os.getenv("AUDIT_DIFFICULTY") or "normal",
     badges = tonumber(os.getenv("AUDIT_BADGES") or "") or 0,
+    free = os.getenv("AUDIT_FREE") == "1", tms = os.getenv("AUDIT_TMS") == "1",
     team = os.getenv("AUDIT_TEAM"),
+    foes = os.getenv("AUDIT_FOES") ~= "" and os.getenv("AUDIT_FOES") or nil,
     out = os.getenv("AUDIT_OUT") or "/tmp/ai_report.tsv",
   }
 end
@@ -285,6 +294,30 @@ local function giveAbility(run, mon, species, name)
   error(name .. " is no ability of number " .. species)
 end
 
+-- The four best attacks a Pokemon can have, each of another type.
+local function bestAttacks(run, species, level)
+  local ex, name = run.challenge, run.eng.G3.speciesName(species)
+  local data, mon, list, types = ex.gameData(), { species = name, level = level }, {}, {}
+  for move in pairs(ex.Known.of(mon, { data = data, badges = 8 })) do
+    list[#list + 1] = { move = move, worth = ex.Sets.worth(mon, move, data) }
+  end
+  table.sort(list, function(a, b) return a.worth > b.worth or a.worth == b.worth and a.move < b.move end)
+  local out = {}
+  for _, row in ipairs(list) do
+    local kind = data.move(row.move).type
+    if row.worth > 0 and not types[kind] and #out < 4 then
+      out[#out + 1], types[kind] = run.eng.G3.moveId(row.move), true
+    end
+  end
+  return out
+end
+
+local function teachTms(run, mon, species, level)
+  mon.moves = bestAttacks(run, species, level)
+  mon.pp = {}
+  for i in ipairs(mon.moves) do mon.pp[i] = 15 end
+end
+
 local function playerTeam(run, level)
   local eng, session = run.eng, run.session
   session.party = {}
@@ -294,6 +327,7 @@ local function playerTeam(run, level)
     assert(sp, "no species " .. name)
     eng.Party.giveMon(session, sp, level)
     if ability ~= "" then giveAbility(run, session.party[i], sp, ability) end
+    if run.config.tms then teachTms(run, session.party[i], sp, level) end
   end
   return (eng.PartyView.fromSession(session.party, nil))
 end
@@ -448,9 +482,33 @@ local function startBattle(run, foe, trainerId, party)
     trainerClassName = foe.trainerClassName, playerGender = 1, trainerItems = foe.items })
 end
 
+-- The team of AUDIT_FOES in place of the trainer's.
+local LAB_LEVEL, LAB_STATS = 50, { "hp", "atk", "def", "spe", "spa", "spd" }
+
+local function labRow(run, entry)
+  local name, ability, moves = entry:match("^([^:]+):?([^:]*):?(.*)$")
+  local species = assert(run.eng.Pokemon.speciesFromName(name), "no species " .. name)
+  local row = { species = species, level = LAB_LEVEL, moves = {}, personality = 0x88, iv = 31, ivs = {}, evs = {} }
+  for _, stat in ipairs(LAB_STATS) do row.ivs[stat], row.evs[stat] = 31, 84 end
+  for move in moves:gmatch("[^+]+") do
+    row.moves[#row.moves + 1] = assert(run.eng.G3.moveId(move), "no move " .. move)
+  end
+  if ability ~= "" then giveAbility(run, row, species, ability) end
+  return row
+end
+
+local function labFoe(run, foe)
+  local out = {}
+  for key, value in pairs(foe) do out[key] = value end
+  out.party, out.items, out.doubleBattle = {}, {}, run.config.doubles
+  for entry in run.config.foes:gmatch("[^,%s]+") do out.party[#out.party + 1] = labRow(run, entry) end
+  for key, value in pairs(out.party[1]) do out[key] = value end
+  return out
+end
+
 local function playBattle(run, level, trainerId, info, foe)
   local eng, counts, seed = run.eng, run.counts, run.config.seed
-  foe = withHookedParty(eng, foe, trainerId)
+  foe = run.config.foes and labFoe(run, foe) or withHookedParty(eng, foe, trainerId)
   eng.Rng.SeedRng((seed * 7919 + trainerId * 104729) % 65536)
   math.randomseed(seed * 100003 + trainerId)
   local party = playerTeam(run, topLevel(foe.party))
@@ -505,7 +563,7 @@ local function playLevel(run, level, first)
     local foe = info and Trainers.foeFromId(trainerId)
     if not foe then
       if first then counts.empty = counts.empty + 1 end
-    elseif (foe.doubleBattle and true or false) ~= config.doubles then
+    elseif not config.foes and (foe.doubleBattle and true or false) ~= config.doubles then
       if first then counts.skipped = counts.skipped + 1 end
     elseif (not config.only or tostring(info.className):match(config.only))
       and (not config.limit or done < config.limit) then
@@ -602,6 +660,9 @@ local function audit(game)
   watchDecisions(run)
   run.out = openTsv(config.out, run.columns)
   setBadges(config.badges)
+  if config.free and challenge then
+    challenge.gameData().moveBadges = function() return challenge.Sets.FREE_BADGES end
+  end
   say("trainers %d, levels %s, seed %d", run.trainers, table.concat(config.levels, ","), config.seed)
   for i, level in ipairs(config.levels) do
     if not setLevel(challenge, level, config.difficulty) then

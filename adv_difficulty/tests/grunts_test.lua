@@ -26,6 +26,7 @@ local MOVES = { BITE = { type = "DARK", power = 60, accuracy = 100, effect = 31 
 local function dataFor(badges)
   return {
     badges = function() return badges end, itemBadges = function() return badges end,
+    moveBadges = function() return badges end,
     game = function() return "emerald" end,
     evolutions = function(s) return s == "HOUNDOUR" and { "HOUNDOOM" } or {} end,
     evolvesAt = function() return 24 end, preEvolutions = function() return {} end,
