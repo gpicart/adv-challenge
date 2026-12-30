@@ -11,8 +11,8 @@ local MASTER = 1
 local SHAKES = 4    -- what the engine answers for a catch
 
 -- Species caught -> factor, highest first: the later games' steps on this
--- generation's 386 species.
-CriticalCapture.STEPS = { { 357, 2.5 }, { 268, 2 }, { 178, 1.5 }, { 89, 1 }, { 18, 0.5 } }
+-- generation's 386 species, at twice their factors.
+CriticalCapture.STEPS = { { 357, 5 }, { 268, 4 }, { 178, 3 }, { 89, 2 }, { 18, 1 } }
 
 function CriticalCapture.factor(caught)
   for _, step in ipairs(CriticalCapture.STEPS) do

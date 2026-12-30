@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- In Advance Battle, critical captures are twice as likely, from 18 species caught on. With 178 caught, a throw that had 45% to catch now has 51%. CATCH CHANCE counts it, as before.
 - In Advance Battle, in Emerald, the Pokemon do the animation of their entrance again every few seconds while you choose what to do, yours too, without the cry. Asleep or frozen they stay still. The new IDLE ANIMS option turns it off.
 - In Advance Battle, with BATTLE HUD on, the foe's box shows how many Pokemon a trainer has left during the whole battle, as a row of balls over it: red for one that can fight, yellow with a status, grey fainted. In double battles too; with two trainers, each one's are apart.
 

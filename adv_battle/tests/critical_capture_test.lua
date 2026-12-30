@@ -11,12 +11,12 @@ local Catching = require("src.core.game3.battle.catching")
 local t = require("shared.tests.kit").new()
 local MASTER, ULTRA, POKE, SURE = 1, 2, 4, 60
 
-for _, case in ipairs({ { 0, 0 }, { 17, 0 }, { 18, 0.5 }, { 88, 0.5 }, { 89, 1 }, { 178, 1.5 }, { 268, 2 },
-  { 357, 2.5 }, { 386, 2.5 } }) do
+for _, case in ipairs({ { 0, 0 }, { 17, 0 }, { 18, 1 }, { 88, 1 }, { 89, 2 }, { 178, 3 }, { 268, 4 },
+  { 357, 5 }, { 386, 5 } }) do
   t.check(CriticalCapture.factor(case[1]) == case[2], case[1] .. " caught: x" .. case[2])
 end
-t.check(CriticalCapture.under(78, 89) == 13, "odds 78 with 89 caught: 13 of 256")
-t.check(CriticalCapture.under(255, 386) == 106, "the best there is: 106 of 256")
+t.check(CriticalCapture.under(78, 89) == 26, "odds 78 with 89 caught: 26 of 256")
+t.check(CriticalCapture.under(255, 386) == 212, "the best there is: 212 of 256")
 
 local on, caught = true, 386
 local critical = CriticalCapture.new({ Catching = Catching, isOn = function() return on end,
