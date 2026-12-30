@@ -3,8 +3,8 @@
 -- met in the three regions, BUTCH and CASSIDY.
 --
 -- They always battle two at a time, which takes three POKeMON from each, so
--- nobody ever has more.  They are that mod's own trainers, of no game: the
--- rows go by the name, the POKeMON they have there and the level of the best
+-- nobody ever has more; and both bring as many.  They are that mod's own
+-- trainers, of no game: the rows go by the name, the POKeMON they have there and the level of the best
 -- (src/Teams.lua's ownKey).  Rows are written with src/shared/Rows.lua.  The
 -- comment over a meeting says how many BADGES of its region the player has.
 -- Those that JESSIE and JAMES are given are the ones that they have had in the
@@ -34,7 +34,7 @@ team({ "JAMES KOFFING WEEPINBELL 23" }, {
   mon("KOFFING", { "SLUDGE", "SHOCK_WAVE", "THIEF", "WILL_O_WISP" }),
   mon("WEEPINBELL", { "BULLET_SEED", "ACID", "SLEEP_POWDER", "STUN_SPORE" }),
 })
-extras({ "JAMES KOFFING WEEPINBELL 23" }, { mon("GROWLITHE", { "EMBER", "BITE", "AERIAL_ACE", "SUNNY_DAY" }) })
+extras({ "JAMES KOFFING WEEPINBELL 23" }, { mon("GROWLITHE", { "EMBER", "BITE", "AERIAL_ACE", "SUNNY_DAY" }, H) })
 
 -- KANTO, POKeMON TOWER (4 badges)
 team({ "JESSIE ARBOK MEOWTH 26" }, {
@@ -46,7 +46,7 @@ team({ "JAMES WEEZING WEEPINBELL 26" }, {
   mon("WEEZING", { "SLUDGE", "SHOCK_WAVE", "THIEF", "WILL_O_WISP" }),
   mon("WEEPINBELL", { "MAGICAL_LEAF", "ACID", "SLEEP_POWDER", "STUN_SPORE" }),
 })
-extras({ "JAMES WEEZING WEEPINBELL 26" }, { mon("GROWLITHE", { "EMBER", "BITE", "AERIAL_ACE", "SUNNY_DAY" }) })
+extras({ "JAMES WEEZING WEEPINBELL 26" }, { mon("GROWLITHE", { "EMBER", "BITE", "AERIAL_ACE", "SUNNY_DAY" }, H) })
 
 -- KANTO, SILPH CO. (5 badges)
 team({ "JESSIE ARBOK LICKITUNG MEOWTH 32" }, {
@@ -82,7 +82,7 @@ team({ "JESSIE SEVIPER DUSTOX MEOWTH 23" }, {
 team({ "JAMES CACNEA 23" }, { mon("CACNEA", { "BULLET_SEED", "ACID", "LEECH_SEED", "GRASSWHISTLE" }) })
 extras({ "JAMES CACNEA 23" }, {
   mon("CHIMECHO", { "CONFUSION", "SHOCK_WAVE", "HYPNOSIS", "ASTONISH" }, H),
-  mon("GYARADOS", { "WATER_PULSE", "BITE", "TACKLE", "THUNDER_WAVE" }),
+  mon("GYARADOS", { "WATER_PULSE", "BITE", "TACKLE", "THUNDER_WAVE" }, H),
 })
 
 -- HOENN, ROUTE 121 (6 badges)

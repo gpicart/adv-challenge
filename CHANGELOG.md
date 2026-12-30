@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- With A Tale Across the Sea, JESSIE and JAMES bring as many POKéMON each on HARD too. In ROCKET HIDEOUT, POKéMON TOWER and MT. CHIMNEY JAMES had two against her three.
 - Advance Scaling tells the DexNav of the next Advance Dex which wild Pokemon WILD SCALING evolves and to what level, so it shows the ones you will fight, and lets it call one that has not evolved.
 - With Advance Day, sleeping to the next day lets you rematch the gym leaders again, as a day gone by does.
 - With A Tale Across the Sea, the list of balls that SELECT opens in Advance Battle shows KURT's seven with their own pictures. They were all drawn as a Poke Ball, so a Lure Ball or a Fast Ball seemed not to be there.
