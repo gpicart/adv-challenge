@@ -76,13 +76,16 @@ t.check(named:staysAs(8901, "MEOWTH") and not named:staysAs(8901, "EKANS") and n
 t.check(not b:isOwn(8901) and not Bosses.new(emerald):isOwn(8901), "nor without names or that mod")
 
 -- One read from no game says who its trainers are.
-local DRAWN = { [1] = { boss = true, untouched = true }, [2] = { boss = false }, [3] = { boss = true } }
+local DRAWN = { [1] = { boss = true, untouched = true }, [2] = { boss = false, key = "guard1" },
+  [3] = { boss = true } }
 local isThere = false
 drawn = { { id = "johto", here = function() return isThere end, trainer = function(id) return DRAWN[id - 12000] end } }
 t.check(b:isBoss(12003, 1024) and not b:untouched(12003), "a leader of it")
 t.check(not b:isBoss(12002, classIn("TRAINER_CLASS_LEADER")), "not whoever it says is not")
 t.check(b:untouched(12001) and not b:isBoss(12001, rival), "its first rival battle untouched")
 t.check(regions:drawnTrainer(12003).region == "johto" and regions:drawnTrainer(8414) == nil, "and which region's")
+t.check(regions:drawnTrainer(12002).key == "guard1" and regions:drawnTrainer(12003).key == nil,
+  "and what they are called")
 t.check(b:trainerName(12003) == false and not b:keepsBag(12003), "no name")
 t.check(#regions:rows() == 2 and regions:all()[3].id == "johto", "not among the rows, after them")
 isThere = true

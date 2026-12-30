@@ -43,11 +43,14 @@ function Regions:all()
 end
 
 -- What is said of a trainer of a region read from no game, with that
--- `region`'s id; nil for the rest.
+-- `region`'s id; nil for the rest.  `key`: the trainer's name in that mod's
+-- own list, that a later version says.
 function Regions:drawnTrainer(id)
   for _, row in ipairs(self:drawn()) do
     local trainer = row.trainer(tonumber(id))
-    if trainer then return { boss = trainer.boss, untouched = trainer.untouched, region = row.id } end
+    if trainer then
+      return { boss = trainer.boss, untouched = trainer.untouched, key = trainer.key, region = row.id }
+    end
   end
 end
 

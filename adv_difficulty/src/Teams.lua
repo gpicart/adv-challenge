@@ -150,8 +150,8 @@ end
 
 -- Fills the team (in place) with its extra rows, before its last Pokemon,
 -- at its lowest level: on ULTRA up to six, on HARD (`hardOnly`) only the
--- rows marked `hard`.  Same `env` as Teams.apply.  Returns how many were
--- added.
+-- rows marked `hard`.  Same `env` as Teams.apply, and `env.most`: no more
+-- than those, when it is there.  Returns how many were added.
 function Teams.fill(trainerId, party, env, hardOnly)
   local extras = Teams.extrasOf(env.game, trainerId)
   if not extras or type(party) ~= "table" or #party == 0 or #party >= Teams.SIX then return 0 end
@@ -164,7 +164,7 @@ function Teams.fill(trainerId, party, env, hardOnly)
   local last = table.remove(party)
   local added = 0
   for _, row in ipairs(extras) do
-    if #party + 1 >= Teams.SIX then break end
+    if #party + 1 >= Teams.SIX or env.most and added >= env.most then break end
     if not hardOnly or row.hard then
       local built = build(env, row, raised(env, row, lowest), lowest, last)
       if built then
