@@ -326,6 +326,7 @@ end
 -- A wild roll ({ species = <number>, level }) raised and evolved in place.
 --   env.areas       the map's encounter table
 --   env.scripted    a scripted battle (used when no slot matches)
+--   env.keepSpecies whether it stays what it is, only raised
 --   env.reference, env.data, env.mapId
 -- Returns true when the level changed.
 function Scaling.raiseWild(roll, env)
@@ -344,7 +345,7 @@ function Scaling.raiseWild(roll, env)
   if not to or to == from then return false end
   roll.level = to
   roll.raisedFrom = from
-  if slot and env.data then
+  if slot and env.data and not env.keepSpecies then
     local at = slot.rare and to or (to - Scaling.COMMON_EVOLVE_DELAY)
     local species = Evolution.evolve(env.data, roll.species, at, {
       seed = Scaling.mapSeed(env.mapId),

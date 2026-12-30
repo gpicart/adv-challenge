@@ -31,6 +31,7 @@ WILD SCALING raises wild Pokemon when the battle starts, from the same reference
 - A rare slot evolves as a trainer's Pokemon does; a common one evolves ten levels later, so first stages still turn up in the middle of the game.
 - A scripted wild battle (a legendary, Snorlax, Sudowoodo, the Electrode in item balls, Kecleon...) goes up to the reference - 10, never evolved. Roamers, the Battle Pyramid, the Battle Pike, the first battle and the catching tutorials are left alone.
 - With [Vivid Worlds](https://github.com/poooooby/wilds-of-hoenn), the Pokemon on the map are raised when they appear, so the one you see is the one you fight.
+- [Advance DexNav](https://github.com/gpicart/adv-dex/blob/main/adv_dexnav/README.md) shows them evolved and at their raised levels, and can call the one that lives on the map, raised but not evolved.
 
 ## Rematches
 
