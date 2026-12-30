@@ -90,6 +90,23 @@ do
     check(key:match("^(.*) %d+$") == table.concat(words, " "), key .. ": its own POKeMON are the ones written")
   end
   for key in pairs(rocket.extras) do check(rocket.teams[key], key .. " has a team too") end
+  -- JESSIE and JAMES, meeting by meeting: as many each on HARD too.
+  local function onHard(key)
+    local count = #rocket.teams[key]
+    for _, row in ipairs(rocket.extras[key] or {}) do count = count + (row.hard and 1 or 0) end
+    return count
+  end
+  for jessie, james in pairs({
+    ["EKANS MEOWTH 12"] = "KOFFING 13", ["EKANS MEOWTH 23"] = "KOFFING WEEPINBELL 23",
+    ["ARBOK MEOWTH 26"] = "WEEZING WEEPINBELL 26", ["ARBOK LICKITUNG MEOWTH 32"] = "WEEZING WEEPINBELL 32",
+    ["SEVIPER MEOWTH 14"] = "CACNEA 14", ["SEVIPER DUSTOX MEOWTH 23"] = "CACNEA 23",
+    ["SEVIPER DUSTOX MEOWTH 32"] = "CACNEA CHIMECHO 32", ["EKANS MEOWTH 14"] = "KOFFING 14",
+    ["ARBOK MEOWTH WOBBUFFET 34"] = "WEEZING WEEPINBELL 34", ["ARBOK MEOWTH WOBBUFFET 38"] = "WEEZING VICTREEBEL 38",
+    ["WOBBUFFET SEVIPER ARBOK 72"] = "WEEZING CACTURNE VICTREEBEL 72",
+  }) do
+    local hers, his = onHard("JESSIE " .. jessie), onHard("JAMES " .. james)
+    check(hers == his, ("JESSIE %s has %d on HARD and JAMES %d"):format(jessie, hers, his))
+  end
   check(battles == 24, battles .. " teams")
   local party = { { species = 1, level = 26 }, { species = 2, level = 27 } }
   local names = { "ARBOK", "MEOWTH" }
