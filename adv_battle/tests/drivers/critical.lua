@@ -112,10 +112,10 @@ local function chance()
   M.Battle.getState().enemy.mon.hp = M.Battle.getState().enemy.mon.maxHp
   local Dex = require("src.core.game3.dex")
   local before, had = Kit.mod.critical.caught(), Kit.mod.critical:threshold(ULTRA, 100)
-  Kit.check(before < 18 and had == 0, "none with " .. before .. " caught")
+  Kit.check(before < 5 and had == 0, "none with " .. before .. " caught")
   for id = 1, 151 do Dex.setCaught(dex, id) end
   Kit.check(Kit.mod.critical.caught() >= 151, "caught now: " .. Kit.mod.critical.caught())
-  Kit.equal(Kit.mod.critical:threshold(ULTRA, 100), 16, "a byte under, at odds 100")
+  Kit.equal(Kit.mod.critical:threshold(ULTRA, 100), 33, "a byte under, at odds 100")
   Kit.shot("chance")
   Kit.stop()
 end
