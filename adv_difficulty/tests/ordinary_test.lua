@@ -160,7 +160,7 @@ check(team[2].heldItem and team[2].evs.spa == 252, "an item and its EVs")
 
 local first = step("hard", 0, { vulpix(30), vulpix(20, { "ROAR" }) }, nil, 8)
 check(#first == 2 and first[1].species == "VULPIX" and not first[1].heldItem and first[1].moves[1] == "FLAMETHROWER"
-  and first[2].moves[1] == "ROAR", "a new region with the eight badges of another: only the moves, any power")
+  and first[2].moves[1] == "ROAR", "a new region with the eight badges of another: no more Pokemon, any power")
 
 local function trained(badges, mon)
   local got = step("hard", badges, { mon })
@@ -177,6 +177,17 @@ mon = trained(1, mon)
 check(mon.ivs.hp == 27 and mon.iv == nil, "from the ones the game gives it")
 check(fits(mon) and mon.personality % 256 == 1, "a nature that fits, its gender and ability as they were")
 check(fits(trained(1, vulpix(20))), "and also with a personality left to the battle")
+
+local function abroad(here, difficulty) return step(difficulty, here, { vulpix(20) }, nil, 8) end
+for here = 0, 3 do
+  for _, difficulty in ipairs({ "hard", "ultra" }) do
+    local got = abroad(here, difficulty)
+    got = got[#got]
+    check(got.evs.spa == 252 and got.ivs.hp == 31 and got.ivs.spe == 31 and fits(got),
+      ("eight badges elsewhere, %d here, %s: all the EVs and IVs, a nature that fits"):format(here, difficulty))
+  end
+end
+check(not abroad(0, "normal")[1].evs, "and nothing on NORMAL")
 
 local shares = {}
 for badges = 0, 8 do shares[#shares + 1] = Difficulty.ordinaryShare("hard", badges) end
