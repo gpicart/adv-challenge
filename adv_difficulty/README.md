@@ -22,7 +22,7 @@ TRAINER AI turns on more of the game's own AI scripts for every trainer:
 
 In double battles, from IMPROVED up, each foe weighs its moves against both of your Pokemon and takes a sure knock-out on either of them. On SHARP either of your two counts as the danger to switch out of, the one who comes in is the best against both, and your opponents never switch both in one turn. There the two also play as a team: the second one leaves a Pokemon that the first is sure to knock out, joins it when the two together can knock one out, does not repeat its status, weather or screen, and neither uses a move like Earthquake when it costs them more than you.
 
-Whoever fights beside you (STEVEN in Emerald's Mossdeep) chooses in the same way from IMPROVED up, and goes along with the move you chose. Nobody across the field knows what you or your partner chose.
+Whoever fights beside you (STEVEN in Emerald's Mossdeep, LANCE in A Tale Across the Sea's Johto) chooses in the same way from IMPROVED up, and goes along with the move you chose. Nobody across the field knows what you or your partner chose.
 
 At every level the game's own AI rules read the battle right: no Fake Out after the first turn, no Rain Dance in rain, Sunny Day when it is not sunny, no Disable, Encore or Taunt on a Pokemon that already has one (the engine read those wrong).
 
@@ -42,7 +42,7 @@ On HARD and ULTRA the bosses also have teams of their own, written for each game
 
 - HARD: a boss gets about one more Pokemon for each badge you have when you usually fight it, up to six.
 - ULTRA: six Pokemon for every boss.
-- With A Tale Across the Sea, Jessie and James have theirs too.
+- With A Tale Across the Sea, Johto's leaders, SILVER, TEAM ROCKET's EXECUTIVES and Johto's League have teams of their own too, and so do Jessie and James.
 - Better moves, only ones the Pokemon can learn in that game. How strong a taught move may be grows with the badges: 60 power before the fifth, 80 before the eighth, any from there. With A Tale Across the Sea, once you have the eight badges of one region there is no limit in any of them, for bosses and for every other trainer: you bring its TMs, and so do they. Level-up moves, the moves the Pokemon has in the game and the TM a leader gives are always fine.
 - Held items: on HARD a third of the team holds one with no badge or one, two thirds with two, everyone from three on; on ULTRA everyone from the first boss. Before the third badge they are berries and the items that raise a type; from it on Leftovers, Choice Band, Scope Lens and the like too. An item that suits two of the team goes to both. No items of luck (Quick Claw, King's Rock, BrightPowder, Focus Band), but for Shedinja's BrightPowder.
 - With Advance Items installed, from the third badge they also use its items: Life Orb, Eviolite, Assault Vest, Focus Sash, Expert Belt, Muscle Band, Wise Glasses and Rocky Helmet, one of each a team (two Life Orbs at most). With Advance Items 1.2.0 or later, also: Flame Orb for one with Guts, Air Balloon or a Berry for one that a type hits four times harder, Big Root for one that drains, Wide Lens for one whose attacks miss, and, for those left without Leftovers, the weather rocks when the weather is good for the rest of the team, Light Clay, Power Herb and Weakness Policy. Nobody holds the Toxic Orb: it cost its holder more than it gave.

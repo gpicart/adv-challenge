@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.0 (2026-12-31)
 
 - With A Tale Across the Sea, on HARD and ULTRA, once you have the eight badges of one region the ordinary trainers of every region have all their EVs, IVs of 31 and a nature that fits them, from the first route. With FRESH START on they started again from nothing in each region, though you arrive with the money and the means to train a new team. NORMAL does not change.
 - With Advance Items, on HARD and ULTRA, one Pokemon of an ACE TRAINER can have an ability of the later games: a Ninetales with Drought, a Kecleon with Protean, a Slowbro with Regenerator. On ULTRA from 6 badges, on HARD after the first League. Not every ACE TRAINER has one that can. They are about as hard as before. The other trainers do not get any.
@@ -16,7 +16,7 @@
 - With Advance Moves, on HARD and ULTRA, a boss's Pokemon no longer gets a new move when it can have an older one that is clearly better. With A Tale Across the Sea, KAREN's Gengar has Shadow Ball and no longer Hex, and so do AGATHA's and SILVER's last ones. Some of the other bosses' Pokemon have Sludge Bomb in place of Venoshock, or Earthquake in place of Bulldoze, when your badges allow it.
 - With Advance Battle, the background no longer leaves a dark bar at each side of the screen when a move shakes it: Earthquake, Magnitude, Fissure, Eruption and others. It was an error of gen1recomp; the original games draw the whole width.
 - With A Tale Across the Sea, JESSIE and JAMES bring as many POKéMON each on HARD too. In ROCKET HIDEOUT, POKéMON TOWER and MT. CHIMNEY JAMES had two against her three.
-- Advance Scaling tells the DexNav of the next Advance Dex which wild Pokemon WILD SCALING evolves and to what level, so it shows the ones you will fight, and lets it call one that has not evolved.
+- Advance Scaling tells the DexNav of Advance Dex 1.3.0 which wild Pokemon WILD SCALING evolves and to what level, so it shows the ones you will fight, and lets it call one that has not evolved.
 - With Advance Day, sleeping to the next day lets you rematch the gym leaders again, as a day gone by does.
 - With A Tale Across the Sea, the list of balls that SELECT opens in Advance Battle shows KURT's seven with their own pictures. They were all drawn as a Poke Ball, so a Lure Ball or a Fast Ball seemed not to be there.
 - In Advance Battle, critical captures are twice as likely, and they can come from 5 species caught on, not 18. With 178 caught, a throw that had 45% to catch now has 51%. CATCH CHANCE counts it, as before.
@@ -25,6 +25,9 @@
 - On HARD and ULTRA the GRUNTS of TEAM ROCKET in Kanto have teams of their own, in FireRed, LeafGreen and A Tale Across the Sea's Kanto: nearly all with a theme, and none with the same Pokemon twice. The ROCKET BROTHERS each have their element, the one who boasts of being adorable brings the cute ones, and a whole pack waits in the ROCKET WAREHOUSE. Three Pokemon for most on HARD and one more on ULTRA. NORMAL does not change.
 - On HARD and ULTRA the Pokemon of ordinary trainers have a nature that fits them, and IVs that grow with their EVs: a third of the way to 31 from the first badge, two thirds with four, 31 from six; on ULTRA 31 from the first. Their nature used to be left to chance and their IVs were the game's, often 0.
 - In Emerald, Ruby and Sapphire, on HARD and ULTRA, the GRUNTS of TEAM MAGMA and TEAM AQUA have teams of their own too, each with a theme and none with the same Pokemon twice. Many had only one. AQUA brings rain, hail or whatever swims deep; MAGMA brings sun, fossils or a NUMEL that shakes the ground under partners that float. Three Pokemon for most on HARD and one more on ULTRA. NORMAL does not change.
+- With A Tale Across the Sea 0.12.0, Johto's bosses have teams of their own on HARD and ULTRA: its leaders, SILVER, TEAM ROCKET's EXECUTIVES, BUTCH and CASSIDY, JESSIE and JAMES, and the League. They go with Johto's levels, from FALKNER's 14 to LANCE's 58, and so does LEVEL CAP.
+- On HARD and ULTRA Johto's 28 GRUNTS of TEAM ROCKET have teams of their own too, many with a theme: a pack, bombers, a choir in the RADIO TOWER. They bring two or three Pokemon on HARD and up to four on ULTRA, none with the same Pokemon twice.
+- LANCE, who fights beside you in Johto, plays doubles as well as the foes do on IMPROVED and SHARP, and goes along with the move you chose.
 
 ## 1.2.0 (2026-12-28)
 

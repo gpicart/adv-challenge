@@ -11,7 +11,9 @@
 -- LEVEL CAP over the badges of both; WILD SCALING on a route of Kanto; and
 -- REMATCH there, with a trainer and with Brock.  Prints PASS/FAIL lines and
 -- quits with the count.
-local D, G3, kanto, hoenn
+local D, G3, kanto, hoenn, third -- the third: Johto, once that mod has it
+
+local WRITTEN = { GRUNT = true, ADMIN = true } -- their teams are written, of no dex
 
 local function names(id)
   local foe = D.g3("scripting.trainers").foeFromId(id)
@@ -109,8 +111,11 @@ local function ordinary()
         local party, given = names(id), {}
         for _, mon in ipairs(row.party) do given[G3.speciesName(tonumber(mon.species))] = true end
         extras = extras + (#party > #row.party and 1 or 0)
-        for _, mon in ipairs(party) do
-          if not given[mon.species] and not inRegional(G3.speciesId(mon.species), region.game) then out = out + 1 end
+        for _, mon in ipairs(WRITTEN[row.name] and {} or party) do
+          if not given[mon.species] and not inRegional(G3.speciesId(mon.species), region.game) then
+            out = out + 1
+            print("out of the dex:", id, row.name, mon.species)
+          end
         end
         if not region.owns(own.mapOf(id)) then D.check(false, id .. " on another region's map") end
       end
@@ -144,11 +149,21 @@ local function late()
   set({ levelScaling = "off", difficulty = "normal" })
 end
 
+-- No badge and no champion again.
+local function none()
+  for _, region in ipairs({ kanto, hoenn }) do
+    league(region, false)
+    badges(region, 0)
+  end
+  D.check(D.exports.levelCap() == 15, "none, in Hoenn: " .. tostring(D.exports.levelCap()))
+  set({ levelCap = "off" })
+end
+
 local function cap()
   local exports = D.exports
   set({ levelCap = "on" })
   local first = exports.levelCap()
-  D.check(first and first >= 62, "after Hoenn's champion: " .. tostring(first))
+  D.check(first and first >= 60, "after Hoenn's champion: " .. tostring(first))
   local last = first
   for i = 1, 8 do
     badges(kanto, i)
@@ -157,13 +172,13 @@ local function cap()
     last = now or last
   end
   league(kanto, true)
-  D.check(exports.levelCap() == nil, "both champions: no cap")
-  league(kanto, false)
-  league(hoenn, false)
-  badges(hoenn, 0)
-  badges(kanto, 0)
-  D.check(exports.levelCap() == 15, "none, in Hoenn: " .. tostring(exports.levelCap()))
-  set({ levelCap = "off" })
+  local after = exports.levelCap()
+  if third then
+    D.check(after and after > last, "both champions, Johto's to go: " .. tostring(after))
+    return none()
+  end
+  D.check(after == nil, "both champions: no cap")
+  none()
 end
 
 local function wild()
@@ -207,7 +222,9 @@ end
 
 local function regions()
   local out = {}
-  for _, row in ipairs(D.game.mods.exports.adv_across_the_sea.regions()) do out[row.id] = row end
+  local sea = D.game.mods.exports.adv_across_the_sea
+  for _, row in ipairs(sea.regions()) do out[row.id] = row end
+  third = sea.drawnRegions and sea.drawnRegions()[1]
   return out.kanto, out.hoenn
 end
 
