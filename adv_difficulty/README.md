@@ -36,7 +36,7 @@ DIFFICULTY changes the bosses: gym leaders, the Elite Four, the champion, the ri
 - HARD: a boss's Pokemon get EVs that grow with your badges (a third of a full spread with none or one, two thirds with two, all of it from three on), IVs raised towards 31 by the same share, and a nature that fits how they fight.
 - ULTRA: a full spread, IVs 31 and a fitting nature from the first boss.
 
-A full spread is always legal: 510 EVs, at most 252 in a stat. A Pokemon gets 252 in the attack its hardest move uses (when both sides hit about as hard, the one with more moves), and 252 in Speed when it is fast or in HP when it is not; a slow wall gets HP and its better defence. The nature follows: Jolly or Timid when it is fast, Adamant or Modest when it is not, a defensive one for a wall. Gender and ability stay the game's.
+A full spread is always legal: 510 EVs, at most 252 in a stat. A Pokemon gets 252 in the attack its hardest move uses (when both sides hit about as hard, the one with more moves), and 252 in Speed when it is fast or in HP when it is not; a slow wall gets HP and its better defence. The nature follows: Jolly or Timid when it is fast, Adamant or Modest when it is not, a defensive one for a wall. Gender stays the game's, and so does the ability but for what Advance Items adds below.
 
 On HARD and ULTRA the bosses also have teams of their own, written for each game:
 
@@ -46,6 +46,7 @@ On HARD and ULTRA the bosses also have teams of their own, written for each game
 - Better moves, only ones the Pokemon can learn in that game. How strong a taught move may be grows with the badges: 60 power before the fifth, 80 before the eighth, any from there. With A Tale Across the Sea, once you have the eight badges of one region there is no limit in any of them, for bosses and for every other trainer: you bring its TMs, and so do they. Level-up moves, the moves the Pokemon has in the game and the TM a leader gives are always fine.
 - Held items: on HARD a third of the team holds one with no badge or one, two thirds with two, everyone from three on; on ULTRA everyone from the first boss. Before the third badge they are berries and the items that raise a type; from it on Leftovers, Choice Band, Scope Lens and the like too. An item that suits two of the team goes to both. No items of luck (Quick Claw, King's Rock, BrightPowder, Focus Band), but for Shedinja's BrightPowder.
 - With Advance Items installed, from the third badge they also use its items: Life Orb, Eviolite, Assault Vest, Focus Sash, Expert Belt, Muscle Band, Wise Glasses and Rocky Helmet, one of each a team (two Life Orbs at most). With Advance Items 1.2.0 or later, also: Flame Orb for one with Guts, Air Balloon or a Berry for one that a type hits four times harder, Big Root for one that drains, Wide Lens for one whose attacks miss, and, for those left without Leftovers, the weather rocks when the weather is good for the rest of the team, Light Clay, Power Herb and Weakness Policy. Nobody holds the Toxic Orb: it cost its holder more than it gave.
+- With an Advance Items that has the Ability Patch, bosses have abilities of the later games too: Drought, Multiscale, Protean, Speed Boost and others, some with moves and an item that go with them. On ULTRA one Pokemon a boss from three badges and every one that gains by it from six; on HARD one from six badges and every one after your first League. With A Tale Across the Sea the badges of all regions count. Bosses with nobody who gains by one stay as they are.
 - Healing items in battle: on HARD one, and two from the fifth badge; on ULTRA one more. By the team's top level: Super Potion up to 19, Hyper Potion up to 39, Max Potion up to 54 and Full Restore from 55. What the game gives a boss never goes down: one with more or stronger potions keeps them, and Full Heals stay. Four items at most, and Wally in Mauville keeps the game's.
 - With Advance Movesets installed and its NEW MOVES on, they use the new moves too (Close Combat, Stone Edge, Dark Pulse, Moonblast...): by level, or by its TMs and tutors from the first badge, under the same power limit. A new move takes the place of a weaker one of its type, or brings a type the Pokemon lacked.
 - The teams work with [Advance Moves](https://github.com/gpicart/adv-moves), the pack those two belong to, whole or in part, and without it.
@@ -59,6 +60,7 @@ The other trainers change too, from your first badge on:
 - EVs: on HARD a third of a full spread up to three badges, two thirds with four or five, all of it from six; on ULTRA all of it.
 - IVs: they rise toward 31 by the same thirds.
 - A nature that fits its spread, like the bosses' ones.
+- With an Advance Items that has the Ability Patch, one Pokemon of an ACE TRAINER may have an ability of the later games: on ULTRA from six badges, on HARD after your first League.
 
 ### TRAINER DEX
 

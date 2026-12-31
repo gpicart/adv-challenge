@@ -1,0 +1,40 @@
+-- The ability of the later games that one Pokemon of an ACE TRAINER has
+-- (src/AceAbility.lua), by species.  Their moves are the ones of any ordinary
+-- trainer, so only those that gain by it, or lose nothing, with no set made
+-- for them: Sheer Force made Nidoking, Nidoqueen and Kingler worse with these
+-- moves (docs/dev/boss-abilities-plan.md).
+return {
+  ALAKAZAM = "MAGIC_GUARD",
+  BEEDRILL = "SNIPER",
+  BRELOOM = "TECHNICIAN",
+  CHARIZARD = "SOLAR_POWER",
+  CLOYSTER = "SKILL_LINK",
+  CRADILY = "STORM_DRAIN",
+  CRAWDAUNT = "ADAPTABILITY",
+  CROBAT = "INFILTRATOR",
+  DRAGONITE = "MULTISCALE",
+  ESPEON = "MAGIC_BOUNCE",
+  EXPLOUD = "SCRAPPY",
+  FEAROW = "SNIPER",
+  GOLBAT = "INFILTRATOR",
+  HERACROSS = "MOXIE",
+  KADABRA = "MAGIC_GUARD",
+  KANGASKHAN = "SCRAPPY",
+  KECLEON = "PROTEAN",
+  LOUDRED = "SCRAPPY",
+  MUK = "POISON_TOUCH",
+  NINETALES = "DROUGHT",
+  PELIPPER = "DRIZZLE",
+  PERSIAN = "TECHNICIAN",
+  RATICATE = "HUSTLE",
+  SABLEYE = "PRANKSTER",
+  SEADRA = "SNIPER",
+  SLOWBRO = "REGENERATOR",
+  SLOWKING = "REGENERATOR",
+  STARMIE = "ANALYTIC",
+  SWELLOW = "SCRAPPY",
+  TANGELA = "REGENERATOR",
+  TORKOAL = "DROUGHT",
+  VENOMOTH = "TINTED_LENS",
+  XATU = "MAGIC_BOUNCE",
+}

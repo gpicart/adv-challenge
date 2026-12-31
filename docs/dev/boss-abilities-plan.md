@@ -6,8 +6,8 @@ species and the second one that some got later (its
 No trainer has any of them. On HARD and ULTRA the bosses get them, and the AI
 learns to use them and to play against the player's.
 
-Status: the base, the AI and the bosses of Kanto, Hoenn and Johto are in. ACE TRAINERS
-are not. `BossAbilities.TABLES` has the tables of bosses that are approved.
+Status: done. The base, the AI, the bosses of Kanto, Hoenn and Johto, and ACE TRAINERS
+are in. `BossAbilities.TABLES` has the tables of bosses that are approved.
 
 ## What gpicart picked (2026-12-30)
 
@@ -205,6 +205,33 @@ both difficulties:
   Hitmonlee, Super Luck and Prankster Murkrow, Tinted Lens Noctowl, Sniper Octillery,
   Analytic Magneton, and Life Orb for SILVER's Kadabra.
 - NATIONAL was not measured.
+
+### ACE TRAINERS
+
+`src/AceAbility.lua` gives it and `src/abilities/Aces.lua` has the species: the last
+Pokemon of the team that is there, with the moves and item of any ordinary trainer's.
+COOL COUPLES are two ACE TRAINERS and have one between them. With all of them out, 31
+of Emerald's trainers have one, 21 of Ruby's and 16 of FireRed's.
+
+47 abilities were tried on ACE TRAINERS' teams with eight badges in FireRed and Emerald.
+Slowbro, Ninetales, Persian, Raticate, Cloyster, Starmie, Venomoth, Torkoal and Pelipper
+knock out more. The rest of the list loses nothing and is there because a player meets
+it: Kecleon, Sableye, Swellow, Alakazam. Those that no team has today (Breloom, Xatu,
+Heracross and others, for NATIONAL and LEVEL SCALING) come from the bosses' list and were
+not measured here.
+
+With the list, on HARD after the League, the same seeds with and without it:
+
+| | Battles a side | Knock-outs a battle | Wins |
+| --- | --- | --- | --- |
+| Emerald | 324 | 2.02 to 2.08 | 14% to 15% |
+| Ruby | 216 | 2.12 to 2.20 | 17% to 19% |
+| FireRed | 192 | 3.09 to 3.08 | 13% to 12% |
+
+So it is variety, not difficulty. Left out: Sheer Force Nidoking, Nidoqueen, Kingler and
+Tauros, Marowak and Clefable (worse with these moves), Analytic Magneton, Speed Boost
+Sharpedo without Protect, and those that do nothing, as Minus Manectric and Sand Rush
+Sandslash.
 
 ## The AI
 

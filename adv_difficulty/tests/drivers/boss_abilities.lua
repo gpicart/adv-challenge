@@ -7,8 +7,8 @@
 -- For the run every species that can have one is in the list, so each step
 -- shows on every boss.  Then the real list must be of abilities its species
 -- have, one real battle must have them out, and each boss must show its
--- signature, with moves it can have there.  Without Advance Items nobody has
--- any.
+-- signature, with moves it can have there.  Of the ordinary trainers only ACE
+-- TRAINERS have one, one each.  Without Advance Items nobody has any.
 local VERSION = os.getenv("ADV_DRIVER_VERSION") or "?"
 local U = require("tests.drivers.util")
 local fails, checks = 0, 0
@@ -144,6 +144,38 @@ local function realList(ex, Teams, ids)
   end
 end
 
+-- The ACE TRAINERS and the rest of the ordinary ones (src/AceAbility.lua): how
+-- many have one, and what is wrong.
+local function ordinary(ex)
+  local bosses, aces, wrong = ex.bosses(), 0, nil
+  for id in pairs(Trainers.pack().trainers) do
+    local row = Trainers.get(id)
+    if row and #row.party > 0 and not bosses:isBoss(id, row.class) then
+      local have = count(Trainers.foeFromId(id), {})
+      local ace = ex.AceAbility.CLASSES[ex.zones().className(row.class) or ""]
+      if have > (ace and 1 or 0) then wrong = ("trainer %d has %d"):format(id, have) end
+      aces = aces + have
+    end
+  end
+  return aces, wrong
+end
+
+local function aceSteps(ex, installed)
+  for species, name in pairs(installed and ex.AceAbility.WORTH or {}) do
+    check(ex.gameData().laterAbilities(species)[name], "ACE TRAINERS: " .. species .. " can have " .. name)
+  end
+  for _, step in ipairs(STEPS) do
+    if step[1] ~= "normal" and (step[4] == "all" or step[2] >= 5) then
+      ex.setOption("difficulty", step[1])
+      setWorld(step[2], step[3])
+      local aces, wrong = ordinary(ex)
+      local right = not wrong and (aces > 0) == (installed and step[4] == "all")
+      check(right, ("ACE TRAINERS, %s, %d badges%s: %d%s"):format(step[1], step[2],
+        step[3] and " and the League" or "", aces, wrong and "; " .. wrong or ""))
+    end
+  end
+end
+
 local function run(game)
   G3, Trainers = require("src.mods.Gen3Compat"), require("src.core.game3.scripting.trainers")
   Flags, store = require("src.core.game3.scripting.flags"), require("src.core.game3.scripting.space").getStore()
@@ -163,6 +195,7 @@ local function run(game)
   if installed then battle(game, ids) end
   Abilities.WORTH, Abilities.TABLES, Abilities.WORTH_IN = real, tables, worthIn
   if installed then realList(ex, ex.Teams, ids) end
+  aceSteps(ex, installed)
 end
 
 return function(game)
