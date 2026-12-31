@@ -53,7 +53,7 @@ These are optional:
 
 - [Advance Moves](https://github.com/gpicart/adv-moves): the bosses use its new moves and held items.
 - [Advance Dex](https://github.com/gpicart/adv-dex): more wild Pokemon. Level scaling works on them too.
-- [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea): Kanto and Hoenn in the same save. The options work in both.
+- [A Tale Across the Sea](https://github.com/gpicart/adv-across-the-sea): Kanto, Hoenn and Johto in the same save. The options work in the three.
 
 What changed: [CHANGELOG.md](CHANGELOG.md). How to work on it: [CONTRIBUTING.md](CONTRIBUTING.md).
 
