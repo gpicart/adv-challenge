@@ -60,6 +60,7 @@ The other trainers change too, from your first badge on:
 - EVs: on HARD a third of a full spread up to three badges, two thirds with four or five, all of it from six; on ULTRA all of it.
 - IVs: they rise toward 31 by the same thirds.
 - A nature that fits its spread, like the bosses' ones.
+- With A Tale Across the Sea, once you have the eight badges of one region they have all their EVs, IVs of 31 and that nature in every region, from its first route and with FRESH START on too.
 - With an Advance Items that has the Ability Patch, one Pokemon of an ACE TRAINER may have an ability of the later games: on ULTRA from six badges, on HARD after your first League.
 
 ### TRAINER DEX

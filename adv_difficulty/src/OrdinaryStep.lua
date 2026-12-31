@@ -10,8 +10,8 @@
 --   5. an ability of the later games for one of an ACE TRAINER's (src/AceAbility.lua),
 --      and what they hold (src/OrdinaryItems.lua);
 --   6. EVs and IVs, a share by the badges, and a nature that fits them.
--- Before the first badge of a region only 4, and only for a player who has all
--- the badges of another.
+-- Before the first badge of a region only 4 and 6, and only for a player who has
+-- all the badges of another: then 6 is a full share in every region.
 -- A GRUNT with a written team (src/GruntStep.lua) has it in place of 1 to 3.
 --
 -- Pure Lua: everything comes in `ctx`:
@@ -116,7 +116,7 @@ local function giveItems(party, ctx, seed)
 end
 
 local function train(party, ctx)
-  local share, env = Difficulty.ordinaryShare(ctx.difficulty, ctx.data.badges()), Difficulty.envOf(ctx.data)
+  local share, env = Difficulty.ordinaryShare(ctx.difficulty, ctx.data.moveBadges()), Difficulty.envOf(ctx.data)
   for _, mon in ipairs(party) do Difficulty.trainMon(mon, share, env) end
 end
 
@@ -126,6 +126,7 @@ function OrdinaryStep.apply(trainerId, classId, party, ctx)
   local seed = ctx.seed(classId, trainerId)
   if ctx.data.badges() < OrdinaryStep.MIN_BADGES then
     giveSets(party, ctx, seed)
+    train(party, ctx)
     return party
   end
   if not GruntStep.write(trainerId, classId, party, ctx) then

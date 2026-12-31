@@ -187,7 +187,8 @@ local function addGameLookups(app)
       -- Advance Items; with FRESH START on, badges() has only those of one.
       function data.itemBadges() return app.regions:badgeCount() or data.badges() end
       -- The moves of the teams go by the region's badges until the player has
-      -- the eight of one: then they carry its TMs, and so do the trainers.
+      -- the eight of one: then they carry its TMs, and so do the trainers.  An
+      -- ordinary trainer's EVs, IVs and nature go by them too.
       function data.moveBadges()
         local most = app.regions:mostBadges() or 0
         return most >= m.Sets.FREE_BADGES and most or data.badges()

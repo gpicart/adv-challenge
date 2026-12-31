@@ -289,7 +289,10 @@ Same rules as Crystal's `gleaming_difficulty`, with Gen 3's data:
   - EVs: HARD a third up to three badges, two thirds with four or five, all
     from six; ULTRA all. IVs rise from the ROM's toward 31 by the same
     thirds, and the nature fits the spread (`Difficulty.trainMon`, the
-    bosses' own).
+    bosses' own). With the eight badges of one region all of it in every
+    region, before the first badge of a new one too, as the moves (gpicart,
+    2026-12-31). The extra Pokemon, the evolutions and the items still wait
+    for that first badge.
 - The GRUNTS of TEAM ROCKET, TEAM MAGMA and TEAM AQUA have written teams
   instead, with the items and the training of the rest
   (`src/GruntStep.lua`, [their plan](grunts-plan.md)).
