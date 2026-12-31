@@ -103,7 +103,7 @@ end
 local function badMoves(ex, tableName, row)
   local data, seen, n = ex.gameData(), {}, 0
   local species = G3.speciesName(row.species)
-  local entry = ex.BossAbilities.WORTH[species]
+  local entry = ex.BossAbilities.entryFor(species, tableName)
   if type(entry) ~= "table" or entry.only and entry.only ~= tableName then return nil end
   for _, id in ipairs(row.moves) do
     local move = G3.moveName(id)
@@ -156,11 +156,12 @@ local function run(game)
     local name = type(entry) == "table" and entry[1] or entry
     check(data.laterAbilities(species)[name], species .. " can have " .. name)
   end
-  local tables = Abilities.TABLES
+  local tables, worthIn = Abilities.TABLES, Abilities.WORTH_IN
+  Abilities.WORTH_IN = {}
   Abilities.WORTH, Abilities.TABLES = list, setmetatable({}, { __index = function() return true end })
   steps(ex, ids, list, installed)
   if installed then battle(game, ids) end
-  Abilities.WORTH, Abilities.TABLES = real, tables
+  Abilities.WORTH, Abilities.TABLES, Abilities.WORTH_IN = real, tables, worthIn
   if installed then realList(ex, ex.Teams, ids) end
 end
 

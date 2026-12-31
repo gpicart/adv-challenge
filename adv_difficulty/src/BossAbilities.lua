@@ -19,9 +19,11 @@ local BossAbilities = {}
 
 BossAbilities.SIGNATURE, BossAbilities.ALL = "signature", "all"
 BossAbilities.WORTH = require((...):gsub("BossAbilities$", "abilities.Worth"))
+-- What a table of bosses has instead of that list, by species; `false` is none.
+BossAbilities.WORTH_IN = { johto = require((...):gsub("BossAbilities$", "abilities.WorthJohto")) }
 -- The tables of bosses (src/Teams.lua) whose signatures gpicart has approved:
--- the others' bosses have none yet.
-BossAbilities.TABLES = { frlg = true, emerald = true, rs = true }
+-- a table that is not here has none.
+BossAbilities.TABLES = { frlg = true, emerald = true, rs = true, johto = true }
 
 -- From how many badges, by difficulty.
 local FROM = { hard = { signature = 6 }, ultra = { signature = 3, all = 6 } }
@@ -35,18 +37,27 @@ function BossAbilities.reach(difficulty, badges, league)
   return badges >= from.signature and BossAbilities.SIGNATURE or nil
 end
 
+-- What the list has for a species in a table of bosses, or nil.
+function BossAbilities.entryFor(species, tableName)
+  local own = (BossAbilities.WORTH_IN[tableName or ""] or {})[species]
+  if own == nil then own = BossAbilities.WORTH[species] end
+  return own or nil
+end
+
 -- A species' ability in the list, and its row when it has more than that.
-local function listed(species)
-  local entry = BossAbilities.WORTH[species]
+local function listed(species, env)
+  local entry = BossAbilities.entryFor(species, env.table)
   if type(entry) == "table" then return entry[1], entry end
   return entry, nil
 end
 
 -- The one written for a Pokemon, or its species' in the list.  LEVEL SCALING
--- may have evolved it into one that does not have what is written.
+-- may have evolved it into one that does not have what is written.  `later =
+-- false` in its row: none, though its species is in the list.
 local function wanted(mon, env)
   local can = env.laterAbilities(mon.species)
-  local written, name = mon.adv_row and mon.adv_row.later, listed(mon.species)
+  local written, name = mon.adv_row and mon.adv_row.later, listed(mon.species, env)
+  if written == false then return nil, false end
   if written and can[written] then return written, true end
   return name and can[name] and name or nil, false
 end
@@ -68,7 +79,7 @@ end
 
 -- The moves and the item the list has for the ability.
 local function equip(mon, name, env)
-  local ability, row = listed(mon.species)
+  local ability, row = listed(mon.species, env)
   if not row or ability ~= name or row.only and row.only ~= env.table then return end
   if row.moves then mon.moves, mon.moveIds = movesFor(mon, row.moves, env), nil end
   if row.item and env.itemExists(row.item) then mon.heldItem, mon.heldItemId = row.item, nil end

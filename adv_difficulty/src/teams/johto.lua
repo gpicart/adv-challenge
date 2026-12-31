@@ -14,6 +14,7 @@
 -- `better`.
 local boss = require((...):gsub("teams%.johto$", "shared.Rows")).new()
 local team, extras, mon, oneOf, H = boss.team, boss.addTo, boss.mon, boss.oneOf, boss.HARD
+local signature = boss.signature
 
 -- FALKNER (0 badges)
 team({ "FALKNER" }, {
@@ -111,7 +112,8 @@ team({ "CLAIR" }, {
   mon("DRAGONAIR", { "DRAGONBREATH", "SURF", "SLAM", "THUNDER_WAVE" }),
   mon("DRAGONAIR", { "DRAGONBREATH", "THUNDERBOLT", "SLAM", "THUNDER_WAVE" }),
   mon("DRAGONAIR", { "DRAGONBREATH", "ICE_BEAM", "SLAM", "THUNDER_WAVE" }),
-  mon("KINGDRA", { "SURF", "DRAGONBREATH", "AURORA_BEAM", "RAIN_DANCE" }),
+  -- Swift Swim is worth more than Sniper with her Rain Dance.
+  mon("KINGDRA", { "SURF", "DRAGONBREATH", "AURORA_BEAM", "RAIN_DANCE" }, { later = false }),
 })
 extras({ "CLAIR" }, {
   mon("GYARADOS", { "WATERFALL", "STRENGTH", "TWISTER", "THUNDER_WAVE" }, H),
@@ -338,5 +340,19 @@ team({ "LANCE" }, {
   mon("CHARIZARD", { "FLAMETHROWER", "DRAGON_CLAW", "EARTHQUAKE", "AERIAL_ACE" }),
   mon("DRAGONITE", { "DRAGON_DANCE", "EARTHQUAKE", "AERIAL_ACE", "DRAGON_CLAW" }),
 })
+
+-- Who has an ability of the later games first (src/abilities/Worth.lua and
+-- WorthJohto.lua), as gpicart approved them (2026-12-31).  The other bosses
+-- have nobody who gains by one.
+signature({ "SILVER 26", "SILVER 40", "SILVER 48" }, "KADABRA")
+signature({ "SILVER 58", "SILVER 62" }, "ALAKAZAM")
+signature({ "PETREL 34", "PROTON 40" }, "RATICATE")
+signature({ "PETREL 39" }, "PERSIAN")
+signature({ "PRYCE" }, "CLOYSTER")
+signature({ "WILL" }, "XATU")
+signature({ "KOGA" }, "VENOMOTH")
+signature({ "BRUNO" }, "HERACROSS")
+signature({ "LANCE" }, "DRAGONITE")
+signature({ "RED", "LEAF" }, "ESPEON")
 
 return boss
