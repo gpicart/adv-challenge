@@ -28,7 +28,7 @@ local JOHTO = {
   ["BUTCH MIGHTYENA HITMONTOP PRIMEAPE 68"] = 8, ["CASSIDY RATICATE GRANBULL HOUNDOOM 68"] = 8,
   ["JESSIE WOBBUFFET SEVIPER ARBOK 72"] = 8, ["JAMES WEEZING CACTURNE VICTREEBEL 72"] = 8,
 }
-local ALLY = "JESSIE"
+local ALLY = "JESSIE ARBOK SEVIPER LICKITUNG 73" -- who battles beside the player
 local MOST = 3
 
 local fails, checks = 0, 0
@@ -67,8 +67,9 @@ local function everyOne(ex)
   local byKey, bosses = {}, ex.bosses()
   for id in pairs(Trainers.pack().trainers) do
     local t = bosses:isOwn(id) and Trainers.get(id)
-    if t and not (t.name == ALLY and #t.party <= 1) then
-      byKey[ex.Teams.ownKey(t.name, t.party, G3.speciesName)] = id
+    local key = t and ex.Teams.ownKey(t.name, t.party, G3.speciesName)
+    if t and key ~= ALLY then
+      byKey[key] = id
       check(bosses:isBoss(id, t.class) and not bosses:untouched(id), t.name .. " " .. id .. " is a boss")
     end
   end
