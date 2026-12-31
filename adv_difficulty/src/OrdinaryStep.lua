@@ -7,7 +7,8 @@
 --      (src/Foreign.lua);
 --   3. some trainers bring one more that fits them, where a map has little (src/Extras.lua);
 --   4. moves (src/Sets.lua), but for the ones the ROM gave moves to;
---   5. what they hold (src/OrdinaryItems.lua);
+--   5. an ability of the later games for one of an ACE TRAINER's (src/AceAbility.lua),
+--      and what they hold (src/OrdinaryItems.lua);
 --   6. EVs and IVs, a share by the badges, and a nature that fits them.
 -- Before the first badge of a region only 4, and only for a player who has all
 -- the badges of another.
@@ -17,6 +18,7 @@
 --   ctx.difficulty, ctx.data (src/shared/GameData.lua's), ctx.isBoss(id, classId),
 --   ctx.untouched(id), ctx.zones (src/Zones.lua's), ctx.seed(classId, id),
 --   ctx.national (is TRAINER DEX on NATIONAL?), and src/GruntStep.lua's
+local AceAbility = require((...):gsub("OrdinaryStep$", "AceAbility"))
 local Difficulty = require((...):gsub("OrdinaryStep$", "Difficulty"))
 local Extras = require((...):gsub("OrdinaryStep$", "Extras"))
 local FoeParty = require((...):gsub("OrdinaryStep$", "shared.FoeParty"))
@@ -132,6 +134,7 @@ function OrdinaryStep.apply(trainerId, classId, party, ctx)
     addExtra(trainerId, classId, party, ctx, seed)
   end
   giveSets(party, ctx, seed)
+  AceAbility.give(classId, party, ctx)
   giveItems(party, ctx, seed)
   train(party, ctx)
   return party
